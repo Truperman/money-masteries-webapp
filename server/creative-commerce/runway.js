@@ -1,6 +1,6 @@
 'use strict';
 
-const {fail}=require('../usage-billing/service');
+const {fail,NANO_CENT}=require('../usage-billing/service');
 const {text,https,price}=require('./core');
 
 const KIND='runway_seedance_25';
@@ -12,7 +12,7 @@ const RATE_CENTS=68;
 const COST_CENTS=DURATION*RATE_CENTS;
 const USAGE_TAG_HEADER='X-Runway-Tags';
 const TASK_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const STATE=Object.freeze({PENDING:'queued',THROTTLED:'queued',RUNNING:'in_progress',SUCCEEDED:'completed',FAILED:'failed',CANCELED:'canceled'});
+const STATE=Object.freeze({PENDING:'queued',THROTTLED:'queued',RUNNING:'in_progress',SUCCEEDED:'completed',FAILED:'failed',CANCELLED:'canceled'});
 
 function memberTermsUrl(config){
   try{const u=new URL(config?.memberTermsUrl);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&['moneymasteries.com','www.moneymasteries.com'].includes(u.hostname)&&u.pathname!=='/'?u.href:null;}catch{return null;}
@@ -35,6 +35,18 @@ function makeQuote(d){
   if(!prompt)fail('invalid-argument','Describe the video you want.');
   return {prompt,input:{model:MODEL,promptText:prompt,ratio:'1920:1080',duration:DURATION},
     ...price((COST_CENTS/100).toFixed(2)),rateVersion:PRICE_VERSION};
+}
+
+function terminalCost(result,maxCostNanoUsd){
+  const credits=result?.cost?.credits;
+  if(credits===undefined || credits===null)return {reason:'provider_cost_missing'};
+  if(typeof credits!=='number'||!Number.isFinite(credits)||credits<0)return {reason:'provider_cost_invalid'};
+  if(!Number.isSafeInteger(maxCostNanoUsd)||maxCostNanoUsd<0)return {reason:'reservation_invalid'};
+  if(credits>maxCostNanoUsd/NANO_CENT)return {reason:'provider_cost_above_quote'};
+  const plain=credits.toFixed(7);
+  if(Number(plain)!==credits)return {reason:'provider_cost_invalid'};
+  const [whole,fraction]=plain.split('.');
+  return {costNanoUsd:Number(whole)*NANO_CENT+Number(fraction)};
 }
 
 function createRunway({config,fetchImpl=fetch}){
@@ -62,9 +74,9 @@ function createRunway({config,fetchImpl=fetch}){
   async function poll(providerId){
     if(!TASK_ID.test(providerId||''))fail('failed-precondition','Invalid Runway task identity.');
     const result=await request('tasks/'+providerId);
-    if(result.id!==providerId||!Object.hasOwn(STATE,result.status))
-      fail('failed-precondition','The Runway task identity or state could not be verified.');
-    return {state:STATE[result.status],output:result.output?.[0]};
+    if(result?.id!==providerId||!Object.hasOwn(STATE,result?.status))
+      return {reason:'provider_task_mismatch'};
+    return {state:STATE[result.status],output:result.output?.[0],cost:result.cost};
   }
   function outputUrl(out){
     const url=new URL(https(out));
@@ -75,4 +87,4 @@ function createRunway({config,fetchImpl=fetch}){
   return {ready,submit,poll,outputUrl,memberTermsUrl:()=>memberTermsUrl(config.runway)};
 }
 
-module.exports={KIND,TERMS_VERSION,PRICE_VERSION,COST_CENTS,makeQuote,createRunway};
+module.exports={KIND,TERMS_VERSION,PRICE_VERSION,COST_CENTS,makeQuote,terminalCost,createRunway};

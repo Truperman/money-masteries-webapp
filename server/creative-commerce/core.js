@@ -12,6 +12,36 @@ function createOperations({db,billing,now=Date.now}){
  const ref=(uid,key)=>db.doc('creativeOperations/'+hash(uid+':'+id(key)));
  async function reserve(uid,key,payload,quote,{dailyProviderCapCents,memberRunwayDayCapCents=1000,jobRef,initialJob}={}){await billing.assert(uid);const fingerprint=hash(JSON.stringify(payload)),op=ref(uid,key);const day=new Date(now()).toISOString().slice(0,10),capped=payload.provider==='runway',globalCap=capped?db.doc('creativeProviderSpending/runway_'+day):null,memberCap=capped?db.doc('creativeProviderSpending/runway_'+day+'_'+hash(uid)):null;return db.runTransaction(async tx=>{const [s,a,g,m]=await Promise.all([tx.get(op),tx.get(billing.account(uid)),globalCap?tx.get(globalCap):null,memberCap?tx.get(memberCap):null]);if(s.exists){if(s.data().uid!==uid||s.data().fingerprint!==fingerprint)fail('failed-precondition','This request changed.');return {duplicate:true,operation:s.data(),ref:op};}const b=a.data();if(b?.uid!==uid||b.platform!==PLATFORM||b.status!=='active'||(b.accruedNanoUsd||0)-(b.paidCents||0)*NANO_CENT+(b.heldNanoUsd||0)+quote.chargeNanoUsd>b.limitCents*NANO_CENT)fail('resource-exhausted','Your Money Masteries usage limit cannot cover this request.');if(capped){if(b.runwayOpenOperation)fail('failed-precondition','Check the existing Seedance order before placing another.');const costCents=quote.costNanoUsd/NANO_CENT,globalUsed=g.data()?.reservedCents||0,memberUsed=m.data()?.reservedCents||0;if(!Number.isSafeInteger(costCents)||!Number.isSafeInteger(dailyProviderCapCents)||globalUsed+costCents>dailyProviderCapCents||memberUsed+costCents>memberRunwayDayCapCents)fail('resource-exhausted','The Seedance daily generation limit has been reached.');tx.set(globalCap,{reservedCents:globalUsed+costCents,day},{merge:true});tx.set(memberCap,{reservedCents:memberUsed+costCents,day},{merge:true});}const operation={uid,platform:PLATFORM,key,fingerprint,payload,...quote,state:'submitting',heldNanoUsd:quote.chargeNanoUsd,createdAt:now(),dueAt:now()+120000,...(['higgsfield','runway'].includes(payload.provider)?{reconcileDueAt:now()+120000}:{})};tx.create(op,operation);if(jobRef)tx.create(jobRef,{...initialJob,operationId:op.id});tx.set(billing.account(uid),{heldNanoUsd:(b.heldNanoUsd||0)+quote.chargeNanoUsd,...(capped?{runwayOpenOperation:op.id}:{})},{merge:true});return {duplicate:false,operation,ref:op};});}
  async function finish(op,state,receipt,publish){const s=(await op.get()).data();if(!s)fail('not-found','Request not found.');if(receipt)await billing.record(s.uid,{platform:PLATFORM,provider:s.payload.provider,service:s.payload.service,receiptId:id(receipt),costNanoUsd:s.costNanoUsd,chargeNanoUsd:s.chargeNanoUsd,rateVersion:s.rateVersion,quantity:1,unit:'approved request'});await db.runTransaction(async tx=>{const [v,a]=await Promise.all([tx.get(op),tx.get(billing.account(s.uid))]);if(v.data().holdReleased)return;publish?.(tx);tx.update(op,{state,reconcileDueAt:Number.MAX_SAFE_INTEGER,holdReleased:true,billingState:receipt?'charged':'released',finishedAt:now()});tx.set(billing.account(s.uid),{heldNanoUsd:Math.max(0,(a.data().heldNanoUsd||0)-s.heldNanoUsd),...(s.payload.provider==='runway'&&a.data().runwayOpenOperation===op.id?{runwayOpenOperation:null}:{})},{merge:true});});}
- return {ref,reserve,finish};
+ // Complete a Runway job, its delivery record, the receipt claim, and the hold release atomically.
+ async function finishRunway(op,uid,leaseId,providerId,state,actualCostNanoUsd,publish){
+  return db.runTransaction(async tx=>{
+   const account=billing.account(uid),[operation,balance]=await Promise.all([tx.get(op),tx.get(account)]);
+   const current=operation.data(),a=balance.data();
+   if(current?.uid!==uid||current?.payload?.provider!=='runway'||current.providerId!==providerId)
+    fail('failed-precondition','The Seedance order identity could not be verified.');
+   if(current.holdReleased||current.state==='needs_review'||current.leaseId!==leaseId)return false;
+   const maximum=current.chargeNanoUsd, multiplier=current.multiplier, accrue=state==='completed';
+   const actualCharge=accrue?actualCostNanoUsd*multiplier:0;
+   if(multiplier!==MULTIPLIER||!Number.isSafeInteger(current.costNanoUsd)||current.costNanoUsd<=0||
+      !Number.isSafeInteger(maximum)||maximum!==current.costNanoUsd*multiplier||current.heldNanoUsd!==maximum||
+      !Number.isSafeInteger(actualCostNanoUsd)||actualCostNanoUsd<0||actualCostNanoUsd>current.costNanoUsd||
+      !Number.isSafeInteger(actualCharge)||actualCharge>maximum||
+      a?.uid!==uid||a?.platform!==PLATFORM||a.runwayOpenOperation!==op.id||
+      !Number.isSafeInteger(a.heldNanoUsd)||a.heldNanoUsd<maximum)
+    fail('failed-precondition','The Seedance settlement does not match its reservation.');
+   // Claim the task even for a zero-dollar/refunded/unsuccessful result. Stripe only meters positive accrued usage.
+   const record=await billing.stageRecord(tx,uid,{platform:PLATFORM,provider:'runway',service:current.payload.service,
+    receiptId:providerId,costNanoUsd:actualCostNanoUsd,chargeNanoUsd:actualCharge,rateVersion:current.rateVersion,
+    quantity:1,unit:'approved request',model:'seedance2_5'});
+   const billingState=actualCharge>0?'charged':accrue?'no_charge':'released';
+   if(record().duplicate)fail('failed-precondition','The Runway task already belongs to a settled order.');
+   publish(tx,{billingState,actualCharge});
+   tx.update(op,{state,reconcileDueAt:Number.MAX_SAFE_INTEGER,holdReleased:true,billingState,finishedAt:now(),
+    actualCostNanoUsd,actualChargeNanoUsd:actualCharge});
+   tx.set(account,{heldNanoUsd:a.heldNanoUsd-maximum,runwayOpenOperation:null},{merge:true});
+   return true;
+  });
+ }
+ return {ref,reserve,finish,finishRunway};
 }
 module.exports={MULTIPLIER,text,esc,https,price,product,site,shopifyCsv,createOperations};

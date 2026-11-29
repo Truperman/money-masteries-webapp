@@ -2,7 +2,7 @@
 const crypto=require('node:crypto');
 const {hash,id,fail}=require('../usage-billing/service');
 const {text,https,price,createOperations,MULTIPLIER}=require('./core');
-const {KIND:RUNWAY_KIND,TERMS_VERSION:RUNWAY_TERMS,makeQuote:runwayQuote,createRunway}=require('./runway');
+const {KIND:RUNWAY_KIND,TERMS_VERSION:RUNWAY_TERMS,makeQuote:runwayQuote,terminalCost:runwayTerminalCost,createRunway}=require('./runway');
 const MODELS={image:{endpoint:'higgsfield-ai/soul/v2/standard',input:p=>({prompt:p})},video:{endpoint:'bytedance/seedance-2.5/text-to-video',input:p=>({prompt:p,resolution:'720p',duration:5,aspect_ratio:'16:9',generate_audio:false})}};
 function estimate(r,endpoint,input){if(r.usd!==undefined)return price(r.usd);const m=r.type==='description'&&endpoint==='bytedance/seedance-2.5/text-to-video'&&/^Standard self-serve rates in USD per video second: 480p: \$(0\.\d{1,9}); 720p: \$(0\.\d{1,9}); 1080p: \$(0\.\d{1,9})\. Total price = selected rate × output duration in seconds\.$/.exec(r.pricing_description||'');if(!m||input.resolution!=='720p'||input.duration!==5)fail('failed-precondition','The video provider price needs verification.');const per=price(m[2]),costNanoUsd=per.costNanoUsd*5;return {costNanoUsd,chargeNanoUsd:costNanoUsd*MULTIPLIER,multiplier:MULTIPLIER};}
 function createStudio({db,billing,config,fetchImpl=fetch,saveBytes,readBytes,now=Date.now}){
@@ -76,12 +76,28 @@ function createStudio({db,billing,config,fetchImpl=fetch,saveBytes,readBytes,now
     tx.update(ref,{state:'needs_review',reconcileDueAt:Number.MAX_SAFE_INTEGER});
     tx.update(job,{state:'needs_review',billingState:'held_for_review',updatedAt:now()});return null;
    }
-   const leaseUntil=now()+120000;
-   tx.update(ref,{dueAt:leaseUntil,reconcileDueAt:leaseUntil});
-   return op;
+   const leaseUntil=now()+120000,leaseId=crypto.randomUUID();
+   tx.update(ref,{dueAt:leaseUntil,reconcileDueAt:leaseUntil,leaseId});
+   return {...op,leaseId};
   });
   if(!v)return {job:await owned(uid,j.id,'jobs')};
+  async function holdForReview(reason){
+   await db.runTransaction(async tx=>{
+    const op=(await tx.get(ref)).data();
+    if(op.holdReleased||op.state==='needs_review'||op.leaseId!==v.leaseId)return;
+    tx.update(ref,{state:'needs_review',reviewReason:reason,reconcileDueAt:Number.MAX_SAFE_INTEGER});
+    tx.update(job,{state:'needs_review',billingState:'held_for_review',updatedAt:now()});
+   });
+   return {job:await owned(uid,j.id,'jobs')};
+  }
+  async function settle(state,cost,publish){
+   try{await ops.finishRunway(ref,uid,v.leaseId,v.providerId,state,cost,publish);}
+   catch(e){if(['failed-precondition','permission-denied'].includes(e.code))return holdForReview('settlement_mismatch');throw e;}
+  }
   const result=await runway.poll(v.providerId);
+  if(result.reason)return holdForReview(result.reason);
+  const terminal=['completed','failed','canceled'].includes(result.state)?runwayTerminalCost(result,v.costNanoUsd):null;
+  if(terminal?.reason)return holdForReview(terminal.reason);
   if(result.state==='completed'){
    const assetId='generated_'+j.id,assetRef=collection(uid,'assets').doc(assetId);
    const source=runway.outputUrl(result.output);
@@ -98,18 +114,18 @@ function createStudio({db,billing,config,fetchImpl=fetch,saveBytes,readBytes,now
    const bytes=Buffer.concat(parts);
    if(bytes.length<16||bytes.toString('ascii',4,8)!=='ftyp')fail('unavailable','The Seedance output is not a verified MP4.');
    const saved=await saveBytes(uid,assetId,bytes,'video/mp4');
-   await ops.finish(ref,'completed',v.providerId,tx=>{
+   await settle('completed',terminal.costNanoUsd,(tx,{billingState,actualCharge})=>{
     tx.set(assetRef,{uid,title:j.title,kind:'video',purpose:j.purpose,url:saved.url,path:saved.path,
      source:'runway',temporary:false,library:true,jobId:j.id,updatedAt:now()},{merge:true});
-    tx.update(job,{state:'completed',billingState:'charged',assetId,updatedAt:now()});
+    tx.update(job,{state:'completed',billingState,chargeNanoUsd:actualCharge,assetId,updatedAt:now()});
    });
   }else if(['failed','canceled'].includes(result.state)){
-   await ops.finish(ref,result.state,null,tx=>tx.update(job,{state:result.state,billingState:'released',updatedAt:now()}));
+   await settle(result.state,terminal.costNanoUsd,(tx,{billingState,actualCharge})=>tx.update(job,{state:result.state,billingState,chargeNanoUsd:actualCharge,updatedAt:now()}));
   }else{
    const dueAt=now()+30000;
    await db.runTransaction(async tx=>{
     const op=(await tx.get(ref)).data();
-    if(op.holdReleased||op.state==='needs_review')return;
+    if(op.holdReleased||op.state==='needs_review'||op.leaseId!==v.leaseId)return;
     tx.update(ref,{state:result.state,dueAt,reconcileDueAt:dueAt});
     tx.update(job,{state:result.state,updatedAt:now()});
    });
