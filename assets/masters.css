@@ -1882,11 +1882,11 @@ body.mm-workspace :is(#notifToast, #mmNotice) {
   text-align: left;
   border-color: #f87171;
   background: linear-gradient(110deg, #561d28, #29151e);
-  box-shadow: 0 0 12px #ef444470, inset 0 0 14px #ef444433;
+  box-shadow: 0 0 12px #ef444470, inset 0 0 14px #ef444433 !important;
 }
 
 #appLayout .sidebar #nav-mastercontrol:hover {
-  background: linear-gradient(110deg, #722936, #361a25);
+  background: linear-gradient(110deg, #722936, #361a25) !important;
 }
 
 #appLayout .sidebar #nav-mastercontrol :is(.nav-item-label, .nav-item-icon) {
