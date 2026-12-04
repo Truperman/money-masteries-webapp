@@ -20,11 +20,11 @@
       currency: "USD",
     }).format((Number(cents) || 0) / 100);
   const ecommerceIcon = `<svg class="mm-commerce-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g class="mm-commerce-bag"><path d="M9 14h22l2 20H7l2-20Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"/><path d="M14 15v-4a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m14 25 4 4 8-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><circle class="mm-commerce-spark a" cx="33" cy="8" r="2" fill="currentColor"/><circle class="mm-commerce-spark b" cx="6" cy="8" r="1.5" fill="currentColor"/></svg>`;
-  const controlModule=import('./master-control.js?v=20261204-floor-picker');
+  const controlModule=import('./master-control.js?v=20261204-master-finance');
   const MASTERS = [
     {id:"mastercontrol",name:"MASTER CONTROL",category:"OPERATE",icon:"◇",color:"#efcd8a",tag:"Elite",text:"Run your projects from the CEO’s desk. Brief your AI directors, talk to the agents doing the work, and review their drafts.",outcome:"An AI team with clear assignments and work you can review"},
     {id:"crmproshub",name:"CRM/PROSHUB",category:"MANAGE",icon:"▦",color:"#a9ceb5",tag:"Included with Elite",text:"Open your own ProsHub CRM. Your Elite membership includes the workspace.",outcome:"Manage customer relationships"},
-    {id:"financing",name:"Financing",category:"FUND",icon:"◇",color:"#edcf91",tag:"Provider applications",text:"Find customer payment plans, student-loan application routes and business funding providers.",outcome:"Choose the right financing route"},
+    {id:"financing",name:"GET FINANCED",category:"FUND",icon:"◇",color:"#edcf91",tag:"Provider applications",text:"Find customer payment plans, student-loan application routes and business funding providers.",outcome:"Choose the right financing route"},
     {
       id: "businessautomation",
       name: "Business Automation",
@@ -47,7 +47,7 @@
     },
     {
       id: "mystoremaster",
-      name: "Ecommerce Master",
+      name: "Ecommerce Mastery",
       category: "SELL",
       icon: "▣",
       color: "#f5cb8f",
@@ -87,7 +87,7 @@
     },
     {
       id: "reimaster",
-      name: "Real Estate Master",
+      name: "Real Estate Mastery",
       category: "RESEARCH",
       icon: "▥",
       color: "#d5ce9a",
@@ -97,7 +97,7 @@
     },
     {
       id: "marketsmaster",
-      name: "Trading Master",
+      name: "Trading Mastery",
       category: "ANALYZE",
       icon: "⌁",
       color: "#9ebee9",
@@ -190,15 +190,6 @@
     }
     window.showScreen?.(route);
   }
-  function focusNavigation() {
-    const main = $("#appLayout > .main");
-    const nav = document.createElement("nav");
-    nav.className = "mm-focus-nav";
-    nav.setAttribute("aria-label", "Featured Masters");
-    nav.innerHTML = [["reimaster","▥","Real Estate Master","Find your next opportunity"],["marketsmaster","⌁","Trading Master","Study your setup"],["mystoremaster","▣","Ecommerce Master","Build your storefront"],["mastercontrol","◇","MASTER CONTROL","Direct your AI team"],["crmproshub","▦","CRM/PROSHUB","Open your Elite CRM"]].map(([route,icon,name,sub])=>'<button type="button" data-mm-action="navigate" data-route="'+route+'"><span class="mm-focus-icon" aria-hidden="true">'+(route === 'mystoremaster' ? ecommerceIcon : icon)+'</span><span><strong>'+name+'</strong><small>'+sub+'</small></span><span class="mm-focus-arrow" aria-hidden="true">↗</span></button>').join("");
-    main.prepend(nav);
-    $("#nav-mystoremaster .nav-item-icon").innerHTML = ecommerceIcon;
-  }
   function enhanceControls(root = document) {
     root
       .querySelectorAll(".nav-item,.bank-tab,.dash-tab,.auth-tab,.qa-tile,.genie-fab-quick-btn,.nud-item,.nav-brand,.site-lang-btn")
@@ -228,14 +219,15 @@
     section.id = "mmHome";
     section.className = "mm-home";
     section.innerHTML = `<div class="mm-page-head"><div><div class="mm-eyebrow">YOUR BUSINESS WORKSPACE</div><p id="mmWelcome">Good to see you. Let’s make your next move count.</p></div><span class="mm-tag">Learn · Build · Grow</span></div>
-      <section class="mm-hero"><div><div class="mm-eyebrow">SMALL STEPS. REAL PROGRESS.</div><h1>Build something<br>that <span>earns.</span></h1><p>Your ideas deserve a working plan. Choose a Master, then use your tools to learn a skill, create an offer, and build a business—one useful step at a time.</p><div class="mm-actions"><button class="mm-btn primary" data-mm-action="navigate" data-route="businessautomation">Meet your agent team <span>↗</span></button><button class="mm-btn" data-mm-action="explore">Explore Masters & Tools ↓</button></div></div><div class="mm-scene" aria-hidden="true"><div class="mm-scene-stack"><div class="mm-slab">M<span style="font-size:25px;align-self:center">↗</span></div><div class="mm-slab"></div><div class="mm-slab"></div></div><div class="mm-orbit-label a"><i></i>Ideas → action</div><div class="mm-orbit-label b">A team behind your next move</div></div></section>
+      <section class="mm-hero mm-control-hero"><div><h1 id="mmTowerTitle">Your building</h1><div class="mm-actions"><button class="mm-btn primary" data-mm-action="navigate" data-route="mastercontrol">Open project tower <span aria-hidden="true">↗</span></button><button type="button" class="mm-btn" data-mm-finance="floor">Finance Floor</button></div></div></section>
+      <section id="mmFinanceFloor" class="financing" hidden aria-labelledby="mmFinanceFloorTitle"></section>
       <div class="mm-overview"><article><small>Your membership</small><strong id="mmPlan">—</strong><span>Tools for your next stage</span></article><article><small>Recorded earnings</small><strong id="mmEarned">$0.00</strong><span>From your account history</span></article><article><small>Your next move</small><strong>One clear goal</strong><span>Start small. Measure the result.</span></article></div>
-      <div class="mm-section-head"><div><h2>From idea to your first offer</h2><p>A practical path through the tools.</p></div></div><div class="mm-path"><button data-mm-action="navigate" data-route="universitymaster"><span class="step">01 / LEARN</span><strong>Choose a useful skill</strong><small>Start with University Tools →</small></button><button data-mm-action="navigate" data-route="creativemaster"><span class="step">02 / CREATE</span><strong>Make your offer tangible</strong><small>Build with Creative Studio →</small></button><button data-mm-action="navigate" data-route="mystoremaster"><span class="step">03 / LAUNCH</span><strong>Give customers a next step</strong><small>Open Ecommerce Master →</small></button><button data-mm-action="navigate" data-route="businessautomation"><span class="step">04 / GROW</span><strong>Build a repeatable process</strong><small>Plan with Business Automation →</small></button></div>
+      <div class="mm-section-head"><div><h2>From idea to your first offer</h2><p>A practical path through the tools.</p></div></div><div class="mm-path"><button data-mm-action="navigate" data-route="universitymaster"><span class="step">01 / LEARN</span><strong>Choose a useful skill</strong><small>Start with University Tools →</small></button><button data-mm-action="navigate" data-route="creativemaster"><span class="step">02 / CREATE</span><strong>Make your offer tangible</strong><small>Build with Creative Studio →</small></button><button data-mm-action="navigate" data-route="mystoremaster"><span class="step">03 / LAUNCH</span><strong>Give customers a next step</strong><small>Open Ecommerce Mastery →</small></button><button data-mm-action="navigate" data-route="businessautomation"><span class="step">04 / GROW</span><strong>Build a repeatable process</strong><small>Plan with Business Automation →</small></button></div>
       <div class="mm-section-head" id="mmMastersHeading"><div><h2>Your Tools</h2><p>The right tool for what you’re building.</p></div><label><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">Find a tool</span><input class="mm-search" id="mmMasterSearch" placeholder="Find a tool…" type="search"></label></div><div class="mm-master-grid">${MASTERS.map((m) => `<button class="mm-master-card" data-mm-action="navigate" data-route="${m.id}" data-search="${esc((m.name + " " + m.text).toLowerCase())}" style="--icon-color:${m.color}"><span class="mm-card-top"><span class="mm-master-icon" aria-hidden="true">${m.icon}</span><span class="mm-tag ${m.id === "businessautomation" ? "featured" : ""}">${m.tag}</span></span><h3>${m.name}</h3><p>${m.text}</p><span class="mm-card-bottom"><span>${m.category}</span><span aria-hidden="true">↗</span></span></button>`).join("")}</div><p id="mmNoMasters" class="mm-muted" hidden>No tools match your search.</p>`;
     area.prepend(section);
     const featured = document.createElement("section");
     featured.className = "mm-featured-masters";
-    featured.innerHTML = '<div class="mm-section-head"><div><h2>Three Masters. Choose your focus.</h2><p>Real estate, trading, and ecommerce — with supporting tools when you need them.</p></div></div><div class="mm-master-grid mm-featured-grid"></div>';
+    featured.innerHTML = '<div class="mm-section-head"><div><h2>Three Masteries. Choose your focus.</h2><p>Real estate, trading, and ecommerce — with supporting tools when you need them.</p></div></div><div class="mm-master-grid mm-featured-grid"></div>';
     ["reimaster","marketsmaster","mystoremaster"].forEach(route => {
       const card = section.querySelector('.mm-master-card[data-route="'+route+'"]');
       card.classList.add("mm-primary-card");
@@ -686,7 +678,7 @@
     bar.setAttribute("aria-label", "Quick navigation");
     bar.hidden = true;
     bar.innerHTML =
-      '<button data-mm-action="navigate" data-route="dashboard"><span>⌂</span>Home</button><button data-mm-action="menu"><span>▦</span>Menu</button><button data-mm-action="navigate" data-route="businessautomation"><span>◈</span>Automate</button><button data-mm-action="genie" aria-label="Ask Genie" aria-controls="genieFabPanel" aria-expanded="false"><span>✧</span>Genie</button><button data-mm-action="navigate" data-route="account"><span>◎</span>Account</button>';
+      '<button data-mm-action="navigate" data-route="dashboard"><span>⌂</span>Master Control</button><button data-mm-action="menu"><span>▦</span>Menu</button><button data-mm-action="navigate" data-route="businessautomation"><span>◈</span>Automate</button><button data-mm-action="genie" aria-label="Ask Genie" aria-controls="genieFabPanel" aria-expanded="false"><span>✧</span>Genie</button><button data-mm-action="navigate" data-route="account"><span>◎</span>Account</button>';
     document.body.append(bar);
     const original = window.toggleSidebar;
     let previousFocus = null;
@@ -736,7 +728,7 @@
       window.scrollTo({ top: 0, behavior: "instant" });
       if (innerWidth <= 920) window.toggleSidebar(false);
       document
-        .querySelectorAll(".mm-mobile-bar button[data-route],.mm-focus-nav button[data-route]")
+        .querySelectorAll(".mm-mobile-bar button[data-route]")
         .forEach((b) =>
           {
             b.classList.toggle("active", b.dataset.route === route);
@@ -922,6 +914,8 @@
           );
       }
     });
+    const memberName = window.currentUser?.displayName?.trim() || (typeof data.name === "string" ? data.name.trim() : "");
+    $("#mmTowerTitle").textContent = memberName ? memberName + (/s$/i.test(memberName) ? "’ building" : "’s building") : "Your building";
     $("#mmPlan").textContent =
       { free: "Free", basic: "Basic", pro: "Pro", elite: "Elite" }[data.plan] ||
       "Free";
@@ -929,7 +923,7 @@
   }
   function init() {
     if (!$("#appLayout")) return;
-    focusNavigation();
+    $("#nav-mystoremaster .nav-item-icon").innerHTML = ecommerceIcon;
     home();
     automationScreen();
     adminPanels();
