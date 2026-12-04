@@ -50,7 +50,7 @@
    }
    if(blocked){const reload=document.createElement('button');reload.textContent='Load cloud copy';reload.onclick=()=>{if(confirm('Replace the local draft with the saved cloud workspace?')){localStorage.removeItem(localKey);openPanel();}};dialog.querySelector('header').append(reload);}
    const invoke=(op,data)=>{if(blocked)throw Error('Resolve the workspace conflict before running paid work.');return call(uid,op,{...data,requestId:op==='run'?data.context.runId:data.context.requestId},signal);};
-   window.masterControlSession=Object.freeze({uid,openCrm,direct:d=>invoke('direct',d),run:d=>invoke('run',d),save:workspace=>{pending=workspace;localStorage.setItem(localKey,JSON.stringify({base:revision,workspace}));if(!blocked){status.textContent='Saving workspace…';void drain();}}});
+   window.masterControlSession=Object.freeze({uid,displayName:(user.displayName||(window.currentUser?.uid===uid&&window.currentUser?.displayName)||'').trim(),openCrm,direct:d=>invoke('direct',d),run:d=>invoke('run',d),save:workspace=>{pending=workspace;localStorage.setItem(localKey,JSON.stringify({base:revision,workspace}));if(!blocked){status.textContent='Saving workspace…';void drain();}}});
    frame=document.createElement('iframe');frame.title='MASTER CONTROL project tower';frame.allow='fullscreen; microphone';frame.allowFullscreen=true;
    frame.srcdoc=html.replace('<head>','<head><script>window.masterMember=parent.masterControlSession;<\/script>');
    dialog.append(frame);if(!blocked)status.textContent='Elite · AI usage billed separately';if(backup&&!blocked){pending=backup.workspace;void drain();}
