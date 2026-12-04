@@ -20,7 +20,10 @@
       currency: "USD",
     }).format((Number(cents) || 0) / 100);
   const ecommerceIcon = `<svg class="mm-commerce-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g class="mm-commerce-bag"><path d="M9 14h22l2 20H7l2-20Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"/><path d="M14 15v-4a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m14 25 4 4 8-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><circle class="mm-commerce-spark a" cx="33" cy="8" r="2" fill="currentColor"/><circle class="mm-commerce-spark b" cx="6" cy="8" r="1.5" fill="currentColor"/></svg>`;
+  const controlModule=import('./master-control.js?v=20261203');
   const MASTERS = [
+    {id:"mastercontrol",name:"MASTER CONTROL",category:"OPERATE",icon:"◇",color:"#efcd8a",tag:"Elite",text:"Run your projects from the CEO’s desk. Brief your AI directors, talk to the agents doing the work, and review their drafts.",outcome:"An AI team with clear assignments and work you can review"},
+    {id:"crmproshub",name:"CRM/PROSHUB",category:"MANAGE",icon:"▦",color:"#a9ceb5",tag:"Included with Elite",text:"Open your own ProsHub CRM. Your Elite membership includes the workspace.",outcome:"Manage customer relationships"},
     {id:"financing",name:"Financing",category:"FUND",icon:"◇",color:"#edcf91",tag:"Provider applications",text:"Find customer payment plans, student-loan application routes and business funding providers.",outcome:"Choose the right financing route"},
     {
       id: "businessautomation",
@@ -171,6 +174,8 @@
     return crypto.randomUUID();
   }
   function navigate(route) {
+    if(route==='mastercontrol'){controlModule.then(()=>window.mmLaunchControl()).catch(()=>notify('MASTER CONTROL could not load. Refresh and try again.'));return;}
+    if(route==='crmproshub'){if(window.mmLaunchCrm)window.mmLaunchCrm();else controlModule.then(()=>window.mmLaunchCrm()).catch(()=>notify('CRM/PROSHUB could not load.'));return;}
     if (route === "saasmaster") {
       window.mmOpenSiteClone?.();
       return;
@@ -190,7 +195,7 @@
     const nav = document.createElement("nav");
     nav.className = "mm-focus-nav";
     nav.setAttribute("aria-label", "Featured Masters");
-    nav.innerHTML = [["reimaster","▥","Real Estate Master","Find your next opportunity"],["marketsmaster","⌁","Trading Master","Study your setup"],["mystoremaster","▣","Ecommerce Master","Build your storefront"]].map(([route,icon,name,sub])=>'<button type="button" data-mm-action="navigate" data-route="'+route+'"><span class="mm-focus-icon" aria-hidden="true">'+(route === 'mystoremaster' ? ecommerceIcon : icon)+'</span><span><strong>'+name+'</strong><small>'+sub+'</small></span><span class="mm-focus-arrow" aria-hidden="true">↗</span></button>').join("");
+    nav.innerHTML = [["reimaster","▥","Real Estate Master","Find your next opportunity"],["marketsmaster","⌁","Trading Master","Study your setup"],["mystoremaster","▣","Ecommerce Master","Build your storefront"],["mastercontrol","◇","MASTER CONTROL","Direct your AI team"],["crmproshub","▦","CRM/PROSHUB","Open your Elite CRM"]].map(([route,icon,name,sub])=>'<button type="button" data-mm-action="navigate" data-route="'+route+'"><span class="mm-focus-icon" aria-hidden="true">'+(route === 'mystoremaster' ? ecommerceIcon : icon)+'</span><span><strong>'+name+'</strong><small>'+sub+'</small></span><span class="mm-focus-arrow" aria-hidden="true">↗</span></button>').join("");
     main.prepend(nav);
     $("#nav-mystoremaster .nav-item-icon").innerHTML = ecommerceIcon;
   }
