@@ -3,18 +3,30 @@
 
   const fields = [
     ['name', 'Applicant name', 'text', true],
+    ['role', 'Applicant role', 'text'],
     ['email', 'Contact email', 'email', true],
+    ['phone', 'Business phone', 'tel'],
+    ['website', 'Website or business profile', 'text'],
     ['location', 'City, state and ZIP code', 'text', true],
     ['business', 'Legal business name', 'text'],
+    ['dba', 'Trade name or DBA', 'text'],
+    ['region', 'Business county and owner residency (state and ZIP)', 'text'],
     ['entity', 'Entity type', 'text'],
     ['formation', 'Formation state and date', 'text'],
+    ['launch', 'Operations start or expected launch date', 'text'],
     ['ein', 'EIN status (issued, pending, or none)', 'text'],
-    ['industry', 'Industry and what the business does', 'textarea'],
+    ['industry', 'Industry, NAICS code and what the business does', 'textarea'],
+    ['stage', 'Business stage and operating model', 'text'],
     ['ownership', 'Owners’ roles and ownership percentages', 'text'],
     ['revenue', 'Annual business revenue (USD)', 'number'],
+    ['revenueToDate', 'Gross business revenue to date (USD)', 'number'],
+    ['jobs', 'Current employees and expected new jobs', 'text'],
+    ['priorFunding', 'Previous grants, awards or outside funding', 'text'],
     ['processor', 'Stripe or PayPal sales and account history', 'text'],
     ['amount', 'Funding requested (USD)', 'number', true],
     ['use', 'Use of funds and expected outcome', 'textarea', true],
+    ['budget', 'Itemized budget and available matching funds', 'textarea'],
+    ['milestone', 'Measurable milestone and target date', 'text'],
     ['fees', 'Maximum grant application fee (USD)', 'number'],
     ['timing', 'When you need the funding', 'text']
   ];
@@ -124,7 +136,7 @@
       }
       status.textContent = 'Preparing drafts…';
       try {
-        const response = await fetch('assets/financing/providers.json?v=20261204');
+        const response = await fetch('assets/financing/providers.json?v=20261204-v2');
         if (!response.ok) throw Error();
         const {providers} = await response.json();
         if (version !== requestVersion || member !== uid()) return;
@@ -159,9 +171,9 @@
     });
 
     window.mmFinanceIntake = member => member === uid() && profile
-      ? summary() + '\n\nProvider options to investigate:\n' + selectedProviders.map(provider =>
-          provider.name + ' · ' + provider.requirement + ' · ' + provider.url).join('\n')
-      : '';
+      ? {summary: summary(), providers: selectedProviders.map(({id, name, summary, requirement, url}) =>
+          ({id, name, summary, requirement, url}))}
+      : null;
     window.mmOpenFinanceFloor = () => {
       window.showScreen('dashboard');
       floor.hidden = false;
