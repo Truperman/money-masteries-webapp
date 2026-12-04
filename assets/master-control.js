@@ -20,6 +20,62 @@
   if(!user){tab.close();notify('Sign in to open your CRM.');return;}
   window.mmCall('mmMembershipStatus').then(m=>{if(account().uid!==user.uid)throw Error('Your account changed.');if(m.plan!=='elite'||m.status!=='active')throw Error('Complimentary ProsHub access requires active Elite membership.');tab.location.replace(crmUrl);}).catch(e=>{tab.close();notify(e.message);});
  }
+ function addMemberTowerNavigation(){
+  const name=window.masterMember?.displayName;
+  const towerTitle=name ? name+(/s$/i.test(name) ? '’ Tower' : '’s Tower') : 'My Tower';
+  const style=document.createElement('style');
+  style.textContent=`
+   .tower-card > .card-title > .member-tower-heading { flex-wrap: wrap; min-width: 0; }
+   .member-tower-heading h2 { overflow-wrap: anywhere; }
+   .member-tower-floor-picker {
+    min-height: 44px; max-width: min(100%, 16rem); padding: 0 10px;
+    border: 1px solid #b6985d; border-radius: 8px; background: #211c15;
+    color: #f8e6bc; font: inherit; font-size: .875rem;
+   }
+   .member-tower-floor-picker:focus-visible { outline: 2px solid #f2ca76; outline-offset: 2px; }
+  `;
+  document.head.append(style);
+
+  function enhanceTower(){
+   const floors=[...document.querySelectorAll('#workspace-menu .side-floor[data-action="enter-floor"]')];
+   if(!floors.length)return;
+   for(const heading of document.querySelectorAll('.tower-card > .card-title')){
+    const title=heading.querySelector('h2');
+    if(!title||heading.querySelector('.member-tower-floor-picker'))continue;
+    title.textContent=towerTitle;
+    heading.querySelector('[data-action="name-tower"]')?.remove();
+    title.parentElement.classList.add('member-tower-heading');
+
+    const select=document.createElement('select');
+    select.className='member-tower-floor-picker';
+    select.setAttribute('aria-label','Choose a floor');
+    const placeholder=new Option('Choose a floor','',true,true);
+    placeholder.disabled=true;
+    select.add(placeholder);
+    for(const floor of floors){
+     const number=floor.querySelector('small').textContent.trim();
+     const label=floor.querySelector('span').textContent.trim();
+     select.add(new Option(number+' · '+label,floor.dataset.id));
+    }
+    select.addEventListener('change',()=>{
+     const target=floors.find(floor=>floor.dataset.id===select.value);
+     if(!target)return;
+     select.selectedIndex=0;
+     target.click();
+    });
+    title.after(select);
+   }
+  }
+
+  document.addEventListener('DOMContentLoaded',()=>{
+   const observer=new MutationObserver(enhanceTower);
+   for(const root of document.querySelectorAll('#app, #dialog')){
+    observer.observe(root,{childList:true,subtree:true});
+   }
+   enhanceTower();
+  },{once:true});
+ }
+
  async function openPanel(){
   let user;try{user=account();}catch(e){notify(e.message);return;}
   const uid=user.uid;leave();controller=new AbortController();const signal=controller.signal;
@@ -50,9 +106,10 @@
    }
    if(blocked){const reload=document.createElement('button');reload.textContent='Load cloud copy';reload.onclick=()=>{if(confirm('Replace the local draft with the saved cloud workspace?')){localStorage.removeItem(localKey);openPanel();}};dialog.querySelector('header').append(reload);}
    const invoke=(op,data)=>{if(blocked)throw Error('Resolve the workspace conflict before running paid work.');return call(uid,op,{...data,requestId:op==='run'?data.context.runId:data.context.requestId},signal);};
-   window.masterControlSession=Object.freeze({uid,displayName:(user.displayName||(window.currentUser?.uid===uid&&window.currentUser?.displayName)||'').trim(),openCrm,direct:d=>invoke('direct',d),run:d=>invoke('run',d),save:workspace=>{pending=workspace;localStorage.setItem(localKey,JSON.stringify({base:revision,workspace}));if(!blocked){status.textContent='Saving workspace…';void drain();}}});
+   window.masterControlSession=Object.freeze({uid,displayName:(user.displayName?.trim()||(window.currentUser?.uid===uid&&window.userData?.name?.trim())||''),openCrm,direct:d=>invoke('direct',d),run:d=>invoke('run',d),save:workspace=>{pending=workspace;localStorage.setItem(localKey,JSON.stringify({base:revision,workspace}));if(!blocked){status.textContent='Saving workspace…';void drain();}}});
    frame=document.createElement('iframe');frame.title='MASTER CONTROL project tower';frame.allow='fullscreen; microphone';frame.allowFullscreen=true;
-   frame.srcdoc=html.replace('<head>','<head><script>window.masterMember=parent.masterControlSession;<\/script>');
+   const bootstrap='window.masterMember=parent.masterControlSession;('+addMemberTowerNavigation.toString()+')();';
+   frame.srcdoc=html.replace('<head>',()=>'<head><script>'+bootstrap+'<\/script>');
    dialog.append(frame);if(!blocked)status.textContent='Elite · AI usage billed separately';if(backup&&!blocked){pending=backup.workspace;void drain();}
   }catch(e){if(!signal.aborted)status.textContent=e.message||'The workspace could not be opened.';}
  }
