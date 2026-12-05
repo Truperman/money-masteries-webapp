@@ -278,6 +278,70 @@ function createArrivalCrowd(`],
   return html;
  }
 
+ // Keep the outdoor scene quiet and furnish the rooms members use.
+ function focusTowerInteriors(html){
+  const edits=[
+   [/[ ]+for\(let i=0;i<48;i\+\+\)\{\n  const transverse=[\s\S]*?(?= \/\/ The elevated local line)/,''],
+   [/[ ]+for\(let i=0;i<8;i\+\+\)walker\([\s\S]*?walker\(s\*35\.6[^\n]+\n \}/,''],
+   ["crowd=createArrivalCrowd({THREE:T,scene,doors:arrival.doors,setDoorOpen:arrival.setDoorOpen});",""],
+   [/ const mainlines=\[parkway,highline,summitway\];[\s\S]*?(?= \/\/ Components share instance buffers)/,` const towerLoop=sampleRoute('Tower perimeter',[
+  [-65,-.34,0],[-65,-.34,-52],[-62,-.34,-57],[-55,-.34,-59],[0,-.34,-59],
+  [55,-.34,-59],[62,-.34,-57],[65,-.34,-52],[65,-.34,0],
+  [65,-.34,52],[62,-.34,57],[55,-.34,59],[0,-.34,59],
+  [-55,-.34,59],[-62,-.34,57],[-65,-.34,52]
+ ],7.8,false,true,true);
+ const interval=towerLoop.length/2.1;
+ addFlow(towerLoop,1.30,1,4.0,interval);
+ addFlow(towerLoop,-1.30,-1,3.65,interval);
+`],
+   ["soft(fabric,-4.82,.015,-.84,6.35,.032,5.46,0x77817b);",
+    "soft(fabric,-4.82,.015,-.84,6.35,.032,5.46,0x485c58);"],
+   ["soft(marble,dx,.787,dz,3.85,.146,1.38,0x5a6e63);",
+    "soft(marble,dx,.787,dz,3.85,.146,1.38,0x314d45);"],
+   ["box(oak,-12.80,2.52,2.12,.13,1.86,3.92,0x51483c);",`// A lit walnut gallery frames the landscape artwork on the library wall.
+ for(let j=0;j<30;j++){
+  const z=-.26+j*.158;
+  box(oak,-12.82,2.64,z,.105,2.80,.059,j%4?0x765641:0x987654);
+ }
+ box(brass,-12.77,4.05,2.05,.21,.035,4.76,0xb99659);
+ box(glow,-12.67,3.99,2.05,.026,.025,4.50,0xffddae);
+ box(oak,-12.80,2.52,2.12,.13,1.86,3.92,0x3b3129);`],
+   ["// Honed travertine, a raised infinity basin and the glass perimeter of the east terrace.",`// Low lounge details sit within the existing furniture footprints.
+ for(const x of [lounge.x-2.39,lounge.x+2.39])box(fabric,x,.035,lounge.z,.033,.009,2.53,0xd0ad78);
+ for(const z of [lounge.z-1.23,lounge.z+1.23])box(fabric,lounge.x,.035,z,4.80,.009,.033,0xd0ad78);
+ const coffeeZ=lounge.z-.04;
+ soft(leather,lounge.x-.19,.627,coffeeZ,.30,.040,.25,0x514576,0,.02);
+ soft(plaster,lounge.x-.20,.65,coffeeZ,.26,.014,.21,0xeadeca);
+ cyl(brass,lounge.x+.21,.622,coffeeZ+.06,.205,.026,.205,0xbd9860);
+ ball(marble,lounge.x+.21,.731,coffeeZ+.06,.151,.20,.151,0x47645c);
+ for(let j=0;j<5;j++){
+  const angle=j*2.4, x=lounge.x+.21+.16*Math.cos(angle),z=coffeeZ+.06+.16*Math.sin(angle);
+  line(foliage,[lounge.x+.21,.774,coffeeZ+.06],[x,1.04+(j%2)*.085,z],.013,0x637855);
+  ball(foliage,x,1.055+(j%2)*.085,z,.105,.061,.056,j%2?0xd4a282:0xf0d4a6);
+ }
+ // A sculptural pendant gives the lounge its own warm light.
+ for(const x of [lounge.x-.57,lounge.x+.57])line(brass,[x,3.60,lounge.z],[x,4.42,lounge.z],.015,champagne);
+ part(ring,brass,lounge.x,3.59,lounge.z,1.86,.84,1.38,0xc7a471,0,-Math.PI/2);
+ part(ring,glow,lounge.x,3.57,lounge.z,1.80,.80,.87,0xffd6a5,0,-Math.PI/2);
+ // Desk accessories stay clear of the interactive laptop and the guest's sightline.
+ soft(leather,dx-1.11,.884,dz-.09,.52,.053,.36,0x774b38,.16);
+ soft(plaster,dx-1.115,.912,dz-.087,.474,.014,.317,0xf1e1c6,.16);
+ line(brass,[dx-.95,.931,dz-.19],[dx-1.08,.931,dz-.012],.019,0xceb174);
+ cyl(brass,dx+1.30,.872,dz+.15,.245,.022,.245,0xb18b53);
+ ball(marble,dx+1.30,.970,dz+.15,.182,.193,.182,0x4e665c);
+ // Honed travertine, a raised infinity basin and the glass perimeter of the east terrace.`],
+   ["interiors.lounge(shape,tag,top);",`interiors.lounge(shape,tag,top);
+  // Slim brass and warm opal fixtures lift the shared lounge without occupying floor space.
+  for(const x of (top?[2.4,8.2,13.1]:[-12,-6,0,6,12])){
+   shape('tube',x,y+2.68,zb,.045,.43,.045,0xc59d5b,null,0,0,'metal');
+   shape('ball',x,y+2.42,zb,.37,.17,.37,0xffdfa1,null,0,0,'emit');
+  }`]
+  ];
+  if(!edits.every(([before])=>typeof before==='string'?html.includes(before):before.test(html)))return html;
+  for(const [before,after] of edits)html=html.replace(before,()=>after);
+  return html;
+ }
+
  function prepareBuilding(html){
   const engineering="{id:'engineering',name:'Engineering',icon:'monitor',color:'#b5d9eb',ink:'#244e66',agent:'forge',specialist:'Forge',role:'Software engineering agent',summary:'Plan, build and review software, websites, funnels, landing pages and integrations.',newWork:'New engineering assignment'}";
   const edits=[
@@ -685,7 +749,7 @@ function createArrivalCrowd(`],
    });
    frame=document.createElement('iframe');frame.title='Your Master Control building';frame.allow='fullscreen; microphone';frame.allowFullscreen=true;
    const bootstrap='window.masterMember=parent.masterControlSession;('+memberBuilding.toString()+')();('+addMemberTowerNavigation.toString()+')();';
-   frame.srcdoc=prepareBuilding(withoutDiagram(stylizeStreetLife(html))).replace('<head>',()=>'<head><script>'+bootstrap+'<\/script>');
+   frame.srcdoc=prepareBuilding(withoutDiagram(focusTowerInteriors(stylizeStreetLife(html)))).replace('<head>',()=>'<head><script>'+bootstrap+'<\/script>');
    portal.append(frame);
    if(backup&&!blocked){pending=backup.workspace;void drain();}
   }catch(error){
