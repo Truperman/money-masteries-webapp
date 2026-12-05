@@ -475,7 +475,8 @@
    });
    document.addEventListener('click',event=>{
     if(event.target.closest('[data-mb-city]')){
-     exterior=true;worldMode='city';render();
+     exterior=true;worldMode='city';
+     if(worldStopped)setWorldStopped(false,false);else render();
      document.querySelector('[data-mb-home]')?.focus({preventScroll:true});
     }
     if(event.target.closest('[data-mb-home]')){
