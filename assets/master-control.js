@@ -597,7 +597,7 @@
  window.mmLaunchControl=openPanel;window.mmLaunchCrm=openCrm;
  const initialize=()=>{
   const style=document.createElement('style');
-  style.textContent='#master-control-portal iframe{display:block;border:0;width:100%;height:720px;background:transparent} .mm-building-status{margin:0;color:#f4deab;text-align:center} .mm-building-status:empty{display:none} #screen-dashboard:has(#master-control-portal) #gainPlanBanner{display:none}';
+  style.textContent='#master-control-portal iframe{display:block;border:0;width:100%;height:720px;background:transparent;color-scheme:dark} .mm-building-status{margin:0;color:#f4deab;text-align:center} .mm-building-status:empty{display:none} #screen-dashboard:has(#master-control-portal) #gainPlanBanner{display:none}';
   document.head.append(style);
   let previousUser;
   const load=()=>{
