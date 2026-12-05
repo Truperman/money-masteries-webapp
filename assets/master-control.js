@@ -259,8 +259,8 @@
 
   window.mmBuildingOverview=()=>{
    if(exterior)return '<div class="mb-exterior"><button type="button" class="btn" data-mb-home>Business dashboard</button>'+towerCard()+'</div>';
-   const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@exterior','Building exterior'],['@manage','Manage floors']];
-   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label></header>'+
+   const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@manage','Manage floors']];
+   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'Live City</button></div></header>'+
     '<div class="mb-scenery"><figure class="mb-tower-preview" aria-label="Live 3D tower"><canvas tabindex="0" aria-label="Live tower exterior. Drag or use the arrow keys to rotate. Select a floor from the menu for keyboard navigation."></canvas><figcaption>Live tower</figcaption></figure></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
   };
 
@@ -415,6 +415,10 @@
     .mb-header h1 {margin:0;font-size:clamp(22px,3.15vw,46px);overflow-wrap:anywhere;text-shadow:0 2px 12px #000}
     .mb-header p {margin:2px 0 0;color:#e3ddce;font-size:.82rem;text-shadow:0 2px 8px #000}
     .mb-header i {display:inline-block;width:.48rem;height:.48rem;border-radius:50%;background:#88e2ac;margin-right:.3rem}
+    .mb-header-controls {display:flex;align-items:flex-end;gap:8px;flex-shrink:0}
+    .mb-city-button {min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border-radius:8px;border:1px solid #c4a365;background:linear-gradient(145deg,#b397544d,#1f202298);color:#fff0cc;font-size:.86rem;font-weight:650;white-space:nowrap}
+    .mb-city-button:hover {background-color:#7d633b80}
+    @media(max-width:600px){.mb-header{flex-wrap:wrap;gap:9px}.mb-header-controls{justify-content:flex-end;margin-left:auto}}
     .mb-picker {display:grid;gap:2px;color:#f7e7c5;font-size:.75rem;text-shadow:0 2px 8px #000}
     .mb-picker select {width:min(28vw,230px);min-width:116px;padding:9px;background:#18191f;color:#fff1cd;border:1px solid #9d854f;border-radius:8px;font:inherit;font-size:.86rem}
     .mb-scenery {height:clamp(245px,30vw,410px);display:flex;justify-content:flex-end}
@@ -466,12 +470,18 @@
    document.addEventListener('change',event=>{
     if(!event.target.closest('.mb-picker'))return;
     const value=event.target.value;
-    if(value==='@exterior'){exterior=true;render();return;}
     if(value==='@manage'){go('floors');return;}
     if(value)switchFloorFromPicker(value,'floor');
    });
    document.addEventListener('click',event=>{
-    if(event.target.closest('[data-mb-home]')){exterior=false;render();}
+    if(event.target.closest('[data-mb-city]')){
+     exterior=true;worldMode='city';render();
+     document.querySelector('[data-mb-home]')?.focus({preventScroll:true});
+    }
+    if(event.target.closest('[data-mb-home]')){
+     exterior=false;render();
+     document.querySelector('[data-mb-city]')?.focus({preventScroll:true});
+    }
     if(event.target.closest('[data-action="nav"][data-id="overview"]'))exterior=false;
    },true);
    document.addEventListener('master-control-work-updated',refreshReports);
