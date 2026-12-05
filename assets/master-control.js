@@ -147,6 +147,7 @@
     ":t.zoomTower?'Zoom to your tower':'F'+floor(t.project)+' · '+project(t.project).name;canvas.style.cursor='pointer'"],
    ["else if(!interior)pick(t.project)}}", "else if(t.zoomTower)control('hq');else if(!interior&&root.closest('.mb-exterior'))switchFloorFromPicker(t.project,'floor');else if(!interior)pick(t.project)}}"],
    ["canvas.onkeydown=e=>{if(!['ArrowLeft'", "canvas.onkeydown=e=>{if(e.key==='Enter'&&root.closest('.mb-exterior')&&pos.place==='metro'){e.preventDefault();control('hq');return}if(!['ArrowLeft'"],
+   ['function calendarAutoCandidates(){', 'function calendarAutoCandidates(){\n if(window.masterMember?.scheduledOnServer?.())return [];'],
    ['function render(){', "function render(){\n document.documentElement.classList.toggle('mm-member-overview',view==='overview');"],
    ["const client=directorActor(),key=directorFloorKey(assignmentId)", "if(window.masterMember&&!window.masterMember.aiAllowed()){nudge('Agent AI runs require active Elite Automation access.');return}\n const client=directorActor(),key=directorFloorKey(assignmentId)"]
   ];
@@ -453,7 +454,7 @@
    if(signal.aborted)return;
    if(state.uid!==uid)throw Error('The workspace belongs to a different account.');
    const cache='master-control.tower.workspace.v1.'+uid,localKey=cache+'.unsynced';
-   let pending=null,saving=false,refreshing=false,revision=state.revision,blocked=false,aiAllowed=state.aiAllowed!==false;
+   let pending=null,saving=false,refreshing=false,revision=state.revision,blocked=false,aiAllowed=state.aiAllowed!==false,scheduledOnServer=state.scheduledOnServer===true;
    let backup=null;try{backup=JSON.parse(localStorage.getItem(localKey)||'null');}catch{}
    const initial=backup?.workspace||state.workspace;
    if(initial)localStorage.setItem(cache,JSON.stringify(initial));else localStorage.removeItem(cache);
@@ -500,6 +501,7 @@
      const next=await call(uid,'state',{revision},signal);
      if(next.uid!==uid||signal.aborted)return;
      aiAllowed=next.aiAllowed!==false;
+     scheduledOnServer=next.scheduledOnServer===true;
      if(next.unchanged||next.revision<=revision||pending||saving||blocked||!frame?.contentWindow?.mmCanSyncBuilding?.())return;
      localStorage.setItem(cache,JSON.stringify(next.workspace));
      revision=next.revision;
@@ -519,7 +521,7 @@
    };
    window.masterControlSession=Object.freeze({
     uid,displayName:(user.displayName?.trim()||(window.currentUser?.uid===uid&&window.userData?.name?.trim())||''),
-    aiAllowed:()=>aiAllowed,openCrm,
+    aiAllowed:()=>aiAllowed,scheduledOnServer:()=>scheduledOnServer,openCrm,
     financeIntake:()=>window.mmFinanceIntake?.(uid)||null,
     openFinanceForm:()=>window.mmOpenFinanceFloor?.(),
     direct:d=>invoke('direct',d),run:d=>invoke('run',d),
