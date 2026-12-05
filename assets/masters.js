@@ -20,7 +20,7 @@
       currency: "USD",
     }).format((Number(cents) || 0) / 100);
   const ecommerceIcon = `<svg class="mm-commerce-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g class="mm-commerce-bag"><path d="M9 14h22l2 20H7l2-20Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"/><path d="M14 15v-4a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m14 25 4 4 8-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><circle class="mm-commerce-spark a" cx="33" cy="8" r="2" fill="currentColor"/><circle class="mm-commerce-spark b" cx="6" cy="8" r="1.5" fill="currentColor"/></svg>`;
-  const controlModule=import('./master-control.js?v=20261204-citywide');
+  const controlModule=import('./master-control.js?v=20261204-living-city');
   let authEpoch = 0;
   let state = null,
     stateUid = null,
