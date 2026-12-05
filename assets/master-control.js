@@ -141,7 +141,7 @@
    ["'Audio','Other content']", "'Audio','Other content','Software','Website','Funnel','Landing page','Integration']"],
    ["['writing','creative','publishing','fulfillment'].includes(dept)", "['writing','creative','publishing','fulfillment','engineering'].includes(dept)"],
    ['function loadTowerWorkspace(raw){', 'function loadTowerWorkspace(raw){\n raw=window.mmUpgradeBuilding(raw);'],
-   ['function render(){', "function render(){\n document.body.classList.toggle('mm-member-overview',view==='overview');"],
+   ['function render(){', "function render(){\n document.documentElement.classList.toggle('mm-member-overview',view==='overview');"],
    ["const client=directorActor(),key=directorFloorKey(assignmentId)", "if(window.masterMember&&!window.masterMember.aiAllowed()){nudge('Agent AI runs require active Elite Automation access.');return}\n const client=directorActor(),key=directorFloorKey(assignmentId)"]
   ];
   const overview=/function overview\(\)\{return [^\n]+\}/;
@@ -162,6 +162,7 @@
   let fingerprint='';
   let sizeObserver;
   let observed;
+  let preview;
   window.mmUpgradeBuilding=state=>{
    if(state?.version===1){
     // The standalone tour starts with example assignments. Member buildings begin with an empty queue.
@@ -260,7 +261,7 @@
    if(exterior)return '<div class="mb-exterior"><button type="button" class="btn" data-mb-home>Business dashboard</button>'+towerCard()+'</div>';
    const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@exterior','Building exterior'],['@manage','Manage floors']];
    return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label></header>'+
-    '<div class="mb-scenery" aria-hidden="true"></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
+    '<div class="mb-scenery"><figure class="mb-tower-preview" aria-label="Live 3D tower"><canvas tabindex="0" aria-label="Live tower exterior. Drag or use the arrow keys to rotate. Select a floor from the menu for keyboard navigation."></canvas><figcaption>Live tower</figcaption></figure></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
   };
 
   function refreshReports(){
@@ -287,14 +288,128 @@
   window.mmCanSyncBuilding=()=>!dlg?.open&&view==='overview'&&!exterior&&!directorRuns.size&&!directorRequests.size&&!agentPending.size;
   window.mmSyncBuilding=()=>{if(window.mmCanSyncBuilding())sync();};
 
+  function mountTower(root){
+   const canvas=root.querySelector('canvas'),T=window.THREE;
+   const scene=new T.Scene();
+   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+   renderer.setClearColor(0x000000,0);
+   renderer.toneMapping=T.ACESFilmicToneMapping;
+   renderer.toneMappingExposure=1.28;
+   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+
+   const sun=new T.DirectionalLight(0xffe0bb,3);
+   sun.position.set(55,85,68);
+   const fill=new T.DirectionalLight(0x9fcbff,1.5);
+   fill.position.set(-45,34,-26);
+   scene.add(new T.HemisphereLight(0xe2edff,0x635342,2.1),sun,fill);
+   const floors=buildingFloors(),profiles=floors.map((_,index)=>landmarkProfile(index,floors.length));
+   let dirty=true;
+   const tower=buildLandmark({THREE:T,scene,profiles,projects:floors,selected:active,onUpdate:()=>{dirty=true;}});
+   const bounds=new T.Box3().setFromObject(scene.getObjectByName('Headquarters'));
+   const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
+   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,1500);
+   const ray=new T.Raycaster(),pointer=new T.Vector2();
+   const motion=matchMedia('(prefers-reduced-motion: reduce)');
+   const listeners=new AbortController(),{signal}=listeners;
+   let frame=0,visible=false,disposed=false,pressed=null,angle=.42,elevation=.1,last=0,logoMesh,oldWidth,oldHeight;
+   const watch=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dirty=true;});
+   const layout=new ResizeObserver(()=>{dirty=true;});
+   watch.observe(root);layout.observe(root);
+
+   const logo=currentBuildingLogo()?.image;
+   if(logo&&tower.roofLogoMount){
+    new T.TextureLoader().load(logo,texture=>{
+     if(disposed){texture.dispose();return;}
+     texture.colorSpace=T.SRGBColorSpace;
+     const geometry=tower.roofLogoMount.createGeometry(texture.image.width/texture.image.height,db.logoPlacements?.roof);
+     logoMesh=new T.Mesh(geometry,new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false,alphaTest:.018}));
+     logoMesh.renderOrder=3;scene.add(logoMesh);dirty=true;
+    },undefined,()=>{});
+   }
+   function draw(time){
+    frame=requestAnimationFrame(draw);
+    const elapsed=last?Math.min(time-last,40):0;
+    last=time;
+    if(!visible||document.hidden||!root.clientWidth||!root.clientHeight)return;
+    if(!motion.matches&&!pressed&&parent.document.body.classList.contains('mm-motion-paused')===false){
+     angle+=elapsed*.00013;dirty=true;
+    }
+    if(!dirty)return;
+    dirty=false;
+    const width=root.clientWidth,height=root.clientHeight,aspect=width/height;
+    if(width!==oldWidth||height!==oldHeight){renderer.setSize(width,height,false);oldWidth=width;oldHeight=height;}
+    const extent=Math.max(size.y*.55,Math.hypot(size.x,size.z)*.56/aspect);
+    Object.assign(camera,{left:-extent*aspect,right:extent*aspect,top:extent,bottom:-extent});
+    camera.updateProjectionMatrix();
+    const distance=size.y*2.8;
+    camera.position.set(center.x+Math.sin(angle)*distance,center.y+Math.sin(elevation)*distance,center.z+Math.cos(angle)*distance);
+    camera.lookAt(center);
+    renderer.render(scene,camera);
+   }
+   canvas.addEventListener('pointerdown',event=>{
+    if(event.button!==0)return;
+    pressed={id:event.pointerId,x:event.clientX,y:event.clientY,angle,elevation};
+    canvas.setPointerCapture(event.pointerId);
+   },{signal});
+   canvas.addEventListener('pointermove',event=>{
+    if(pressed?.id!==event.pointerId)return;
+    angle=pressed.angle+(pressed.x-event.clientX)*.012;
+    elevation=Math.max(-.22,Math.min(.42,pressed.elevation+(event.clientY-pressed.y)*.005));
+    dirty=true;
+   },{signal});
+   canvas.addEventListener('pointerup',event=>{
+    if(pressed?.id!==event.pointerId)return;
+    const wasClick=Math.hypot(event.clientX-pressed.x,event.clientY-pressed.y)<6;
+    pressed=null;
+    if(!wasClick)return;
+    const rect=canvas.getBoundingClientRect();
+    pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+    ray.setFromCamera(pointer,camera);
+    const floorId=ray.intersectObjects(tower.pickables,false)[0]?.object.userData.project;
+    if(floorId)switchFloorFromPicker(floorId,'floor');
+   },{signal});
+   canvas.addEventListener('lostpointercapture',()=>{pressed=null;},{signal});
+   canvas.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+    event.preventDefault();
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight')angle+=event.key==='ArrowLeft'?.14:-.14;
+    else elevation=Math.max(-.22,Math.min(.42,elevation+(event.key==='ArrowUp'?.06:-.06)));
+    dirty=true;
+   },{signal});
+   canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();root.classList.add('mb-tower-unavailable');
+    root.querySelector('figcaption').textContent='3D paused';
+   },{signal});
+   canvas.addEventListener('webglcontextrestored',()=>{
+    root.classList.remove('mb-tower-unavailable');root.querySelector('figcaption').textContent='Live tower';dirty=true;
+   },{signal});
+   frame=requestAnimationFrame(draw);
+   return {root,dispose(){
+    disposed=true;listeners.abort();cancelAnimationFrame(frame);watch.disconnect();layout.disconnect();
+    tower.dispose();
+    if(logoMesh){logoMesh.geometry.dispose();logoMesh.material.map.dispose();logoMesh.material.dispose();}
+    renderer.dispose();renderer.forceContextLoss();
+   }};
+  }
+  function syncTowerPreview(){
+   const root=document.querySelector('.mb-tower-preview');
+   if(root===preview?.root)return;
+   preview?.dispose();preview=null;
+   if(!root||root.classList.contains('mb-tower-unavailable'))return;
+   try{preview=mountTower(root);}catch{
+    root.classList.add('mb-tower-unavailable');
+    root.querySelector('figcaption').textContent='3D is unavailable in this browser';
+   }
+  }
+
   document.addEventListener('DOMContentLoaded',()=>{
    const style=document.createElement('style');
    style.textContent=`
-    body.mm-member-overview {background:transparent!important}
-    body.mm-member-overview #app {display:block;min-height:0}
-    body.mm-member-overview #workspace-menu,body.mm-member-overview .shell-header {display:none}
-    body.mm-member-overview .workspace {margin:0!important;padding:0!important;background:none!important;min-height:0!important}
-    body.mm-member-overview #main {margin:0 auto!important;padding:16px clamp(12px,3vw,42px) 26px!important;max-width:1440px;min-height:0!important}
+    :root.mm-member-overview,.mm-member-overview :is(body,#app,.workspace,#main) {background:transparent!important}
+    .mm-member-overview #app {display:block;min-height:0}
+    .mm-member-overview :is(#workspace-menu,.shell-header,.workspace footer) {display:none}
+    .mm-member-overview .workspace {margin:0!important;padding:0!important;min-height:0!important}
+    .mm-member-overview #main {margin:0 auto!important;padding:16px clamp(12px,3vw,42px) 26px!important;max-width:1440px;min-height:0!important}
     .mb-dashboard {color:#f6edde}
     .mb-header {display:flex;align-items:center;justify-content:space-between;gap:16px}
     .mb-header h1 {margin:0;font-size:clamp(22px,3.15vw,46px);overflow-wrap:anywhere;text-shadow:0 2px 12px #000}
@@ -302,9 +417,14 @@
     .mb-header i {display:inline-block;width:.48rem;height:.48rem;border-radius:50%;background:#88e2ac;margin-right:.3rem}
     .mb-picker {display:grid;gap:2px;color:#f7e7c5;font-size:.75rem;text-shadow:0 2px 8px #000}
     .mb-picker select {width:min(28vw,230px);min-width:116px;padding:9px;background:#18191f;color:#fff1cd;border:1px solid #9d854f;border-radius:8px;font:inherit;font-size:.86rem}
-    .mb-scenery {height:clamp(200px,27vw,360px);pointer-events:none}
+    .mb-scenery {height:clamp(245px,30vw,410px);display:flex;justify-content:flex-end}
+    .mb-tower-preview {position:relative;margin:0;width:min(42%,490px);height:100%;background:transparent}
+    .mb-tower-preview canvas {display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+    .mb-tower-preview canvas:active {cursor:grabbing}
+    .mb-tower-preview figcaption {position:absolute;right:0;bottom:6px;color:#f4e8d2;font-size:.72rem;text-shadow:0 1px 7px #000;pointer-events:none}
+    .mb-tower-unavailable canvas {visibility:hidden}
     .mb-tape {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
-    .mb-tile,.mb-report {background:#11141cea;border:1px solid #aa92634f;border-radius:12px;padding:12px;min-width:0}
+    .mb-tile,.mb-report {background:linear-gradient(151deg,#dbd4bf21 0%,#1e222a62 42%,#13172070 100%);border:1px solid #f9e6bd5c;border-radius:14px;padding:12px;min-width:0;box-shadow:inset 0 1px 0 #ffffff24,0 6px 20px #0003;backdrop-filter:blur(12px);text-shadow:0 1px 5px #000}
     .mb-tile {border-top:2px solid var(--tone,#dfbe7c)}
     .mb-tile span,.mb-tile strong {display:block}
     .mb-tile span,.mb-report small,.mb-report time,.mb-empty {color:#d4cdbf;font-size:.78rem}
@@ -328,8 +448,8 @@
     .mb-exterior {background:#12151c;padding:12px;border-radius:12px}
     .mb-exterior>button {margin-bottom:10px}
     .mb-changed {animation:mb-change .7s ease-out}
-    @keyframes mb-change {from{background:#4b5344}to{background:#11141cea}}
-    @media(max-width:700px){.mb-reports{grid-template-columns:repeat(2,minmax(0,1fr))}.mb-tape{grid-template-columns:repeat(3,minmax(0,1fr))}.mb-activity{grid-column:auto}.mb-scenery{height:220px}}
+    @keyframes mb-change {from{box-shadow:inset 0 0 35px #f5dca455}to{box-shadow:inset 0 1px 0 #ffffff24,0 6px 20px #0003}}
+    @media(max-width:700px){.mb-reports{grid-template-columns:repeat(2,minmax(0,1fr))}.mb-tape{grid-template-columns:repeat(3,minmax(0,1fr))}.mb-activity{grid-column:auto}.mb-scenery{height:250px}.mb-tower-preview{width:52%}}
     @media(max-width:390px){.mb-reports{grid-template-columns:1fr}}
     @media(prefers-reduced-motion:reduce){.mb-changed{animation:none}}
    `;
@@ -341,7 +461,7 @@
     member.resize(Math.max(dlg.open?620:260,main.getBoundingClientRect().bottom+window.scrollY+12));
    }
    sizeObserver=new ResizeObserver(resize);
-   const appObserver=new MutationObserver(resize);
+   const appObserver=new MutationObserver(()=>{resize();syncTowerPreview();});
    for(const root of [app,dlg])appObserver.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
    document.addEventListener('change',event=>{
     if(!event.target.closest('.mb-picker'))return;
@@ -356,9 +476,9 @@
    },true);
    document.addEventListener('master-control-work-updated',refreshReports);
    const ticker=setInterval(()=>{if(!document.hidden&&view==='overview')refreshReports();},4000);
-   window.addEventListener('pagehide',()=>{clearInterval(ticker);sizeObserver.disconnect();appObserver.disconnect();},{once:true});
+   window.addEventListener('pagehide',()=>{clearInterval(ticker);sizeObserver.disconnect();appObserver.disconnect();preview?.dispose();},{once:true});
    window.mmMemberDestination();
-   resize();
+   resize();syncTowerPreview();
   },{once:true});
  }
 
