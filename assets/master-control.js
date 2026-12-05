@@ -162,7 +162,6 @@
   let fingerprint='';
   let sizeObserver;
   let observed;
-  let preview;
   window.mmUpgradeBuilding=state=>{
    if(state?.version===1){
     // The standalone tour starts with example assignments. Member buildings begin with an empty queue.
@@ -261,7 +260,7 @@
    if(exterior)return '<div class="mb-exterior"><button type="button" class="btn" data-mb-home>Business dashboard</button>'+towerCard()+'</div>';
    const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@manage','Manage floors']];
    return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'Live City</button></div></header>'+
-    '<div class="mb-scenery"><figure class="mb-tower-preview" aria-label="Live 3D tower"><canvas tabindex="0" aria-label="Live tower exterior. Drag or use the arrow keys to rotate. Select a floor from the menu for keyboard navigation."></canvas><figcaption>Live tower</figcaption></figure></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
+    '<div class="mb-scenery" aria-hidden="true"></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
   };
 
   function refreshReports(){
@@ -288,120 +287,6 @@
   window.mmCanSyncBuilding=()=>!dlg?.open&&view==='overview'&&!exterior&&!directorRuns.size&&!directorRequests.size&&!agentPending.size;
   window.mmSyncBuilding=()=>{if(window.mmCanSyncBuilding())sync();};
 
-  function mountTower(root){
-   const canvas=root.querySelector('canvas'),T=window.THREE;
-   const scene=new T.Scene();
-   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
-   renderer.setClearColor(0x000000,0);
-   renderer.toneMapping=T.ACESFilmicToneMapping;
-   renderer.toneMappingExposure=1.28;
-   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
-
-   const sun=new T.DirectionalLight(0xffe0bb,3);
-   sun.position.set(55,85,68);
-   const fill=new T.DirectionalLight(0x9fcbff,1.5);
-   fill.position.set(-45,34,-26);
-   scene.add(new T.HemisphereLight(0xe2edff,0x635342,2.1),sun,fill);
-   const floors=buildingFloors(),profiles=floors.map((_,index)=>landmarkProfile(index,floors.length));
-   let dirty=true;
-   const tower=buildLandmark({THREE:T,scene,profiles,projects:floors,selected:active,onUpdate:()=>{dirty=true;}});
-   const bounds=new T.Box3().setFromObject(scene.getObjectByName('Headquarters'));
-   const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
-   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,1500);
-   const ray=new T.Raycaster(),pointer=new T.Vector2();
-   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-   const listeners=new AbortController(),{signal}=listeners;
-   let frame=0,visible=false,disposed=false,pressed=null,angle=.42,elevation=.1,last=0,logoMesh,oldWidth,oldHeight;
-   const watch=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dirty=true;});
-   const layout=new ResizeObserver(()=>{dirty=true;});
-   watch.observe(root);layout.observe(root);
-
-   const logo=currentBuildingLogo()?.image;
-   if(logo&&tower.roofLogoMount){
-    new T.TextureLoader().load(logo,texture=>{
-     if(disposed){texture.dispose();return;}
-     texture.colorSpace=T.SRGBColorSpace;
-     const geometry=tower.roofLogoMount.createGeometry(texture.image.width/texture.image.height,db.logoPlacements?.roof);
-     logoMesh=new T.Mesh(geometry,new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false,alphaTest:.018}));
-     logoMesh.renderOrder=3;scene.add(logoMesh);dirty=true;
-    },undefined,()=>{});
-   }
-   function draw(time){
-    frame=requestAnimationFrame(draw);
-    const elapsed=last?Math.min(time-last,40):0;
-    last=time;
-    if(!visible||document.hidden||!root.clientWidth||!root.clientHeight)return;
-    if(!motion.matches&&!pressed&&parent.document.body.classList.contains('mm-motion-paused')===false){
-     angle+=elapsed*.00013;dirty=true;
-    }
-    if(!dirty)return;
-    dirty=false;
-    const width=root.clientWidth,height=root.clientHeight,aspect=width/height;
-    if(width!==oldWidth||height!==oldHeight){renderer.setSize(width,height,false);oldWidth=width;oldHeight=height;}
-    const extent=Math.max(size.y*.55,Math.hypot(size.x,size.z)*.56/aspect);
-    Object.assign(camera,{left:-extent*aspect,right:extent*aspect,top:extent,bottom:-extent});
-    camera.updateProjectionMatrix();
-    const distance=size.y*2.8;
-    camera.position.set(center.x+Math.sin(angle)*distance,center.y+Math.sin(elevation)*distance,center.z+Math.cos(angle)*distance);
-    camera.lookAt(center);
-    renderer.render(scene,camera);
-   }
-   canvas.addEventListener('pointerdown',event=>{
-    if(event.button!==0)return;
-    pressed={id:event.pointerId,x:event.clientX,y:event.clientY,angle,elevation};
-    canvas.setPointerCapture(event.pointerId);
-   },{signal});
-   canvas.addEventListener('pointermove',event=>{
-    if(pressed?.id!==event.pointerId)return;
-    angle=pressed.angle+(pressed.x-event.clientX)*.012;
-    elevation=Math.max(-.22,Math.min(.42,pressed.elevation+(event.clientY-pressed.y)*.005));
-    dirty=true;
-   },{signal});
-   canvas.addEventListener('pointerup',event=>{
-    if(pressed?.id!==event.pointerId)return;
-    const wasClick=Math.hypot(event.clientX-pressed.x,event.clientY-pressed.y)<6;
-    pressed=null;
-    if(!wasClick)return;
-    const rect=canvas.getBoundingClientRect();
-    pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
-    ray.setFromCamera(pointer,camera);
-    const floorId=ray.intersectObjects(tower.pickables,false)[0]?.object.userData.project;
-    if(floorId)switchFloorFromPicker(floorId,'floor');
-   },{signal});
-   canvas.addEventListener('lostpointercapture',()=>{pressed=null;},{signal});
-   canvas.addEventListener('keydown',event=>{
-    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
-    event.preventDefault();
-    if(event.key==='ArrowLeft'||event.key==='ArrowRight')angle+=event.key==='ArrowLeft'?.14:-.14;
-    else elevation=Math.max(-.22,Math.min(.42,elevation+(event.key==='ArrowUp'?.06:-.06)));
-    dirty=true;
-   },{signal});
-   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();root.classList.add('mb-tower-unavailable');
-    root.querySelector('figcaption').textContent='3D paused';
-   },{signal});
-   canvas.addEventListener('webglcontextrestored',()=>{
-    root.classList.remove('mb-tower-unavailable');root.querySelector('figcaption').textContent='Live tower';dirty=true;
-   },{signal});
-   frame=requestAnimationFrame(draw);
-   return {root,dispose(){
-    disposed=true;listeners.abort();cancelAnimationFrame(frame);watch.disconnect();layout.disconnect();
-    tower.dispose();
-    if(logoMesh){logoMesh.geometry.dispose();logoMesh.material.map.dispose();logoMesh.material.dispose();}
-    renderer.dispose();renderer.forceContextLoss();
-   }};
-  }
-  function syncTowerPreview(){
-   const root=document.querySelector('.mb-tower-preview');
-   if(root===preview?.root)return;
-   preview?.dispose();preview=null;
-   if(!root||root.classList.contains('mb-tower-unavailable'))return;
-   try{preview=mountTower(root);}catch{
-    root.classList.add('mb-tower-unavailable');
-    root.querySelector('figcaption').textContent='3D is unavailable in this browser';
-   }
-  }
-
   document.addEventListener('DOMContentLoaded',()=>{
    const style=document.createElement('style');
    style.textContent=`
@@ -421,12 +306,7 @@
     @media(max-width:600px){.mb-header{flex-wrap:wrap;gap:9px}.mb-header-controls{justify-content:flex-end;margin-left:auto}}
     .mb-picker {display:grid;gap:2px;color:#f7e7c5;font-size:.75rem;text-shadow:0 2px 8px #000}
     .mb-picker select {width:min(28vw,230px);min-width:116px;padding:9px;background:#18191f;color:#fff1cd;border:1px solid #9d854f;border-radius:8px;font:inherit;font-size:.86rem}
-    .mb-scenery {height:clamp(245px,30vw,410px);display:flex;justify-content:flex-end}
-    .mb-tower-preview {position:relative;margin:0;width:min(42%,490px);height:100%;background:transparent}
-    .mb-tower-preview canvas {display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
-    .mb-tower-preview canvas:active {cursor:grabbing}
-    .mb-tower-preview figcaption {position:absolute;right:0;bottom:6px;color:#f4e8d2;font-size:.72rem;text-shadow:0 1px 7px #000;pointer-events:none}
-    .mb-tower-unavailable canvas {visibility:hidden}
+    .mb-scenery {height:clamp(245px,30vw,410px);pointer-events:none}
     .mb-tape {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
     .mb-tile,.mb-report {background:linear-gradient(151deg,#dbd4bf21 0%,#1e222a62 42%,#13172070 100%);border:1px solid #f9e6bd5c;border-radius:14px;padding:12px;min-width:0;box-shadow:inset 0 1px 0 #ffffff24,0 6px 20px #0003;backdrop-filter:blur(12px);text-shadow:0 1px 5px #000}
     .mb-tile {border-top:2px solid var(--tone,#dfbe7c)}
@@ -453,7 +333,7 @@
     .mb-exterior>button {margin-bottom:10px}
     .mb-changed {animation:mb-change .7s ease-out}
     @keyframes mb-change {from{box-shadow:inset 0 0 35px #f5dca455}to{box-shadow:inset 0 1px 0 #ffffff24,0 6px 20px #0003}}
-    @media(max-width:700px){.mb-reports{grid-template-columns:repeat(2,minmax(0,1fr))}.mb-tape{grid-template-columns:repeat(3,minmax(0,1fr))}.mb-activity{grid-column:auto}.mb-scenery{height:250px}.mb-tower-preview{width:52%}}
+    @media(max-width:700px){.mb-reports{grid-template-columns:repeat(2,minmax(0,1fr))}.mb-tape{grid-template-columns:repeat(3,minmax(0,1fr))}.mb-activity{grid-column:auto}.mb-scenery{height:250px}}
     @media(max-width:390px){.mb-reports{grid-template-columns:1fr}}
     @media(prefers-reduced-motion:reduce){.mb-changed{animation:none}}
    `;
@@ -465,7 +345,7 @@
     member.resize(Math.max(dlg.open?620:260,main.getBoundingClientRect().bottom+window.scrollY+12));
    }
    sizeObserver=new ResizeObserver(resize);
-   const appObserver=new MutationObserver(()=>{resize();syncTowerPreview();});
+   const appObserver=new MutationObserver(resize);
    for(const root of [app,dlg])appObserver.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
    document.addEventListener('change',event=>{
     if(!event.target.closest('.mb-picker'))return;
@@ -477,6 +357,7 @@
     if(event.target.closest('[data-mb-city]')){
      exterior=true;worldMode='city';
      if(worldStopped)setWorldStopped(false,false);else render();
+     document.querySelector('.mb-exterior [data-action="world-city-frame"]')?.click();
      document.querySelector('[data-mb-home]')?.focus({preventScroll:true});
     }
     if(event.target.closest('[data-mb-home]')){
@@ -487,9 +368,9 @@
    },true);
    document.addEventListener('master-control-work-updated',refreshReports);
    const ticker=setInterval(()=>{if(!document.hidden&&view==='overview')refreshReports();},4000);
-   window.addEventListener('pagehide',()=>{clearInterval(ticker);sizeObserver.disconnect();appObserver.disconnect();preview?.dispose();},{once:true});
+   window.addEventListener('pagehide',()=>{clearInterval(ticker);sizeObserver.disconnect();appObserver.disconnect();},{once:true});
    window.mmMemberDestination();
-   resize();syncTowerPreview();
+   resize();
   },{once:true});
  }
 
