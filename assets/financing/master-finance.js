@@ -175,7 +175,7 @@
           ({id, name, summary, requirement, url}))}
       : null;
     window.mmOpenFinanceFloor = () => {
-      window.showScreen('dashboard');
+      window.showScreen('finance-intake');
       floor.hidden = false;
       floor.querySelector('h2').focus({preventScroll: true});
       floor.scrollIntoView({block: 'start'});

@@ -1,10 +1,14 @@
-/* Member launch uses the current Firebase session. Panel HTML and every AI request require a newly verified Elite entitlement. */
+/* Authenticated member buildings use the existing workspace and metered AI gateway. */
 (()=>{
  'use strict';
  const api='https://www.proshub.io/api/master-control/',crmUrl='https://www.proshub.io/elite-workspace.html';
- let dialog,controller,unsubscribe,frame;
+ let portal,controller,unsubscribe,frame,memberUid,pendingDestination;
  const notify=text=>window.showNotifToast?.('MASTER CONTROL',text);
- function leave(){if(!dialog)return;controller?.abort();unsubscribe?.();dialog.remove();dialog=controller=unsubscribe=frame=null;delete window.masterControlSession;}
+ function leave(){
+  controller?.abort();unsubscribe?.();portal?.replaceChildren();
+  portal=controller=unsubscribe=frame=memberUid=pendingDestination=null;
+  delete window.masterControlSession;
+ }
  function account(){const u=window.FB?.auth?.currentUser;if(!u)throw Error('Sign in to Money Masteries first.');return u;}
  async function call(uid,action,payload={},signal){
   const user=account();if(user.uid!==uid)throw Error('Your signed-in account changed.');
@@ -20,7 +24,7 @@
   if(!user){tab.close();notify('Sign in to open your CRM.');return;}
   window.mmCall('mmMembershipStatus').then(m=>{if(account().uid!==user.uid)throw Error('Your account changed.');if(m.plan!=='elite'||m.status!=='active')throw Error('Complimentary ProsHub access requires active Elite membership.');tab.location.replace(crmUrl);}).catch(e=>{tab.close();notify(e.message);});
  }
- function addMemberTowerNavigation(openFinance){
+ function addMemberTowerNavigation(){
   const name=window.masterMember?.displayName;
   const towerTitle=name ? name+(/s$/i.test(name) ? '’ Tower' : '’s Tower') : 'My Tower';
   const style=document.createElement('style');
@@ -85,9 +89,9 @@
     label.append(input,' '+provider.name);
     choices.append(label);
    }
-   if(!providers.length)choices.hidden=true;
+   if(!providers.length||!window.masterMember.aiAllowed())choices.hidden=true;
    const selected=()=>[...choices.querySelectorAll('input:checked')].map(input=>input.value);
-   function update(){send.disabled=!selected().length||selected().length>8;}
+   function update(){send.disabled=!selected().length||selected().length>8||!window.masterMember.aiAllowed();}
    choices.addEventListener('change',()=>{update();status.textContent=selected().length>8?'Choose at most eight providers.':'';});
    panel.querySelector('[data-action="master-finance-form"]').onclick=()=>window.masterMember.openFinanceForm();
    send.onclick=async()=>{
@@ -111,7 +115,6 @@
   }
 
   document.addEventListener('DOMContentLoaded',()=>{
-   if(openFinance&&typeof db!=='undefined'&&db.finance?.project&&typeof go==='function'){active=db.finance.project;go('floor');}
    const observer=new MutationObserver(()=>{enhanceTower();addFinanceIntake();});
    for(const root of document.querySelectorAll('#app, #dialog')){
     observer.observe(root,{childList:true,subtree:true});
@@ -131,46 +134,364 @@
    .replace("if(a==='world-mode'){", "if(a==='world-mode'){if(id==='diagram')return true;");
  }
 
- async function openPanel({finance=false}={}){
-  let user;try{user=account();}catch(e){notify(e.message);return;}
-  const uid=user.uid;leave();controller=new AbortController();const signal=controller.signal;
-  dialog=document.createElement('dialog');dialog.id='master-control-portal';dialog.setAttribute('aria-label','MASTER CONTROL');
-  dialog.innerHTML='<header><strong>MASTER CONTROL</strong><span role="status">Verifying Elite membership…</span><button type="button" aria-label="Close MASTER CONTROL">Close</button></header>';
-  document.body.append(dialog);dialog.showModal();const status=dialog.querySelector('[role=status]');dialog.querySelector('button').onclick=leave;
-  dialog.oncancel=e=>{e.preventDefault();leave();};unsubscribe=window.FB.auth.onAuthStateChanged(u=>{if(u?.uid!==uid)leave()});
+ function prepareBuilding(html){
+  const engineering="{id:'engineering',name:'Engineering',icon:'monitor',color:'#b5d9eb',ink:'#244e66',agent:'forge',specialist:'Forge',role:'Software engineering agent',summary:'Plan, build and review software, websites, funnels, landing pages and integrations.',newWork:'New engineering assignment'}";
+  const edits=[
+   ['const departmentById =', 'departments.push('+engineering+');\nconst departmentById ='],
+   ["'Audio','Other content']", "'Audio','Other content','Software','Website','Funnel','Landing page','Integration']"],
+   ["['writing','creative','publishing','fulfillment'].includes(dept)", "['writing','creative','publishing','fulfillment','engineering'].includes(dept)"],
+   ['function loadTowerWorkspace(raw){', 'function loadTowerWorkspace(raw){\n raw=window.mmUpgradeBuilding(raw);'],
+   ['function render(){', "function render(){\n document.body.classList.toggle('mm-member-overview',view==='overview');"],
+   ["const client=directorActor(),key=directorFloorKey(assignmentId)", "if(window.masterMember&&!window.masterMember.aiAllowed()){nudge('Agent AI runs require active Elite Automation access.');return}\n const client=directorActor(),key=directorFloorKey(assignmentId)"]
+  ];
+  const overview=/function overview\(\)\{return [^\n]+\}/;
+  if(!overview.test(html))throw Error('The building overview could not load.');
+  html=html.replace(overview,'function overview(){return window.mmBuildingOverview();}');
+  for(const [before,after] of edits){
+   if(!html.includes(before))throw Error('The building workspace needs a compatible update. Please try again later.');
+   html=html.replace(before,()=>after);
+  }
+  return html;
+ }
+
+ function memberBuilding(){
+  const member=window.masterMember;
+  const name=member.displayName;
+  const title=name?name+(/s$/i.test(name)?'’ Building':'’s Building'):'My Building';
+  let exterior=false;
+  let fingerprint='';
+  let sizeObserver;
+  let observed;
+  window.mmUpgradeBuilding=state=>{
+   if(state?.version===1){
+    // The standalone tour starts with example assignments. Member buildings begin with an empty queue.
+    if(!state.activity?.length && state.tasks?.every(task=>task.workflow==='tiktok' && ['brief-review','publish-check','draft','idea'].includes(task.id))){
+     state.tasks=[];state.workflows=state.workflows.filter(workflow=>workflow.id!=='tiktok');
+     const ecommerce=state.projects.find(project=>project.id==='ecommerce');
+     if(ecommerce)ecommerce.description='';
+    }
+    return state;
+   }
+   if(![2,3,4,5].includes(state?.version)||!Array.isArray(state.agents)||!Array.isArray(state.projects)||!state.departmentStarters)return state;
+   if(!state.departmentStarters.engineering){
+    let id='forge';
+    while(state.agents.some(agent=>agent.id===id))id+='-engineer';
+    state.departmentStarters.engineering=id;
+    state.agents.push({id,name:'Forge',role:'Software engineering agent',icon:'monitor',color:'#b5d9eb',skills:['engineering'],capacity:3,paused:false,tools:'',trials:[]});
+   }
+   for(const project of state.projects){
+    if(project.teams&&!Object.hasOwn(project.teams,'engineering'))project.teams.engineering=[state.departmentStarters.engineering];
+   }
+   return state;
+  };
+
+  function prettyDate(timestamp){
+   return new Date(timestamp).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  }
+  function timeLabel(value){
+   const timestamp=Date.parse(value);
+   return Number.isFinite(timestamp)?'<time datetime="'+esc(value)+'">'+esc(prettyDate(timestamp))+'</time>':'';
+  }
+  function rowsMarkup(rows,empty,renderRow){
+   return rows.length?'<ul>'+rows.slice(0,6).map(renderRow).join('')+'</ul>':'<p class="mb-empty">'+esc(empty)+'</p>';
+  }
+  function workRow(task){
+   const owner=agent(task.agent);
+   const availability=task.blocker?'Blocked':owner?.paused?'Agent paused':owner&&onBreak(owner)?'Agent on break':task.directorRun?'AI run recorded':task.status;
+   const detail=[project(task.project)?.name,owner?.name||'Unassigned',task.department?deptName(task.department):null].filter(Boolean).join(' · ');
+   return '<li><button class="mb-item" '+action(task.status==='Needs review'?'review':'task',task.id)+'>'+esc(task.title)+'</button><small>'+esc(detail)+'</small>'+
+    (task.status==='Queued'?(timeLabel(task.schedule?.start)||'<small>Awaiting a start time</small>'):
+     '<small>'+esc(availability)+(task.status==='In progress'&&!task.blocker&&Number.isInteger(task.reportedProgress)?' · '+task.reportedProgress+'% reported':'')+'</small>')+'</li>';
+  }
+  function sevenDayTrend(records,label,amount=()=>1){
+   const dayMs=86400000;
+   const today=new Date();today.setHours(0,0,0,0);
+   const days=Array.from({length:7},(_,offset)=>{
+    const start=new Date(today);start.setDate(today.getDate()-6+offset);
+    return [start,0];
+   });
+   const byDay=new Map(days.map((row,index)=>[row[0].toDateString(),index]));
+   for(const record of records){
+    const value=record.time||record.date||'';
+    const time=new Date(/^\d{4}-\d{2}-\d{2}$/.test(value)?value+'T00:00:00':value);
+    if(!Number.isFinite(+time)||+time<+days[0][0]||+time>+today+dayMs)continue;
+    const day=byDay.get(time.toDateString());
+    if(day!==undefined)days[day][1]+=amount(record);
+   }
+   const maximum=Math.max(...days.map(([,value])=>value));
+   if(!maximum)return '';
+   return '<div class="mb-trend" role="img" aria-label="'+esc(label+': '+days.map(([date,value])=>date.toLocaleDateString()+', '+value).join('; '))+'">'+
+    days.map(([date,value])=>'<i title="'+esc(date.toLocaleDateString()+': '+value)+'" style="--value:'+Math.round(value/maximum*100)+'%"></i>').join('')+
+    '</div><small class="mb-trend-caption">'+esc(label)+' · 7 days</small>';
+  }
+  function reportsMarkup(){
+   const tasks=db.tasks.filter(task=>task.workflow!=='tiktok'||!['brief-review','publish-check','draft','idea'].includes(task.id)||task.directorRun||task.deliverable||Number.isInteger(task.reportedProgress)||db.activity.some(event=>event.text?.includes(task.title)));
+   const working=tasks.filter(task=>task.status==='In progress'&&!task.blocker);
+   const blocked=tasks.filter(task=>task.status!=='Complete'&&task.blocker);
+   const next=tasks.filter(task=>task.status==='Queued'&&!task.blocker).sort((a,b)=>(Date.parse(a.schedule?.start)||Infinity)-(Date.parse(b.schedule?.start)||Infinity));
+   const review=tasks.filter(task=>task.status==='Needs review'&&!task.blocker);
+   const finished=tasks.filter(task=>task.status==='Complete');
+   const events=[...db.activity].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+   const booked=new Set(working.map(task=>task.agent).filter(Boolean));
+   const statusCounts=db.agents.reduce((counts,person)=>{
+    counts[person.paused?2:onBreak(person)?3:booked.has(person.id)?0:1]++;
+    return counts;
+   },[0,0,0,0]);
+   const agentRows=db.agents.filter(person=>person.paused||onBreak(person)||booked.has(person.id));
+   const totalSales=db.sales.reduce((total,sale)=>total+sale.amount,0);
+   const tiles=[
+    ['In progress',working.length,'working',sevenDayTrend(db.workLog.filter(event=>event.kind==='started'),'Starts')],
+    ['Queued',next.length,'queued',sevenDayTrend(db.workLog.filter(event=>event.kind==='queued'),'Queued')],
+    ['Needs review',review.length,'review',sevenDayTrend(db.workLog.filter(event=>event.kind==='review'),'Reviews')],
+    ['Completed',finished.length,'completed',sevenDayTrend(db.workLog.filter(event=>event.kind==='complete'),'Completions')],
+    ['Recorded sales',formatMoney(totalSales),'sales',sevenDayTrend(db.sales,'Sales (USD)',sale=>sale.amount)]
+   ];
+   return '<div class="mb-tape">'+tiles.map(([label,value,tone,trend])=>'<div class="mb-tile mb-'+tone+'"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+trend+'</div>').join('')+'</div>'+
+    '<div class="mb-reports">'+
+    '<section class="mb-report"><h2>In progress</h2>'+rowsMarkup(working,'No assignments in progress.',workRow)+'</section>'+
+    '<section class="mb-report"><h2>Up next</h2>'+rowsMarkup(next,'No queued assignments.',workRow)+'</section>'+
+    '<section class="mb-report"><h2>Agent status</h2><p class="mb-agent-counts">'+['Assigned to work','Available','Paused','On break'].map((label,i)=>'<span><strong>'+statusCounts[i]+'</strong> '+label+'</span>').join('')+'</p>'+
+    rowsMarkup(agentRows,'No agents currently assigned, paused or on break.',person=>'<li><strong>'+esc(person.name)+'</strong><small>'+esc(person.paused?'Paused':onBreak(person)?'On break':'Assigned to in-progress work')+'</small></li>')+'</section>'+
+    '<section class="mb-report"><h2>Needs attention</h2>'+rowsMarkup([...blocked,...review],'No blockers or work awaiting review.',workRow)+'</section>'+
+    '<section class="mb-report mb-activity"><h2>Recent results</h2>'+rowsMarkup(events,'Recorded updates will appear here.',event=>'<li><strong>'+esc(event.text)+'</strong><small>'+esc(project(event.project)?.name||'')+'</small>'+timeLabel(event.time)+'</li>')+'</section></div>';
+  }
+
+  window.mmBuildingOverview=()=>{
+   if(exterior)return '<div class="mb-exterior"><button type="button" class="btn" data-mb-home>Business dashboard</button>'+towerCard()+'</div>';
+   const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@exterior','Building exterior'],['@manage','Manage floors']];
+   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label></header>'+
+    '<div class="mb-scenery" aria-hidden="true"></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
+  };
+
+  function refreshReports(){
+   const reports=document.getElementById('mb-report-data');
+   if(!reports)return;
+   const markup=reportsMarkup();
+   if(markup===fingerprint&&reports.firstElementChild)return;
+   const previous=document.activeElement?.closest('#mb-report-data [data-id]')?.dataset.id;
+   if(reports.innerHTML!==markup){
+    const oldTiles=[...reports.querySelectorAll('.mb-tile strong')].map(node=>node.textContent);
+    reports.innerHTML=markup;
+    reports.querySelectorAll('.mb-tile').forEach((node,i)=>{
+     if(oldTiles[i]!==undefined&&oldTiles[i]!==node.querySelector('strong').textContent)node.classList.add('mb-changed');
+    });
+    if(previous)reports.querySelector('[data-id="'+CSS.escape(previous)+'"]')?.focus({preventScroll:true});
+   }
+   fingerprint=markup;
+  }
+  window.mmMemberDestination=()=>{
+   const target=member.destination();
+   if(target==='finance'&&db.finance?.project){exterior=false;active=db.finance.project;go('floor');return;}
+   if(target==='home'&&(view!=='overview'||exterior)){exterior=false;go('overview');}
+  };
+  window.mmCanSyncBuilding=()=>!dlg?.open&&view==='overview'&&!exterior&&!directorRuns.size&&!directorRequests.size&&!agentPending.size;
+  window.mmSyncBuilding=()=>{if(window.mmCanSyncBuilding())sync();};
+
+  document.addEventListener('DOMContentLoaded',()=>{
+   const style=document.createElement('style');
+   style.textContent=`
+    body.mm-member-overview {background:transparent!important}
+    body.mm-member-overview #app {display:block;min-height:0}
+    body.mm-member-overview #workspace-menu,body.mm-member-overview .shell-header {display:none}
+    body.mm-member-overview .workspace {margin:0!important;padding:0!important;background:none!important;min-height:0!important}
+    body.mm-member-overview #main {margin:0 auto!important;padding:16px clamp(12px,3vw,42px) 26px!important;max-width:1440px;min-height:0!important}
+    .mb-dashboard {color:#f6edde}
+    .mb-header {display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .mb-header h1 {margin:0;font-size:clamp(22px,3.15vw,46px);overflow-wrap:anywhere;text-shadow:0 2px 12px #000}
+    .mb-header p {margin:2px 0 0;color:#e3ddce;font-size:.82rem;text-shadow:0 2px 8px #000}
+    .mb-header i {display:inline-block;width:.48rem;height:.48rem;border-radius:50%;background:#88e2ac;margin-right:.3rem}
+    .mb-picker {display:grid;gap:2px;color:#f7e7c5;font-size:.75rem;text-shadow:0 2px 8px #000}
+    .mb-picker select {width:min(28vw,230px);min-width:116px;padding:9px;background:#18191f;color:#fff1cd;border:1px solid #9d854f;border-radius:8px;font:inherit;font-size:.86rem}
+    .mb-scenery {height:clamp(200px,27vw,360px);pointer-events:none}
+    .mb-tape {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
+    .mb-tile,.mb-report {background:#11141cea;border:1px solid #aa92634f;border-radius:12px;padding:12px;min-width:0}
+    .mb-tile {border-top:2px solid var(--tone,#dfbe7c)}
+    .mb-tile span,.mb-tile strong {display:block}
+    .mb-tile span,.mb-report small,.mb-report time,.mb-empty {color:#d4cdbf;font-size:.78rem}
+    .mb-tile strong {font-size:clamp(17px,2.4vw,28px);overflow-wrap:anywhere;color:var(--tone,#f2dca8);line-height:1.25}
+    .mb-trend {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;align-items:end;height:29px;margin-top:4px;border-bottom:1px solid #aa926333}
+    .mb-trend i {height:var(--value);background:var(--tone,#dfbe7c);opacity:.74;border-radius:2px 2px 0 0}
+    .mb-trend-caption {font-size:.65rem;color:#d4cdbf}
+    .mb-working {--tone:#96e6b3}.mb-queued {--tone:#a6d9f8}.mb-review {--tone:#f9ce85}.mb-completed {--tone:#cfbbff}
+    .mb-reports {margin-top:9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .mb-report h2 {font-size:.95rem;margin:0 0 8px}
+    .mb-report ul {list-style:none;padding:0;margin:0}
+    .mb-report li {padding:7px 0;border-bottom:1px solid #d0b88032;overflow-wrap:anywhere}
+    .mb-report li:last-child {border:0}
+    .mb-report li>* {display:block}
+    .mb-report li strong,.mb-item {font-size:.83rem}
+    .mb-item {text-align:left;color:#f8e5ba;background:none;border:0;padding:2px 0;font-weight:650;cursor:pointer}
+    .mb-item:hover,.mb-item:focus-visible {text-decoration:underline}
+    .mb-agent-counts {display:flex;flex-wrap:wrap;font-size:.76rem;gap:5px 10px;margin:0 0 6px}
+    .mb-agent-counts strong {color:#96e6b3}
+    .mb-activity {grid-column:span 2}
+    .mb-exterior {background:#12151c;padding:12px;border-radius:12px}
+    .mb-exterior>button {margin-bottom:10px}
+    .mb-changed {animation:mb-change .7s ease-out}
+    @keyframes mb-change {from{background:#4b5344}to{background:#11141cea}}
+    @media(max-width:700px){.mb-reports{grid-template-columns:repeat(2,minmax(0,1fr))}.mb-tape{grid-template-columns:repeat(3,minmax(0,1fr))}.mb-activity{grid-column:auto}.mb-scenery{height:220px}}
+    @media(max-width:390px){.mb-reports{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){.mb-changed{animation:none}}
+   `;
+   document.head.append(style);
+   function resize(){
+    const main=document.querySelector('#main');
+    if(!main)return;
+    if(main!==observed){sizeObserver?.disconnect();sizeObserver?.observe(main);observed=main;}
+    member.resize(Math.max(dlg.open?620:260,main.getBoundingClientRect().bottom+window.scrollY+12));
+   }
+   sizeObserver=new ResizeObserver(resize);
+   const appObserver=new MutationObserver(resize);
+   for(const root of [app,dlg])appObserver.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+   document.addEventListener('change',event=>{
+    if(!event.target.closest('.mb-picker'))return;
+    const value=event.target.value;
+    if(value==='@exterior'){exterior=true;render();return;}
+    if(value==='@manage'){go('floors');return;}
+    if(value)switchFloorFromPicker(value,'floor');
+   });
+   document.addEventListener('click',event=>{
+    if(event.target.closest('[data-mb-home]')){exterior=false;render();}
+    if(event.target.closest('[data-action="nav"][data-id="overview"]'))exterior=false;
+   },true);
+   document.addEventListener('master-control-work-updated',refreshReports);
+   const ticker=setInterval(()=>{if(!document.hidden&&view==='overview')refreshReports();},4000);
+   window.addEventListener('pagehide',()=>{clearInterval(ticker);sizeObserver.disconnect();appObserver.disconnect();},{once:true});
+   window.mmMemberDestination();
+   resize();
+  },{once:true});
+ }
+
+ async function openPanel({finance=false,reset=true}={}){
+  let user;try{user=account();}catch{return;}
+  const uid=user.uid;
+  if(finance)window.showScreen?.('dashboard',{keepBuilding:true});
+  if(memberUid===uid&&controller){
+   if(finance||reset)pendingDestination=finance?'finance':'home';
+   frame?.contentWindow?.mmMemberDestination?.();
+   return;
+  }
+  const container=document.getElementById('master-control-portal');
+  if(!container)return;
+  leave();portal=container;memberUid=uid;pendingDestination=finance?'finance':'home';
+  controller=new AbortController();const signal=controller.signal;
+  portal.innerHTML='<p class="mm-building-status" role="status">Loading your building…</p>';
+  const status=portal.querySelector('[role=status]');
+  unsubscribe=window.FB.auth.onAuthStateChanged(u=>{if(u?.uid!==uid)leave();});
   try{
-   const state=await call(uid,'state',{},signal);if(state.uid!==uid)throw Error('The workspace belongs to a different account.');
-   const html=await call(uid,'panel',{},signal);if(signal.aborted)return;
-   const cache='master-control.tower.workspace.v1.'+uid;
-   const localKey=cache+'.unsynced';
-   let pending=null,saving=false,revision=state.revision,blocked=false;
+   const [state,html]=await Promise.all([call(uid,'state',{},signal),call(uid,'panel',{},signal)]);
+   if(signal.aborted)return;
+   if(state.uid!==uid)throw Error('The workspace belongs to a different account.');
+   const cache='master-control.tower.workspace.v1.'+uid,localKey=cache+'.unsynced';
+   let pending=null,saving=false,refreshing=false,revision=state.revision,blocked=false,aiAllowed=state.aiAllowed!==false;
    let backup=null;try{backup=JSON.parse(localStorage.getItem(localKey)||'null');}catch{}
-   if(backup&&backup.base!==revision){blocked=true;status.textContent='A newer cloud copy exists. Your local draft is available to export. Reopen after resolving the conflict.';}
    const initial=backup?.workspace||state.workspace;
    if(initial)localStorage.setItem(cache,JSON.stringify(initial));else localStorage.removeItem(cache);
-   async function drain(){
-    if(saving||blocked||!pending||signal.aborted)return;saving=true;
-    try{while(pending&&!signal.aborted){
-     const workspace=pending;pending=null;
-     localStorage.setItem(localKey,JSON.stringify({base:revision,workspace}));
-     const result=await call(uid,'save',{workspace,revision},signal);revision=result.revision;
-     if(pending)localStorage.setItem(localKey,JSON.stringify({base:revision,workspace:pending}));else localStorage.removeItem(localKey);
-     status.textContent='Workspace saved';
-    }}catch(e){blocked=e.status===409;if(!signal.aborted)status.textContent=blocked?'Cloud conflict. Export your local draft before loading the newer copy.':'Local draft saved. Reopen MASTER CONTROL to retry cloud sync.';}
-    finally{saving=false;}
+   status.textContent='';
+   function showConflict(){
+    if(signal.aborted)return;
+    status.textContent='Another device has a newer workspace. Export this draft before loading the cloud copy. ';
+    const reload=document.createElement('button');
+    reload.type='button';reload.textContent='Load cloud copy';
+    reload.onclick=()=>{
+     if(!confirm('Replace the local draft with the saved cloud workspace?'))return;
+     localStorage.removeItem(localKey);leave();void openPanel();
+    };
+    status.append(reload);
    }
-   if(blocked){const reload=document.createElement('button');reload.textContent='Load cloud copy';reload.onclick=()=>{if(confirm('Replace the local draft with the saved cloud workspace?')){localStorage.removeItem(localKey);openPanel();}};dialog.querySelector('header').append(reload);}
-   const invoke=(op,data)=>{if(blocked)throw Error('Resolve the workspace conflict before running paid work.');return call(uid,op,{...data,requestId:op==='run'?data.context.runId:data.context.requestId},signal);};
-   window.masterControlSession=Object.freeze({uid,displayName:(user.displayName?.trim()||(window.currentUser?.uid===uid&&window.userData?.name?.trim())||''),openCrm,financeIntake:()=>window.mmFinanceIntake?.(uid)||null,openFinanceForm:()=>{leave();window.mmOpenFinanceFloor?.();},direct:d=>invoke('direct',d),run:d=>invoke('run',d),save:workspace=>{pending=workspace;localStorage.setItem(localKey,JSON.stringify({base:revision,workspace}));if(!blocked){status.textContent='Saving workspace…';void drain();}}});
-   frame=document.createElement('iframe');frame.title='MASTER CONTROL project tower';frame.allow='fullscreen; microphone';frame.allowFullscreen=true;
-   const bootstrap='window.masterMember=parent.masterControlSession;('+addMemberTowerNavigation.toString()+')('+JSON.stringify(finance)+');';
-   frame.srcdoc=withoutDiagram(html).replace('<head>',()=>'<head><script>'+bootstrap+'<\/script>');
-   dialog.append(frame);if(!blocked)status.textContent='Elite · AI usage billed separately';if(backup&&!blocked){pending=backup.workspace;void drain();}
-  }catch(e){if(!signal.aborted)status.textContent=e.message||'The workspace could not be opened.';}
+   if(backup&&backup.base!==revision){blocked=true;showConflict();}
+   async function drain(){
+    if(saving||blocked||!pending||signal.aborted)return;
+    saving=true;
+    try {
+     while(pending&&!signal.aborted){
+      const workspace=pending;pending=null;
+      localStorage.setItem(localKey,JSON.stringify({base:revision,workspace}));
+      let result;
+      try{result=await call(uid,'save',{workspace,revision},signal);}
+      catch(error){pending??=workspace;throw error;}
+      revision=result.revision;
+      if(pending)localStorage.setItem(localKey,JSON.stringify({base:revision,workspace:pending}));
+      else localStorage.removeItem(localKey);
+      status.textContent='';
+     }
+    }catch(error){
+     blocked=error.status===409;
+     if(blocked)showConflict();
+     else if(!signal.aborted)status.textContent='Local draft saved. Cloud sync will retry.';
+    }finally{saving=false;}
+   }
+   async function refresh(){
+    if(signal.aborted||document.hidden||!portal?.closest('.screen.active')||refreshing||blocked)return;
+    if(pending||saving){void drain();return;}
+    if(!frame?.contentWindow?.mmCanSyncBuilding?.())return;
+    refreshing=true;
+    try{
+     const next=await call(uid,'state',{revision},signal);
+     if(next.uid!==uid||signal.aborted)return;
+     aiAllowed=next.aiAllowed!==false;
+     if(next.unchanged||next.revision<=revision||pending||saving||blocked||!frame?.contentWindow?.mmCanSyncBuilding?.())return;
+     localStorage.setItem(cache,JSON.stringify(next.workspace));
+     revision=next.revision;
+     frame.contentWindow.mmSyncBuilding?.();
+    }catch(error){
+     if([401,403].includes(error.status)){aiAllowed=false;leave();}
+    }finally{refreshing=false;}
+   }
+   const timer=setInterval(refresh,120000);
+   signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
+   window.addEventListener('focus',refresh,{signal});
+   document.addEventListener('visibilitychange',refresh,{signal});
+   const invoke=(op,data)=>{
+    if(!aiAllowed)throw Error('Agent AI runs require active Elite Automation access.');
+    if(blocked)throw Error('Resolve the workspace conflict before running paid work.');
+    return call(uid,op,{...data,requestId:op==='run'?data.context.runId:data.context.requestId},signal);
+   };
+   window.masterControlSession=Object.freeze({
+    uid,displayName:(user.displayName?.trim()||(window.currentUser?.uid===uid&&window.userData?.name?.trim())||''),
+    aiAllowed:()=>aiAllowed,openCrm,
+    financeIntake:()=>window.mmFinanceIntake?.(uid)||null,
+    openFinanceForm:()=>window.mmOpenFinanceFloor?.(),
+    direct:d=>invoke('direct',d),run:d=>invoke('run',d),
+    destination:()=>{const next=pendingDestination;pendingDestination=null;return next;},
+    resize:height=>{if(!signal.aborted&&frame&&Number.isFinite(height))frame.style.height=Math.ceil(height)+'px';},
+    save:workspace=>{
+     if(signal.aborted)return;
+     pending=workspace;
+     try{localStorage.setItem(localKey,JSON.stringify({base:revision,workspace}));}catch{}
+     if(!blocked)void drain();
+    }
+   });
+   frame=document.createElement('iframe');frame.title='Your Master Control building';frame.allow='fullscreen; microphone';frame.allowFullscreen=true;
+   const bootstrap='window.masterMember=parent.masterControlSession;('+memberBuilding.toString()+')();('+addMemberTowerNavigation.toString()+')();';
+   frame.srcdoc=prepareBuilding(withoutDiagram(html)).replace('<head>',()=>'<head><script>'+bootstrap+'<\/script>');
+   portal.append(frame);
+   if(backup&&!blocked){pending=backup.workspace;void drain();}
+  }catch(error){
+   if(signal.aborted)return;
+   status.textContent=error.message||'Your building could not load.';
+   const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';
+   retry.onclick=()=>{leave();void openPanel({finance});};status.append(' ',retry);
+  }
  }
  window.mmLaunchControl=openPanel;window.mmLaunchCrm=openCrm;
  const initialize=()=>{
-  const style=document.createElement('style');style.textContent='#master-control-portal{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;box-sizing:border-box;margin:0;padding:0;border:0;color:#f2e5ca;background:#121419}#master-control-portal[open]{display:flex;flex-direction:column}#master-control-portal header{display:flex;gap:12px;align-items:center;padding:8px 16px;background:#202027;color:#f4ddac;position:static}#master-control-portal header span{flex:1;font-size:.85rem}#master-control-portal button{color:inherit;background:#302b26;border:1px solid #876d47;border-radius:8px;padding:7px 13px}#master-control-portal iframe{border:0;width:100%;flex:1;min-height:0}';document.head.append(style);
+  const style=document.createElement('style');
+  style.textContent='#master-control-portal iframe{display:block;border:0;width:100%;height:720px;background:transparent} .mm-building-status{margin:0;color:#f4deab;text-align:center} .mm-building-status:empty{display:none} #screen-dashboard:has(#master-control-portal) #gainPlanBanner{display:none}';
+  document.head.append(style);
+  let previousUser;
+  const load=()=>{
+   const uid=window.FB?.auth?.currentUser?.uid;
+   if(!uid){previousUser=null;if(memberUid)leave();return;}
+   const changed=uid!==previousUser;
+   previousUser=uid;
+   if(changed&&!new URLSearchParams(location.search).get('tool')&&!document.getElementById('screen-dashboard')?.classList.contains('active')){
+    window.showScreen?.('dashboard');
+    return;
+   }
+   if(document.querySelector('#screen-dashboard.active #master-control-portal'))void openPanel({reset:false});
+  };
+  document.addEventListener('mm:auth',load);load();
   if(new URLSearchParams(location.search).get('tool')==='crm-proshub'){const show=()=>{if(!window.FB?.auth){setTimeout(show,350);return;}const stop=window.FB.auth.onAuthStateChanged(u=>{if(!u)return;stop();window.showScreen?.('dashboard');const b=document.querySelector('#toolsDropdown [data-route="crmproshub"]');const tools=document.getElementById('toolsDropdown');if(tools?.style.display==='none')document.getElementById('nav-tools')?.click();b?.scrollIntoView({block:'center'});b?.focus();});};show();}
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();
