@@ -164,6 +164,14 @@
   const member=window.masterMember;
   const name=member.displayName;
   const title=name?name+(/s$/i.test(name)?'’ Building':'’s Building'):'My Building';
+  const visitKey='mm-building-visit:'+member.uid;
+  let lastVisit=0;
+  const openedAt=Date.now();
+  try{lastVisit=Number(localStorage.getItem(visitKey))||0;}catch{}
+  function recordVisit(){
+   if(parent.document.hidden||!parent.document.getElementById('screen-dashboard')?.classList.contains('active'))return;
+   try{localStorage.setItem(visitKey,String(Date.now()));}catch{}
+  }
   let exterior=false;
   let fingerprint='';
   let sizeObserver;
@@ -230,6 +238,24 @@
     days.map(([date,value])=>'<i title="'+esc(date.toLocaleDateString()+': '+value)+'" style="--value:'+Math.round(value/maximum*100)+'%"></i>').join('')+
     '</div><small class="mb-trend-caption">'+esc(label)+' · 7 days</small>';
   }
+  function awayReport(){
+   const results=new Map();
+   for(const event of db.workLog){
+    const time=Date.parse(event.time);
+    if(!lastVisit||time<=lastVisit||time>openedAt||!['complete','result'].includes(event.kind))continue;
+    const prior=results.get(event.task);
+    if(!prior||Date.parse(prior.time)<=time)results.set(event.task,event);
+   }
+   const rows=[...results.values()].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+   return '<section class="mb-report mb-away"><h2>Finished while you were away</h2>'+
+    (lastVisit?'<p class="mb-empty">Since '+esc(prettyDate(lastVisit))+'</p>':'')+
+    rowsMarkup(rows,lastVisit?'No finished assignments or new drafts since your last visit.':'Results will appear here after your next visit.',event=>{
+     const task=db.tasks.find(item=>item.id===event.task);
+     const title=esc(event.title);
+     return '<li>'+(task?'<button class="mb-item" '+action(task.status==='Needs review'?'review':'task',task.id)+'>'+title+'</button>':'<strong>'+title+'</strong>')+
+      '<small>'+esc([event.kind==='complete'?'Completed':'Draft delivered',event.projectName,agent(event.agent)?.name].filter(Boolean).join(' · '))+'</small>'+timeLabel(event.time)+'</li>';
+    })+'</section>';
+  }
   function reportsMarkup(){
    const tasks=db.tasks.filter(task=>task.workflow!=='tiktok'||!['brief-review','publish-check','draft','idea'].includes(task.id)||task.directorRun||task.deliverable||Number.isInteger(task.reportedProgress)||db.activity.some(event=>event.text?.includes(task.title)));
    const working=tasks.filter(task=>task.status==='In progress'&&!task.blocker);
@@ -255,7 +281,7 @@
    ];
    return '<div class="mb-tape">'+tiles.map(([label,value,tone,trend])=>'<div class="mb-tile mb-'+tone+(tone==='working'&&working.length?' mb-running':'')+'"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+trend+'</div>').join('')+'</div>'+
     (currentRuns?'<p class="mb-active-runs" role="status"><span></span>'+currentRuns+' AI '+(currentRuns===1?'run':'runs')+' active in this workspace</p>':'')+
-    '<div class="mb-reports">'+
+    '<div class="mb-reports">'+awayReport()+
     '<section class="mb-report"><h2>In progress</h2>'+rowsMarkup(working,'No assignments in progress.',workRow)+'</section>'+
     '<section class="mb-report"><h2>Up next</h2>'+rowsMarkup(next,'No queued assignments.',workRow)+'</section>'+
     '<section class="mb-report"><h2>Agent status</h2><p class="mb-agent-counts">'+['Assigned to work','Available','Paused','On break'].map((label,i)=>'<span><strong>'+statusCounts[i]+'</strong> '+label+'</span>').join('')+'</p>'+
@@ -338,6 +364,7 @@
     .mb-agent-counts {display:flex;flex-wrap:wrap;font-size:.76rem;gap:5px 10px;margin:0 0 6px}
     .mb-agent-counts strong {color:#96e6b3}
     .mb-activity {grid-column:span 2}
+    .mb-away {grid-column:1/-1;border-color:#98dab28c}
     .mb-exterior {background:#12151c;padding:12px;border-radius:12px}
     .mb-exterior>button {margin-bottom:10px}
     .mb-tile,.mb-report {position:relative;isolation:isolate;overflow:hidden}
@@ -396,8 +423,10 @@
     if(view==='overview'&&!exterior&&event.pointerType==='mouse')member.trackPointer(event.clientX,event.clientY);
    },{passive:true});
    document.addEventListener('master-control-work-updated',refreshReports);
+   recordVisit();
    const ticker=setInterval(()=>{if(!document.hidden&&view==='overview')refreshReports();},4000);
-   window.addEventListener('pagehide',()=>{clearInterval(ticker);sizeObserver.disconnect();appObserver.disconnect();motionObserver.disconnect();},{once:true});
+   const visitTimer=setInterval(recordVisit,15000);
+   window.addEventListener('pagehide',()=>{recordVisit();clearInterval(ticker);clearInterval(visitTimer);sizeObserver.disconnect();appObserver.disconnect();motionObserver.disconnect();},{once:true});
    window.mmMemberDestination();
    syncLayout();
   },{once:true});
