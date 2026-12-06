@@ -552,7 +552,7 @@ function createArrivalCrowd(`],
     .mm-member-overview .workspace {margin:0!important;padding:0!important;min-height:0!important}
     .mm-member-overview #main {margin:0 auto!important;padding:16px clamp(12px,3vw,42px) 26px!important;max-width:1440px;min-height:0!important}
     .mm-member-overview .mb-exterior .glass-frame{width:min(100%,1040px)}
-    .mm-manual-surface body::before{display:none!important}
+    .mm-member-overview body::before{display:none!important}
     .mb-dashboard {color:#f6edde}
     .mb-header {display:flex;align-items:center;justify-content:space-between;gap:16px}
     .mb-header h1 {margin:0;font-size:clamp(22px,3.15vw,46px);overflow-wrap:anywhere;text-shadow:0 2px 12px #000}
@@ -778,6 +778,8 @@ function createArrivalCrowd(`],
   style.textContent='#master-control-portal iframe{display:block;border:0;width:100%;height:720px;background:transparent;color-scheme:dark} .mm-building-status{margin:0;color:#f4deab;text-align:center} .mm-building-status:empty{display:none} #screen-dashboard:has(#master-control-portal) #gainPlanBanner{display:none}';
   style.textContent+=`
    body:has(#screen-dashboard.active):not([data-mm-dashboard="manual"]) #mmSiteSplineBg{visibility:hidden}
+   #mmMasterCityAmbient{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(110deg,#102c4570,transparent 70%),url('/assets/master-control-city.jpg') center 57%/cover no-repeat}
+   body:has(#screen-dashboard.active):not([data-mm-dashboard="manual"]) #mmMasterCityAmbient{display:block}
    #nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="dashboard"] span{
     color:#f7c980;background:linear-gradient(100deg,#ffe39a 0%,#ff50bd 22%,#8096ff 47%,#c58bff 70%,#ffe39a 100%);background-size:210% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
     animation:mmMasterGlimmer 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px #c86fe95e)
@@ -788,6 +790,8 @@ function createArrivalCrowd(`],
    @media(prefers-reduced-motion:reduce){#nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="dashboard"] span{animation:none}}
   `;
   document.head.append(style);
+  const city=document.createElement('div');city.id='mmMasterCityAmbient';city.setAttribute('aria-hidden','true');
+  document.body.prepend(city);
   let previousUser;
   const load=()=>{
    const uid=window.FB?.auth?.currentUser?.uid;
