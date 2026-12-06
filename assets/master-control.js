@@ -384,6 +384,15 @@ function createArrivalCrowd(`],
    try{localStorage.setItem(visitKey,String(Date.now()));}catch{}
   }
   let exterior=true;
+  window.mmReportMode=()=>!exterior;
+  window.mmRestoreReportMode=on=>{
+   exterior=!on;
+   parent.document.body.dataset.mmDashboard=on?'manual':'building';
+   for(const id of ['manual','dashboard']){
+    const tab=parent.document.getElementById('nav-'+id);
+    if((id==='manual')===on)tab?.setAttribute('aria-current','page');else tab?.removeAttribute('aria-current');
+   }
+  };
   let fingerprint='';
   let sizeObserver;
   let observed;
@@ -504,7 +513,7 @@ function createArrivalCrowd(`],
   window.mmBuildingOverview=()=>{
    if(exterior)return memberTowerWithControls();
    const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@manage','Manage floors']];
-   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'Home · MASTER CONTROL</button></div></header>'+
+   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><button type="button" class="nav-back" data-action="workspace-back">← Back</button><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'Home · MASTER CONTROL</button></div></header>'+
     '<div class="mb-scenery" aria-hidden="true"></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
   };
 
@@ -800,8 +809,8 @@ function createArrivalCrowd(`],
    }
    #nav-dashboard,.mm-mobile-bar [data-route="dashboard"]{
     border:1px solid #b6a7da8c;border-top-color:#e6cba8ba;
-    background:linear-gradient(145deg,#35364ddd,#171d30f5 62%,#2c2742ef);
-    box-shadow:inset 0 1px #fff3,inset 0 -2px #a18ae336,0 2px 0 -1px #151529,0 8px 18px -5px #050819ba,0 9px 22px -13px #a78bff;
+    background:linear-gradient(135deg,#f6fdff38,#d8edff18 53%,#f6e7fe2b);backdrop-filter:blur(14px) saturate(130%);
+    box-shadow:inset 0 1px #ffffff85,0 5px 17px -9px #1028457a;
    }
    #nav-dashboard[aria-current="page"]{border-color:#d5c1e0}
    #nav-dashboard:focus-visible,.mm-mobile-bar [data-route="dashboard"]:focus-visible{outline:2px solid #ffda96;outline-offset:2px}
