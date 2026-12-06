@@ -612,9 +612,15 @@ function createArrivalCrowd(`],
     const main=document.querySelector('#main');
     if(!main)return;
     if(main!==observed){sizeObserver?.disconnect();sizeObserver?.observe(main);observed=main;}
-    member.resize(Math.max(dlg.open?620:260,main.getBoundingClientRect().bottom+window.scrollY+12));
+    // Workspace navigation and dialogs share a viewport. Manual is a report in the parent page.
+    if(view==='overview'&&!exterior){
+     member.resize(Math.max(260,Math.ceil(main.getBoundingClientRect().bottom+window.scrollY+12)));
+    }else{
+     member.resize(Math.max(280,Math.round(parent.innerHeight*.88)));
+    }
    }
    sizeObserver=new ResizeObserver(resize);
+   parent.addEventListener('resize',resize);
    function syncLayout(){
     document.documentElement.classList.toggle('mm-manual-surface',view==='overview'&&!exterior);
     resize();
@@ -647,7 +653,7 @@ function createArrivalCrowd(`],
    recordVisit();
    const ticker=setInterval(()=>{if(!document.hidden&&view==='overview')refreshReports();},4000);
    const visitTimer=setInterval(recordVisit,15000);
-   window.addEventListener('pagehide',()=>{recordVisit();clearInterval(ticker);clearInterval(visitTimer);sizeObserver.disconnect();appObserver.disconnect();motionObserver.disconnect();},{once:true});
+   window.addEventListener('pagehide',()=>{recordVisit();clearInterval(ticker);clearInterval(visitTimer);sizeObserver.disconnect();parent.removeEventListener('resize',resize);appObserver.disconnect();motionObserver.disconnect();},{once:true});
    window.mmMemberDestination();
    syncLayout();
   },{once:true});
