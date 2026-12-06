@@ -374,7 +374,7 @@ function createArrivalCrowd(`],
  function memberBuilding(){
   const member=window.masterMember;
   const name=member.displayName;
-  const title='Manual';
+  const title='ROBOT REPORTS';
   const visitKey='mm-building-visit:'+member.uid;
   let lastVisit=0;
   const openedAt=Date.now();

@@ -541,7 +541,7 @@
       manual.type = "button";
       manual.id = "nav-manual";
       manual.className = "nav-item master-tool-item mm-primary-nav-item";
-      manual.innerHTML = '<span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-robot"></i></span><span class="nav-item-textcol"><span class="nav-item-label">Manual</span></span>';
+      manual.innerHTML = '<span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-robot"></i></span><span class="nav-item-textcol"><span class="nav-item-label">ROBOT REPORTS</span></span>';
       manual.onclick = () => window.showScreen("manual");
       controlTab.after(manual);
     }
