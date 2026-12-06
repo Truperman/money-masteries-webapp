@@ -798,8 +798,14 @@ function createArrivalCrowd(`],
     color:#f7c980;background:linear-gradient(100deg,#ffe39a 0%,#ff50bd 22%,#8096ff 47%,#c58bff 70%,#ffe39a 100%);background-size:210% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
     animation:mmMasterGlimmer 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px #c86fe95e)
    }
-   #nav-dashboard{box-shadow:inset 0 1px #fec2ee63,0 0 10px #7465ff30}
-   #nav-dashboard[aria-current="page"]{border-color:#dd95e5a6}
+   #nav-dashboard,.mm-mobile-bar [data-route="dashboard"]{
+    border:1px solid #b6a7da8c;border-top-color:#e6cba8ba;
+    background:linear-gradient(145deg,#35364ddd,#171d30f5 62%,#2c2742ef);
+    box-shadow:inset 0 1px #fff3,inset 0 -2px #a18ae336,0 2px 0 -1px #151529,0 8px 18px -5px #050819ba,0 9px 22px -13px #a78bff;
+   }
+   #nav-dashboard[aria-current="page"]{border-color:#d5c1e0}
+   #nav-dashboard:focus-visible,.mm-mobile-bar [data-route="dashboard"]:focus-visible{outline:2px solid #ffda96;outline-offset:2px}
+   @media(hover:hover) and (prefers-reduced-motion:no-preference){#nav-dashboard:hover,.mm-mobile-bar [data-route="dashboard"]:hover{translate:0 -2px}}
    @keyframes mmMasterGlimmer{from{background-position:0% 50%}to{background-position:100% 50%}}
    @media(prefers-reduced-motion:reduce){#nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="dashboard"] span{animation:none}}
   `;
