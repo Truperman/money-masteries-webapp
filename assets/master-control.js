@@ -363,6 +363,8 @@ function createArrivalCrowd(`],
   if(!overview.test(html))throw Error('The building overview could not load.');
   html=html.replace(overview,'function overview(){return window.mmBuildingOverview();}');
   for(const [before,after] of edits){
+   const photographic=html.includes('class="glass-view"');
+   if(photographic&&['if(landmark){',":'F'+floor(t.project)",'else if(!interior)pick(', 'canvas.onkeydown='].some(prefix=>before.startsWith(prefix)))continue;
    if(!html.includes(before))throw Error('The building workspace needs a compatible update. Please try again later.');
    html=html.replace(before,()=>after);
   }
@@ -502,7 +504,7 @@ function createArrivalCrowd(`],
   window.mmBuildingOverview=()=>{
    if(exterior)return '<div class="mb-exterior"><button type="button" class="btn" data-mb-home>Business dashboard</button>'+towerCard()+'</div>';
    const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@manage','Manage floors']];
-   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'Live City</button></div></header>'+
+   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'View building</button></div></header>'+
     '<div class="mb-scenery" aria-hidden="true"></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
   };
 
@@ -536,7 +538,8 @@ function createArrivalCrowd(`],
    style.textContent=`
     :root.mm-member-overview,.mm-member-overview :is(body,#app,.workspace,#main) {background:transparent!important}
     .mm-member-overview #app {display:block;min-height:0}
-    .mm-member-overview :is(#workspace-menu,.shell-header,.workspace footer) {display:none}
+    #dialog[open]{max-height:min(90vh,var(--member-modal-height,78vh));overflow-y:auto}
+    .mm-member-overview :is(#workspace-menu,.shell-header,.workspace .page-foot) {display:none}
     .mm-member-overview .workspace {margin:0!important;padding:0!important;min-height:0!important}
     .mm-member-overview #main {margin:0 auto!important;padding:16px clamp(12px,3vw,42px) 26px!important;max-width:1440px;min-height:0!important}
     .mb-dashboard {color:#f6edde}
@@ -594,6 +597,7 @@ function createArrivalCrowd(`],
    `;
    document.head.append(style);
    function resize(){
+    document.documentElement.style.setProperty('--member-modal-height',Math.max(250,parent.innerHeight*.78)+'px');
     const main=document.querySelector('#main');
     if(!main)return;
     if(main!==observed){sizeObserver?.disconnect();sizeObserver?.observe(main);observed=main;}
@@ -617,7 +621,7 @@ function createArrivalCrowd(`],
    });
    document.addEventListener('click',event=>{
     if(event.target.closest('[data-mb-city]')){
-     exterior=true;worldMode='city';
+     exterior=true;worldMode=typeof towerAngles==='undefined'?'city':'front';
      if(worldStopped)setWorldStopped(false,false);else render();
      document.querySelector('.mb-exterior [data-action="world-city-frame"]')?.click();
      document.querySelector('[data-mb-home]')?.focus({preventScroll:true});
@@ -662,7 +666,7 @@ function createArrivalCrowd(`],
    if(signal.aborted)return;
    if(state.uid!==uid)throw Error('The workspace belongs to a different account.');
    const cache='master-control.tower.workspace.v1.'+uid,localKey=cache+'.unsynced';
-   let pending=null,saving=false,refreshing=false,revision=state.revision,blocked=false,aiAllowed=state.aiAllowed!==false,scheduledOnServer=state.scheduledOnServer===true;
+   let pending=null,saving=false,refreshing=false,revision=state.revision,blocked=false,aiAllowed=state.aiAllowed!==false,scheduledOnServer=state.scheduledOnServer===true,backgroundRuns=state.backgroundRuns===true;
    let backup=null;try{backup=JSON.parse(localStorage.getItem(localKey)||'null');}catch{}
    const initial=backup?.workspace||state.workspace;
    if(initial)localStorage.setItem(cache,JSON.stringify(initial));else localStorage.removeItem(cache);
@@ -709,7 +713,7 @@ function createArrivalCrowd(`],
      const next=await call(uid,'state',{revision},signal);
      if(next.uid!==uid||signal.aborted)return;
      aiAllowed=next.aiAllowed!==false;
-     scheduledOnServer=next.scheduledOnServer===true;
+     scheduledOnServer=next.scheduledOnServer===true;backgroundRuns=next.backgroundRuns===true;
      if(next.unchanged||next.revision<=revision||pending||saving||blocked||!frame?.contentWindow?.mmCanSyncBuilding?.())return;
      localStorage.setItem(cache,JSON.stringify(next.workspace));
      revision=next.revision;
@@ -729,7 +733,7 @@ function createArrivalCrowd(`],
    };
    window.masterControlSession=Object.freeze({
     uid,displayName:(user.displayName?.trim()||(window.currentUser?.uid===uid&&window.userData?.name?.trim())||''),
-    aiAllowed:()=>aiAllowed,scheduledOnServer:()=>scheduledOnServer,openCrm,
+    aiAllowed:()=>aiAllowed,scheduledOnServer:()=>scheduledOnServer,backgroundRuns:()=>backgroundRuns&&aiAllowed,openCrm,
     financeIntake:()=>window.mmFinanceIntake?.(uid)||null,
     openFinanceForm:()=>window.mmOpenFinanceFloor?.(),
     direct:d=>invoke('direct',d),run:d=>invoke('run',d),
