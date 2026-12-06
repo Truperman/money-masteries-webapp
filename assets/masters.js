@@ -20,7 +20,7 @@
       currency: "USD",
     }).format((Number(cents) || 0) / 100);
   const ecommerceIcon = `<svg class="mm-commerce-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g class="mm-commerce-bag"><path d="M9 14h22l2 20H7l2-20Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"/><path d="M14 15v-4a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m14 25 4 4 8-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><circle class="mm-commerce-spark a" cx="33" cy="8" r="2" fill="currentColor"/><circle class="mm-commerce-spark b" cx="6" cy="8" r="1.5" fill="currentColor"/></svg>`;
-  const controlModule=import('./master-control.js?v=20261206-glass-floors');
+  const controlModule=import('./master-control.js?v=20261206-master-control-manual');
   let authEpoch = 0;
   let state = null,
     stateUid = null,
@@ -69,7 +69,7 @@
     return crypto.randomUUID();
   }
   function navigate(route) {
-    if(route==='mastercontrol'){controlModule.then(()=>window.mmLaunchControl()).catch(()=>notify('MASTER CONTROL could not load. Refresh and try again.'));return;}
+    if(route==='mastercontrol'){window.showScreen?.('dashboard');return;}
     if(route==='crmproshub'){if(window.mmLaunchCrm)window.mmLaunchCrm();else controlModule.then(()=>window.mmLaunchCrm()).catch(()=>notify('CRM/PROSHUB could not load.'));return;}
     if (route === "saasmaster") {
       window.mmOpenSiteClone?.();
@@ -530,6 +530,16 @@
       }
     });
     const sb = $("#appLayout .sidebar");
+    const controlTab = sb.querySelector("#nav-dashboard");
+    if (controlTab && !sb.querySelector("#nav-manual")) {
+      const manual = document.createElement("button");
+      manual.type = "button";
+      manual.id = "nav-manual";
+      manual.className = "nav-item master-tool-item mm-primary-nav-item";
+      manual.innerHTML = '<span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-robot"></i></span><span class="nav-item-textcol"><span class="nav-item-label">Manual</span></span>';
+      manual.onclick = () => window.showScreen("manual");
+      controlTab.after(manual);
+    }
     const close = document.createElement("button");
     close.className = "mm-sidebar-close";
     close.type = "button";
@@ -599,9 +609,22 @@
         notify("This area is available to the verified administrator.");
         return;
       }
-      show?.(route);
-      if (route === "dashboard" && window.currentUser && !keepBuilding) {
-        controlModule.then(() => window.mmLaunchControl()).catch(() => notify("Master Control could not load."));
+      const manual = route === "manual";
+      const dashboard = manual || route === "dashboard";
+      show?.(dashboard ? "dashboard" : route);
+      if (dashboard) {
+        document.body.dataset.mmDashboard = manual ? "manual" : "building";
+        for (const [id,selected] of [["dashboard",!manual],["manual",manual]]) {
+          const tab=document.getElementById("nav-"+id);
+          tab?.classList.toggle("active",selected);
+          if(selected)tab?.setAttribute("aria-current","page");else tab?.removeAttribute("aria-current");
+        }
+      } else {
+        delete document.body.dataset.mmDashboard;
+        for(const id of ["dashboard","manual"])document.getElementById("nav-"+id)?.removeAttribute("aria-current");
+      }
+      if (dashboard && window.currentUser && !keepBuilding) {
+        controlModule.then(() => window.mmLaunchControl({manual})).catch(() => notify("Master Control could not load."));
       }
       window.scrollTo({ top: 0, behavior: "instant" });
       if (innerWidth <= 920) window.toggleSidebar(false);

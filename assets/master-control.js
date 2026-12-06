@@ -374,7 +374,7 @@ function createArrivalCrowd(`],
  function memberBuilding(){
   const member=window.masterMember;
   const name=member.displayName;
-  const title=name?name+(/s$/i.test(name)?'’ Building':'’s Building'):'My Building';
+  const title='Manual';
   const visitKey='mm-building-visit:'+member.uid;
   let lastVisit=0;
   const openedAt=Date.now();
@@ -383,7 +383,7 @@ function createArrivalCrowd(`],
    if(parent.document.hidden||!parent.document.getElementById('screen-dashboard')?.classList.contains('active'))return;
    try{localStorage.setItem(visitKey,String(Date.now()));}catch{}
   }
-  let exterior=false;
+  let exterior=true;
   let fingerprint='';
   let sizeObserver;
   let observed;
@@ -502,9 +502,9 @@ function createArrivalCrowd(`],
   }
 
   window.mmBuildingOverview=()=>{
-   if(exterior)return '<div class="mb-exterior"><button type="button" class="btn" data-mb-home>Business dashboard</button>'+towerCard()+'</div>';
+   if(exterior)return '<div class="mb-exterior">'+towerCard()+'</div>';
    const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@manage','Manage floors']];
-   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'View building</button></div></header>'+
+   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'MASTER CONTROL</button></div></header>'+
     '<div class="mb-scenery" aria-hidden="true"></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
   };
 
@@ -527,10 +527,19 @@ function createArrivalCrowd(`],
   }
   window.mmMemberDestination=()=>{
    const target=member.destination();
+   if(!target)return;
    if(target==='finance'&&db.finance?.project){exterior=false;active=db.finance.project;go('floor');return;}
-   if(target==='home'&&(view!=='overview'||exterior)){exterior=false;go('overview');}
+   exterior=target!=='manual';
+   if(exterior){
+    if(typeof towerTeamOpen!=='undefined')towerTeamOpen='';
+    if(typeof towerBank!=='undefined')towerBank=0;
+    if(typeof towerEntrance!=='undefined')towerEntrance=true;
+    if(typeof towerAngles!=='undefined')worldMode='side';
+    if(typeof towerCameraMemory!=='undefined')towerCameraMemory.clear();
+   }
+   go('overview');
   };
-  window.mmCanSyncBuilding=()=>!dlg?.open&&view==='overview'&&!exterior&&!directorRuns.size&&!directorRequests.size&&!agentPending.size;
+  window.mmCanSyncBuilding=()=>!dlg?.open&&view==='overview'&&!directorRuns.size&&!directorRequests.size&&!agentPending.size;
   window.mmSyncBuilding=()=>{if(window.mmCanSyncBuilding())sync();};
 
   document.addEventListener('DOMContentLoaded',()=>{
@@ -542,6 +551,8 @@ function createArrivalCrowd(`],
     .mm-member-overview :is(#workspace-menu,.shell-header,.workspace .page-foot) {display:none}
     .mm-member-overview .workspace {margin:0!important;padding:0!important;min-height:0!important}
     .mm-member-overview #main {margin:0 auto!important;padding:16px clamp(12px,3vw,42px) 26px!important;max-width:1440px;min-height:0!important}
+    .mm-member-overview .mb-exterior .glass-frame{width:min(100%,1040px)}
+    .mm-manual-surface body::before{display:none!important}
     .mb-dashboard {color:#f6edde}
     .mb-header {display:flex;align-items:center;justify-content:space-between;gap:16px}
     .mb-header h1 {margin:0;font-size:clamp(22px,3.15vw,46px);overflow-wrap:anywhere;text-shadow:0 2px 12px #000}
@@ -605,6 +616,7 @@ function createArrivalCrowd(`],
    }
    sizeObserver=new ResizeObserver(resize);
    function syncLayout(){
+    document.documentElement.classList.toggle('mm-manual-surface',view==='overview'&&!exterior);
     resize();
     const dashboard=document.querySelector('.mb-dashboard');
     dashboard?.toggleAttribute('data-motion-paused',parent.document.body.classList.contains('mm-motion-paused'));
@@ -621,16 +633,12 @@ function createArrivalCrowd(`],
    });
    document.addEventListener('click',event=>{
     if(event.target.closest('[data-mb-city]')){
-     exterior=true;worldMode=typeof towerAngles==='undefined'?'city':'front';
-     if(worldStopped)setWorldStopped(false,false);else render();
-     document.querySelector('.mb-exterior [data-action="world-city-frame"]')?.click();
-     document.querySelector('[data-mb-home]')?.focus({preventScroll:true});
+     member.openSurface('building');
     }
     if(event.target.closest('[data-mb-home]')){
-     exterior=false;render();
-     document.querySelector('[data-mb-city]')?.focus({preventScroll:true});
+     member.openSurface('manual');
     }
-    if(event.target.closest('[data-action="nav"][data-id="overview"]'))exterior=false;
+    if(event.target.closest('[data-action="nav"][data-id="overview"]'))exterior=true;
    },true);
    document.addEventListener('pointermove',event=>{
     if(view==='overview'&&!exterior&&event.pointerType==='mouse')member.trackPointer(event.clientX,event.clientY);
@@ -645,18 +653,18 @@ function createArrivalCrowd(`],
   },{once:true});
  }
 
- async function openPanel({finance=false,reset=true}={}){
+ async function openPanel({finance=false,manual=false,reset=true}={}){
   let user;try{user=account();}catch{return;}
   const uid=user.uid;
   if(finance)window.showScreen?.('dashboard',{keepBuilding:true});
   if(memberUid===uid&&controller){
-   if(finance||reset)pendingDestination=finance?'finance':'home';
+   if(finance||reset)pendingDestination=finance?'finance':manual?'manual':'building';
    frame?.contentWindow?.mmMemberDestination?.();
    return;
   }
   const container=document.getElementById('master-control-portal');
   if(!container)return;
-  leave();portal=container;memberUid=uid;pendingDestination=finance?'finance':'home';
+  leave();portal=container;memberUid=uid;pendingDestination=finance?'finance':manual?'manual':'building';
   controller=new AbortController();const signal=controller.signal;
   portal.innerHTML='<p class="mm-building-status" role="status">Loading your building…</p>';
   const status=portal.querySelector('[role=status]');
@@ -732,6 +740,7 @@ function createArrivalCrowd(`],
     return call(uid,op,{...data,requestId:op==='run'?data.context.runId:data.context.requestId},signal);
    };
    window.masterControlSession=Object.freeze({
+    openSurface:mode=>window.showScreen?.(mode==='manual'?'manual':'dashboard'),
     uid,displayName:(user.displayName?.trim()||(window.currentUser?.uid===uid&&window.userData?.name?.trim())||''),
     aiAllowed:()=>aiAllowed,scheduledOnServer:()=>scheduledOnServer,backgroundRuns:()=>backgroundRuns&&aiAllowed,openCrm,
     financeIntake:()=>window.mmFinanceIntake?.(uid)||null,
@@ -760,13 +769,24 @@ function createArrivalCrowd(`],
    if(signal.aborted)return;
    status.textContent=error.message||'Your building could not load.';
    const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';
-   retry.onclick=()=>{leave();void openPanel({finance});};status.append(' ',retry);
+   retry.onclick=()=>{leave();void openPanel({finance,manual});};status.append(' ',retry);
   }
  }
  window.mmLaunchControl=openPanel;window.mmLaunchCrm=openCrm;
  const initialize=()=>{
   const style=document.createElement('style');
   style.textContent='#master-control-portal iframe{display:block;border:0;width:100%;height:720px;background:transparent;color-scheme:dark} .mm-building-status{margin:0;color:#f4deab;text-align:center} .mm-building-status:empty{display:none} #screen-dashboard:has(#master-control-portal) #gainPlanBanner{display:none}';
+  style.textContent+=`
+   body:has(#screen-dashboard.active):not([data-mm-dashboard="manual"]) #mmSiteSplineBg{visibility:hidden}
+   #nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="dashboard"] span{
+    color:#f7c980;background:linear-gradient(100deg,#ffe39a 0%,#ff50bd 22%,#8096ff 47%,#c58bff 70%,#ffe39a 100%);background-size:210% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    animation:mmMasterGlimmer 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px #c86fe95e)
+   }
+   #nav-dashboard{box-shadow:inset 0 1px #fec2ee63,0 0 10px #7465ff30}
+   #nav-dashboard[aria-current="page"]{border-color:#dd95e5a6}
+   @keyframes mmMasterGlimmer{from{background-position:0% 50%}to{background-position:100% 50%}}
+   @media(prefers-reduced-motion:reduce){#nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="dashboard"] span{animation:none}}
+  `;
   document.head.append(style);
   let previousUser;
   const load=()=>{
@@ -778,7 +798,7 @@ function createArrivalCrowd(`],
     window.showScreen?.('dashboard');
     return;
    }
-   if(document.querySelector('#screen-dashboard.active #master-control-portal'))void openPanel({reset:false});
+   if(document.querySelector('#screen-dashboard.active #master-control-portal'))void openPanel({reset:false,manual:document.body.dataset.mmDashboard==='manual'});
   };
   document.addEventListener('mm:auth',load);load();
   if(new URLSearchParams(location.search).get('tool')==='crm-proshub'){const show=()=>{if(!window.FB?.auth){setTimeout(show,350);return;}const stop=window.FB.auth.onAuthStateChanged(u=>{if(!u)return;stop();window.showScreen?.('dashboard');const b=document.querySelector('#toolsDropdown [data-route="crmproshub"]');const tools=document.getElementById('toolsDropdown');if(tools?.style.display==='none')document.getElementById('nav-tools')?.click();b?.scrollIntoView({block:'center'});b?.focus();});};show();}
