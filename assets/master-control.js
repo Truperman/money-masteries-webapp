@@ -504,7 +504,7 @@ function createArrivalCrowd(`],
   window.mmBuildingOverview=()=>{
    if(exterior)return memberTowerWithControls();
    const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@manage','Manage floors']];
-   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'MASTER CONTROL</button></div></header>'+
+   return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'Home · MASTER CONTROL</button></div></header>'+
     '<div class="mb-scenery" aria-hidden="true"></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
   };
 
@@ -528,10 +528,12 @@ function createArrivalCrowd(`],
   window.mmMemberDestination=()=>{
    const target=member.destination();
    if(!target)return;
+   if(target==='real-estate'&&typeof openDealDirectory==='function'){exterior=true;openDealDirectory();return;}
    if(target==='finance'&&db.finance?.project){exterior=false;active=db.finance.project;go('floor');return;}
    exterior=target!=='manual';
    if(exterior){
     if(typeof towerTeamOpen!=='undefined')towerTeamOpen='';
+    if(typeof studioPlace!=='undefined'){studioPlace='plaza';studioFloor='';}
     if(typeof towerBank!=='undefined')towerBank=0;
     if(typeof towerEntrance!=='undefined')towerEntrance=true;
     if(typeof towerAngles!=='undefined')worldMode='side';
@@ -539,7 +541,7 @@ function createArrivalCrowd(`],
    }
    go('overview');
   };
-  window.mmCanSyncBuilding=()=>!dlg?.open&&view==='overview'&&!directorRuns.size&&!directorRequests.size&&!agentPending.size;
+  window.mmCanSyncBuilding=()=>!dlg?.open&&['overview','metrics'].includes(view)&&!directorRuns.size&&!directorRequests.size&&!agentPending.size;
   window.mmSyncBuilding=()=>{if(window.mmCanSyncBuilding())sync();};
 
   document.addEventListener('DOMContentLoaded',()=>{
@@ -616,13 +618,14 @@ function createArrivalCrowd(`],
     if(view==='overview'&&!exterior){
      member.resize(Math.max(260,Math.ceil(main.getBoundingClientRect().bottom+window.scrollY+12)));
     }else{
-     member.resize(Math.max(280,Math.round(parent.innerHeight*.88)));
+     member.resize(Math.max(280,parent.innerHeight));
     }
    }
    sizeObserver=new ResizeObserver(resize);
    parent.addEventListener('resize',resize);
    function syncLayout(){
     document.documentElement.classList.toggle('mm-manual-surface',view==='overview'&&!exterior);
+    if(view==='overview'&&!exterior)document.documentElement.dataset.controlView='manual';
     resize();
     const dashboard=document.querySelector('.mb-dashboard');
     dashboard?.toggleAttribute('data-motion-paused',parent.document.body.classList.contains('mm-motion-paused'));
@@ -659,18 +662,18 @@ function createArrivalCrowd(`],
   },{once:true});
  }
 
- async function openPanel({finance=false,manual=false,reset=true}={}){
+ async function openPanel({finance=false,realEstate=false,manual=false,reset=true}={}){
   let user;try{user=account();}catch{return;}
   const uid=user.uid;
   if(finance)window.showScreen?.('dashboard',{keepBuilding:true});
   if(memberUid===uid&&controller){
-   if(finance||reset)pendingDestination=finance?'finance':manual?'manual':'building';
+   if(finance||reset)pendingDestination=realEstate?'real-estate':finance?'finance':manual?'manual':'building';
    frame?.contentWindow?.mmMemberDestination?.();
    return;
   }
   const container=document.getElementById('master-control-portal');
   if(!container)return;
-  leave();portal=container;memberUid=uid;pendingDestination=finance?'finance':manual?'manual':'building';
+  leave();portal=container;memberUid=uid;pendingDestination=realEstate?'real-estate':finance?'finance':manual?'manual':'building';
   controller=new AbortController();const signal=controller.signal;
   portal.innerHTML='<p class="mm-building-status" role="status">Loading your building…</p>';
   const status=portal.querySelector('[role=status]');
@@ -747,6 +750,7 @@ function createArrivalCrowd(`],
    };
    window.masterControlSession=Object.freeze({
     openSurface:mode=>window.showScreen?.(mode==='manual'?'manual':'dashboard'),
+    openMemberTools:()=>window.showScreen?.('universitymaster'),
     uid,displayName:(user.displayName?.trim()||(window.currentUser?.uid===uid&&window.userData?.name?.trim())||''),
     aiAllowed:()=>aiAllowed,scheduledOnServer:()=>scheduledOnServer,backgroundRuns:()=>backgroundRuns&&aiAllowed,openCrm,
     financeIntake:()=>window.mmFinanceIntake?.(uid)||null,
@@ -775,7 +779,7 @@ function createArrivalCrowd(`],
    if(signal.aborted)return;
    status.textContent=error.message||'Your building could not load.';
    const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';
-   retry.onclick=()=>{leave();void openPanel({finance,manual});};status.append(' ',retry);
+   retry.onclick=()=>{leave();void openPanel({finance,realEstate,manual});};status.append(' ',retry);
   }
  }
  window.mmLaunchControl=openPanel;window.mmLaunchCrm=openCrm;
@@ -783,6 +787,9 @@ function createArrivalCrowd(`],
   const style=document.createElement('style');
   style.textContent='#master-control-portal iframe{display:block;border:0;width:100%;height:720px;background:transparent;color-scheme:dark} .mm-building-status{margin:0;color:#f4deab;text-align:center} .mm-building-status:empty{display:none} #screen-dashboard:has(#master-control-portal) #gainPlanBanner{display:none}';
   style.textContent+=`
+   body[data-mm-dashboard="building"]:has(#screen-dashboard.active) #master-control-portal:has(iframe){position:fixed;inset:0;z-index:1200;width:100%;height:100dvh;margin:0;overflow:hidden;background:#192a38}
+   body[data-mm-dashboard="building"]:has(#screen-dashboard.active) #master-control-portal iframe{height:100dvh!important}
+   body[data-mm-dashboard="building"]:has(#screen-dashboard.active) :is(#dashLiquidBg,#mmDashVantaBg,#mmCockpitHud){visibility:hidden}
    #mmSiteSplineBg{visibility:hidden}
    body[data-mm-dashboard="manual"]:has(#screen-dashboard.active) #mmSiteSplineBg{visibility:visible}
    #mmMasterCityAmbient{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(150deg,#38424b,#1c2832 60%,#111a22)}
@@ -805,7 +812,7 @@ function createArrivalCrowd(`],
    if(!uid){previousUser=null;if(memberUid)leave();return;}
    const changed=uid!==previousUser;
    previousUser=uid;
-   if(changed&&!new URLSearchParams(location.search).get('tool')&&!document.getElementById('screen-dashboard')?.classList.contains('active')){
+   if(changed&&!new URLSearchParams(location.search).get('tool')&&window.showScreen){
     window.showScreen?.('dashboard');
     return;
    }
