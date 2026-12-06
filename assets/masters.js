@@ -119,11 +119,9 @@
     intake.id = "screen-finance-intake";
     intake.className = "screen";
     intake.innerHTML = '<section id="mmFinanceFloor" class="financing" hidden aria-labelledby="mmFinanceFloorTitle"></section>';
-    const dealButton = document.createElement("button");
-    dealButton.type = "button";dealButton.className = "btn mm-real-estate-deals";dealButton.textContent = "Finance real estate deals";
-    dealButton.style.cssText="margin:12px 0;padding:10px 15px;color:#f5f8ff;background:linear-gradient(135deg,#334b65dc,#29354ddd);border:1px solid #a9c0d880;border-radius:10px;cursor:pointer";
-    dealButton.onclick=()=>controlModule.then(()=>window.mmLaunchControl({finance:true,realEstate:true}));
-    intake.prepend(dealButton);
+    const dealActions = document.createElement("div");
+    dealActions.className = "fin-intake-deal-actions financing";
+    intake.prepend(dealActions);
     $("#appLayout > .main").append(intake);
   }
   function automationScreen() {

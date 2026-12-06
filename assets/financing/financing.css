@@ -12,3 +12,15 @@
 .fin-intake .mm-btn {margin:4px 4px 4px 0;}
 .fin-drafts a {color:#efcf8a;}
 .fin-drafts summary {cursor:pointer;}
+
+.fin-hero .fin-deals-toggle {margin-inline-start:8px;}
+.fin-real-estate-deals[hidden] {display:none;}
+.fin-real-estate-deals h2 {scroll-margin-top:100px;}
+.fin-real-estate-deals .fin-grid {margin-top:18px;}
+.fin-real-estate-deals h3 {font-size:17px;margin:0;}
+.fin-real-estate-deals .fin-card p {margin:8px 0 16px;}
+@media(max-width:520px){
+ .fin-hero .fin-deals-toggle {display:block;margin:8px 0 0;}
+}
+.fin-intake-deal-actions {padding-bottom:0;margin:12px 0;}
+#screen-finance-intake .fin-real-estate-deals {color:#eef0f6;}
