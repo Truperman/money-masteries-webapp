@@ -361,7 +361,7 @@ function createArrivalCrowd(`],
   ];
   const overview=/function overview\(\)\{return [^\n]+\}/;
   if(!overview.test(html))throw Error('The building overview could not load.');
-  html=html.replace(overview,'function overview(){return window.mmBuildingOverview();}');
+  html=html.replace(overview,source=>source.replace('function overview()', 'function memberTowerWithControls()')+'\nfunction overview(){return window.mmBuildingOverview();}');
   for(const [before,after] of edits){
    const photographic=html.includes('class="glass-view"');
    if(photographic&&['if(landmark){',":'F'+floor(t.project)",'else if(!interior)pick(', 'canvas.onkeydown='].some(prefix=>before.startsWith(prefix)))continue;
@@ -502,7 +502,7 @@ function createArrivalCrowd(`],
   }
 
   window.mmBuildingOverview=()=>{
-   if(exterior)return '<div class="mb-exterior">'+towerCard()+'</div>';
+   if(exterior)return memberTowerWithControls();
    const levels=[...db.projects.map(project=>[project.id,'F'+floor(project.id)+' · '+project.name]),[officeFloorId,'Executive office'],['@manage','Manage floors']];
    return '<section class="mb-dashboard" aria-label="Building dashboard"><header class="mb-header"><div><h1>'+esc(title)+'</h1><p><i></i> Workspace activity</p></div><div class="mb-header-controls"><label class="mb-picker"><span>Floor</span><select aria-label="Choose a floor">'+options([['','Choose a floor'],...levels],'')+'</select></label><button type="button" class="mb-city-button" data-mb-city>'+ic('floors',16)+'MASTER CONTROL</button></div></header>'+
     '<div class="mb-scenery" aria-hidden="true"></div><div id="mb-report-data">'+reportsMarkup()+'</div></section>';
@@ -545,14 +545,14 @@ function createArrivalCrowd(`],
   document.addEventListener('DOMContentLoaded',()=>{
    const style=document.createElement('style');
    style.textContent=`
-    :root.mm-member-overview,.mm-member-overview :is(body,#app,.workspace,#main) {background:transparent!important}
-    .mm-member-overview #app {display:block;min-height:0}
+    :root.mm-member-overview.mm-manual-surface,.mm-member-overview.mm-manual-surface :is(body,#app,.workspace,#main) {background:transparent!important}
+    .mm-member-overview.mm-manual-surface #app {display:block;min-height:0}
     #dialog[open]{max-height:min(90vh,var(--member-modal-height,78vh));overflow-y:auto}
-    .mm-member-overview :is(#workspace-menu,.shell-header,.workspace .page-foot) {display:none}
-    .mm-member-overview .workspace {margin:0!important;padding:0!important;min-height:0!important}
-    .mm-member-overview #main {margin:0 auto!important;padding:16px clamp(12px,3vw,42px) 26px!important;max-width:1440px;min-height:0!important}
-    .mm-member-overview .mb-exterior .glass-frame{width:min(100%,1040px)}
-    .mm-member-overview body::before{display:none!important}
+    .mm-member-overview.mm-manual-surface :is(#workspace-menu,.shell-header,.workspace .page-foot) {display:none}
+    .mm-member-overview.mm-manual-surface .workspace {margin:0!important;padding:0!important;min-height:0!important}
+    .mm-member-overview.mm-manual-surface #main {margin:0 auto!important;padding:16px clamp(12px,3vw,42px) 26px!important;max-width:1440px;min-height:0!important}
+    .mm-member-overview.mm-manual-surface .mb-exterior .glass-frame{width:min(100%,1040px)}
+    .mm-member-overview.mm-manual-surface body::before{display:none!important}
     .mb-dashboard {color:#f6edde}
     .mb-header {display:flex;align-items:center;justify-content:space-between;gap:16px}
     .mb-header h1 {margin:0;font-size:clamp(22px,3.15vw,46px);overflow-wrap:anywhere;text-shadow:0 2px 12px #000}
@@ -777,8 +777,9 @@ function createArrivalCrowd(`],
   const style=document.createElement('style');
   style.textContent='#master-control-portal iframe{display:block;border:0;width:100%;height:720px;background:transparent;color-scheme:dark} .mm-building-status{margin:0;color:#f4deab;text-align:center} .mm-building-status:empty{display:none} #screen-dashboard:has(#master-control-portal) #gainPlanBanner{display:none}';
   style.textContent+=`
-   body:has(#screen-dashboard.active):not([data-mm-dashboard="manual"]) #mmSiteSplineBg{visibility:hidden}
-   #mmMasterCityAmbient{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(110deg,#102c4570,transparent 70%),url('/assets/master-control-city.jpg') center 57%/cover no-repeat}
+   #mmSiteSplineBg{visibility:hidden}
+   body[data-mm-dashboard="manual"]:has(#screen-dashboard.active) #mmSiteSplineBg{visibility:visible}
+   #mmMasterCityAmbient{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(150deg,#38424b,#1c2832 60%,#111a22)}
    body:has(#screen-dashboard.active):not([data-mm-dashboard="manual"]) #mmMasterCityAmbient{display:block}
    #nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="dashboard"] span{
     color:#f7c980;background:linear-gradient(100deg,#ffe39a 0%,#ff50bd 22%,#8096ff 47%,#c58bff 70%,#ffe39a 100%);background-size:210% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
