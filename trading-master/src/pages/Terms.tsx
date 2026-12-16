@@ -1,0 +1,53 @@
+import { Link } from "react-router-dom";
+import { useTitle } from "../useTitle";
+
+export function Terms() {
+  useTitle("Risk and terms");
+  return (
+    <div className="wrap page prose">
+      <header className="page-head">
+        <p className="kicker">Terms</p>
+        <h1>Risk, advice, and what this preview is.</h1>
+      </header>
+      <h2>Not financial advice</h2>
+      <p>
+        Trading Master is a student desk from Money Masteries. It is education and software around a setup process. It is not financial advice, investment advice, trading advice, a solicitation, or an offer to buy or sell any instrument. David is not, on the strength of this preview, your advisor, your broker, or the manager of your account.
+      </p>
+      <h2>You can lose the money</h2>
+      <p>
+        Crypto, futures, and leveraged products can go to zero, and futures can lose more than a cash deposit depending on the contract and the broker. Past results, sample curves, and fictional student P&amp;L in this preview are not results. They are layout. Nobody should fund an account because a sample chart points up.
+      </p>
+      <h2>The $1,000,000 figure</h2>
+      <p>
+        The copy-trading program is a $1,000,000 balance the student pays down. Each month the program payment is the higher of $17 and 30% of what the copy feed made that month. A month with no profit, or a loss, still bills the $17 floor. Prepay is allowed and also reduces the balance. That balance is a program figure. It is not a profit target, a brokerage balance, or capital promised to you. Enrollment at $17 is a separate fee and does not reduce the program balance. AI usage — voice, chat, and metered tools — is billed on its own line at cost times a markup David sets, and it does not reduce the program balance. This preview does not charge any of these amounts.
+      </p>
+      <h2>Your account stays yours</h2>
+      <p>
+        The intended live product routes you to a venue you open yourself. You choose size. You can unfollow or unsubscribe. This preview does not collect API keys, passwords, or card numbers. A later version may ask for a read-only key to compute P&amp;L. It should never ask for a withdrawal permission.
+      </p>
+      <h2>Affiliate disclosure</h2>
+      <p>
+        Links to exchanges, brokers, software, and prop firms may be affiliate or invite links. Money Masteries may earn a commission if you open an account or buy a plan through them, at no extra charge to you. That is a material connection and it is shown next to the links, not only here. Every link in this preview is a placeholder.
+      </p>
+      <h2>Prop firms are a different track</h2>
+      <p>
+        Apex, Topstep, Tradeify, MyFundedFutures, and Take Profit Trader are offered only as referrals for independent trading. Their public rules restrict copying or mirroring another person. Do not attach a copy feed, a bot, a manual book, or a signal relay to an evaluation account. Read the firm's own rule before you pay them.
+      </p>
+      <h2>Countries and venues</h2>
+      <p>
+        Offshore copy venues do not serve every country. This preview will not hand a Bitget, Bybit, or BingX link to a student in the United States, Canada, France, Germany, or Japan. That list is not complete. Confirm the venue accepts you before you apply. US crypto stays on Kraken or Coinbase spot through a TradersPost-style subscription. Futures stay on a broker account you control.
+      </p>
+      <h2>Sample data</h2>
+      <p>
+        Names, emails, balances, and P&amp;L for Maya Chen, Andre Silva, and the other desks are fictional. They exist so the interface can be reviewed. Emails end in sample.tradingmaster.test. Nothing is a real customer record.
+      </p>
+      <h2>Voice</h2>
+      <p>
+        The orb in the intake is a visual placeholder. It does not record audio. A future guide, if one is added, should fill the same five answers and then read this same rules table. It should not invent a venue.
+      </p>
+      <p>
+        <Link to="/">Back to Trading Master</Link>
+      </p>
+    </div>
+  );
+}

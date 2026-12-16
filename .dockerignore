@@ -11,3 +11,9 @@
 !downloads/**
 
 !sw.js
+!trading-master/
+!trading-master/**
+trading-master/node_modules/
+trading-master/node_modules/**
+trading-master/dist/
+trading-master/dist/**

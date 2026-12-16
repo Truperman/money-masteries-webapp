@@ -1952,6 +1952,7 @@ body{background:#0A0E1A;color:#e5e7eb;font-family:Inter,Segoe UI,sans-serif;min-
 .sidebar-email{font-size:.72rem;color:#6b7280;margin-top:2px}
 .sidebar-aff{font-size:.7rem;background:#1f2937;border:1px dashed #374151;border-radius:6px;padding:5px 8px;margin-top:8px;color:#2E7BFF;font-family:monospace;letter-spacing:.05em}
 .nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;border-left:3px solid transparent;transition:.2s;font-size:.875rem;color:#9ca3af}
+a.nav-item{text-decoration:none}
 .nav-item:hover{background:#111827;color:#e5e7eb;border-left-color:#374151}
 .nav-item.active{background:#1c1a0d;color:#2E7BFF;border-left-color:#2E7BFF;font-weight:600}
 .nav-item-icon{font-size:1rem;width:20px;text-align:center}
@@ -2506,7 +2507,8 @@ button{cursor:pointer}
 .lnav-link:hover::after{transform:scaleX(1)}
 .lnav-cta{background:#2E7BFF;color:#ffffff;font-size:.85rem;font-weight:800;padding:10px 20px;border-radius:10px;border:none;cursor:pointer;margin-left:10px;transition:transform .18s,box-shadow .18s,filter .18s}
 .lnav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px #2E7BFF40;filter:brightness(1.06)}
-@media(max-width:760px){.lnav-links .lnav-link{display:none}}
+@media(max-width:760px){.lnav-links .lnav-link:not(.lnav-pin){display:none}.lnav-links .lnav-pin{display:inline-flex;align-items:center;white-space:nowrap;padding:8px 10px;font-size:.78rem}.landing-nav{flex-wrap:wrap;row-gap:8px}.lnav-links{flex-wrap:wrap;justify-content:flex-end}}
+a.lnav-link{text-decoration:none}
 .landing-hero{position:relative;text-align:center;padding:72px 24px 60px;overflow:hidden}
 
 /* ── PRODUCT STUDIO ── */
@@ -7964,6 +7966,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="lnav-links">
       <button class="theme-toggle-btn" id="themeToggleBtn" onclick="mmToggleTheme()" title="Switch between dark and light mode" aria-label="Toggle light/dark mode"><i class="fa-solid fa-moon" id="themeToggleIcon"></i></button>
     <div class="site-lang"><span class="site-lang-globe">🌐</span><span class="site-lang-btn" data-l="en" onclick="mmSetLang('en')">EN</span><span class="site-lang-btn" data-l="es" onclick="mmSetLang('es')">ES</span><span class="site-lang-btn" data-l="pt" onclick="mmSetLang('pt')">PT</span></div>
+      <a class="lnav-link lnav-pin" href="/trading-master/">Trading Master</a>
       <div class="lnav-link" onclick="document.getElementById('secPaths').scrollIntoView({behavior:'smooth'})">Income Paths</div>
       <div class="lnav-link" onclick="document.getElementById('secHow').scrollIntoView({behavior:'smooth'})">How It Works</div>
       <div class="lnav-link" onclick="document.getElementById('secWhy').scrollIntoView({behavior:'smooth'})">Why Us</div>
@@ -9751,6 +9754,7 @@ paintRail();
       <span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-diamond"></i></span>
       <span class="nav-item-textcol"><span class="nav-item-label">MASTER CONTROL</span></span>
     </button>
+    <a class="nav-item" href="/trading-master/" id="nav-trading-master"><span class="nav-item-icon"><i class="fa-solid fa-chart-line"></i></span> Trading Master</a>
     <div class="sidebar-section-label">Plans</div>
     <div class="nav-item" onclick="showScreen('plans')" id="nav-plans"><span class="nav-item-icon"><i class="fa-solid fa-credit-card"></i></span> Plans &amp; Pricing</div>
     <div class="sidebar-section-label">Money</div>
