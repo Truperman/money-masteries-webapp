@@ -1,10 +1,11 @@
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
-import { programBill, usageTotals } from "../billing";
+import { programBill } from "../billing";
 import { EquityChart, SampleBanner, sourceName } from "../components";
 import { countryName, seedStudents } from "../data";
-import { equityCurve, formatDate, GOAL_DISCLAIMER, hashString, money, moneyExact, PROFIT_GOAL, programBillCopy, safeUrl, signedMoney } from "../format";
-import { CandleField, GoalRing } from "../motion";
+import { equityCurve, formatDate, GOAL_DISCLAIMER, hashString, money, PROFIT_GOAL, programBillCopy, safeUrl, signedMoney } from "../format";
+import { STUDENT_AI_LINE } from "../journey";
+import { CandleField, CountUp, GoalRing } from "../motion";
 import { answersFromStudent, buildPlan, portfolioLink } from "../recommend";
 import { paidSummary, useStore } from "../store";
 import { useSubject } from "../subject";
@@ -55,10 +56,6 @@ export function Dashboard() {
   const series = equityCurve(hashString(student.id), student.sample ? student.pnl : 0);
   const goalPercent = student.pnl > 0 ? Math.min(100, (student.pnl / PROFIT_GOAL) * 100) : 0;
   const due = programBill(student.monthlyProfit, summary.left);
-  const usage = usageTotals(
-    student.usage.map((event) => event.cost),
-    state.aiMarkup,
-  );
 
   function pay(event: FormEvent) {
     event.preventDefault();
@@ -140,12 +137,14 @@ export function Dashboard() {
           <GoalRing percent={goalPercent} />
           <p className="goal-line">
             Your profit:{" "}
-            <span className="goal-figure">{money(Math.round(student.pnl))}</span>{" "}
+            <span className="goal-figure">
+              <CountUp value={student.pnl} format={(value) => money(Math.round(value))} />
+            </span>{" "}
             of your $10M goal
           </p>
           {student.sample ? <p className="fine">Sample numbers. This profit is fictional.</p> : null}
           <p className="goal-share">
-            Our share paid: {money(summary.paid)} of $1M cap
+            Our share paid: <CountUp value={summary.paid} format={(value) => money(Math.round(value))} /> of $1M cap
           </p>
           <p className="goal-note">{GOAL_DISCLAIMER}</p>
           <form className="pay-form" onSubmit={pay}>
@@ -205,11 +204,8 @@ export function Dashboard() {
         </section>
 
         <section className="panel glass usage-card">
-          <p className="eyebrow">AI usage · separate from the program</p>
-          <p className="desk-num">{moneyExact(usage.billed)}</p>
-          <p>
-            Sample cost {moneyExact(usage.cost)} times a {state.aiMarkup}× markup. Your margin on this student is {moneyExact(usage.margin)}. This line is billed separately and does not count toward the $1,000,000 cap.
-          </p>
+          <p className="eyebrow">AI usage</p>
+          <p>{STUDENT_AI_LINE}</p>
           <ul className="history">
             {student.usage.map((event) => (
               <li key={event.id}>
@@ -219,7 +215,6 @@ export function Dashboard() {
                     {event.kind} · {formatDate(event.at)}
                   </span>
                 </span>
-                <span>{moneyExact(event.cost * state.aiMarkup)}</span>
               </li>
             ))}
           </ul>

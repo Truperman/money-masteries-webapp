@@ -27,10 +27,14 @@ type State = {
 
 type UsageInput = { kind: UsageKind; detail: string; cost: number };
 
+type EnrollProfile = Pick<Student, "experience" | "market" | "budget" | "country" | "goal" | "copySource"> & {
+  connected?: boolean;
+};
+
 type Store = {
   state: State;
   you: Student | null;
-  enroll: (name: string, email: string) => void;
+  enroll: (name: string, email: string, profile?: EnrollProfile) => void;
   setDraft: (patch: Partial<IntakeDraft>) => void;
   completeIntake: () => boolean;
   commitAnswers: (draft: IntakeDraft) => boolean;
@@ -99,13 +103,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return {
       state,
       you,
-      enroll: (name, email) => {
+      enroll: (name, email, profile) => {
         setState((prev) => {
+          const draft = profile
+            ? { experience: profile.experience, market: profile.market, budget: profile.budget, country: profile.country, goal: profile.goal }
+            : prev.draft;
+          const ready = draftReady(draft);
+          const paint = (student: Student): Student => ({
+            ...student,
+            name,
+            email,
+            ...(profile ?? {}),
+            intakeComplete: ready || student.intakeComplete,
+            connected: profile?.connected ?? student.connected,
+          });
           const existing = prev.students.find((student) => student.id === prev.youId);
           if (existing) {
             return {
               ...prev,
-              students: prev.students.map((student) => (student.id === existing.id ? { ...student, name, email } : student)),
+              draft,
+              students: prev.students.map((student) => (student.id === existing.id ? paint(student) : student)),
             };
           }
           const id = `you-${crypto.randomUUID()}`;
@@ -116,7 +133,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             kind: "enrollment",
             note: "Enrollment · preview, no charge",
           };
-          const student: Student = {
+          const student: Student = paint({
             id,
             sample: false,
             name,
@@ -135,12 +152,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             usage: [],
             connected: false,
             firstTrade: false,
-          };
-          return { ...prev, youId: id, draft: emptyDraft(), students: [student, ...prev.students] };
+          });
+          return { ...prev, youId: id, draft, students: [student, ...prev.students] };
         });
       },
       setDraft: (patch) => {
-        setState((prev) => ({ ...prev, draft: { ...prev.draft, ...patch } }));
+        setState((prev) => {
+          const draft = { ...prev.draft, ...patch };
+          if (
+            draft.experience === prev.draft.experience &&
+            draft.market === prev.draft.market &&
+            draft.budget === prev.draft.budget &&
+            draft.country === prev.draft.country &&
+            draft.goal === prev.draft.goal
+          ) {
+            return prev;
+          }
+          return { ...prev, draft };
+        });
       },
       completeIntake: () => {
         if (!state.youId || !draftReady(state.draft)) return false;

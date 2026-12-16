@@ -23,7 +23,7 @@ export function Terms() {
       </p>
       <h2>What you pay</h2>
       <p>
-        Enrollment is $17, once, and it does not count toward our share. Each month the program payment is the higher of $17 and 30% of that month&apos;s profit from the copy trading. A month with no profit, or a loss, still bills the $17 floor unless our cap is already reached. Our total share is capped at $1,000,000. After that you keep 100%. Prepay is allowed and counts toward the cap. AI usage — voice, chat, and metered tools — is billed on its own line at cost times a markup David sets, and it does not count toward the cap. This preview does not charge any of these amounts.
+        Enrollment is $17, once, and it does not count toward our share. Each month the program payment is the higher of $17 and 30% of that month&apos;s profit from the copy trading. A month with no profit, or a loss, still bills the $17 floor unless our cap is already reached. Our total share is capped at $1,000,000. After that you keep 100%. Prepay is allowed and counts toward the cap. AI usage is billed separately based on what you use. It does not count toward the cap. This preview does not charge any of these amounts.
       </p>
       <h2>Your account stays yours</h2>
       <p>
