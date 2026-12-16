@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { programBill, usageTotals } from "../billing";
 import { EquityChart, SampleBanner, sourceName } from "../components";
 import { countryName, seedStudents } from "../data";
-import { equityCurve, formatDate, hashString, money, moneyExact, programBillCopy, safeUrl, signedMoney } from "../format";
-import { CandleField, CountUp } from "../motion";
+import { equityCurve, formatDate, GOAL_DISCLAIMER, hashString, money, moneyExact, PROFIT_GOAL, programBillCopy, safeUrl, signedMoney } from "../format";
+import { CandleField, CountUp, GoalRing } from "../motion";
 import { answersFromStudent, buildPlan, portfolioLink } from "../recommend";
 import { paidSummary, useStore } from "../store";
 import { useSubject } from "../subject";
@@ -53,7 +53,7 @@ export function Dashboard() {
   const portfolio = student.intakeComplete ? portfolioLink(student) : null;
   const tone = !student.sample || student.pnl === 0 ? "idle" : student.pnl < 0 ? "down" : "up";
   const series = equityCurve(hashString(student.id), student.sample ? student.pnl : 0);
-  const percent = Math.min(100, (summary.paid / 1_000_000) * 100);
+  const goalPercent = student.pnl > 0 ? Math.min(100, (student.pnl / PROFIT_GOAL) * 100) : 0;
   const due = programBill(student.monthlyProfit, summary.left);
   const usage = usageTotals(
     student.usage.map((event) => event.cost),
@@ -64,13 +64,13 @@ export function Dashboard() {
     event.preventDefault();
     if (!student) return;
     const error = addPayment(student.id, Number(amount));
-    setMessage(error ?? `Recorded ${money(Math.round(Number(amount)))} as extra prepay on this device. Nothing was charged.`);
+    setMessage(error ?? `Recorded ${money(Math.round(Number(amount)))} as extra prepay toward our share cap on this device. Nothing was charged.`);
   }
 
   function applyMonth() {
     if (!student) return;
     const error = recordProgramBill(student.id);
-    setMessage(error ?? `Applied this month's program payment of ${money(due)} to the sample balance. Nothing was charged.`);
+    setMessage(error ?? `Recorded this month's program payment of ${money(due)}. Nothing was charged.`);
   }
 
   return (
@@ -112,9 +112,9 @@ export function Dashboard() {
           <CountUp value={due} format={money} />
         </p>
         <p>{programBillCopy(student.monthlyProfit, summary.left, student.sample)}</p>
-        <p className="fine">The $1,000,000 figure is the program balance being paid down. Enrollment stays off that balance.</p>
+        <p className="fine">Enrollment is a separate $17 and does not count toward the $1,000,000 share cap. AI usage is billed on its own line.</p>
         <button type="button" className="btn btn-primary" onClick={applyMonth}>
-          Apply {money(due)} to the sample balance
+          Record {money(due)} program payment
         </button>
       </section>
 
@@ -137,16 +137,21 @@ export function Dashboard() {
           <EquityChart values={series} tone={tone} />
         </section>
 
-        <section className="panel glass balance-card">
-          <p className="eyebrow">Program balance</p>
-          <p className="desk-num">
-            <CountUp value={summary.left} format={money} />
+        <section className="panel glass goal-card">
+          <p className="eyebrow">{student.sample ? "Sample goal" : "Goal"}</p>
+          <GoalRing percent={goalPercent} />
+          <p className="goal-line">
+            Your profit:{" "}
+            <span className="goal-figure">
+              <CountUp value={student.pnl} format={(value) => money(Math.round(value))} />
+            </span>{" "}
+            of your $10M goal
           </p>
-          <p className="fine">of $1,000,000 still to pay down</p>
-          <div className="meter" aria-hidden="true">
-            <span style={{ width: `${Math.max(percent, summary.paid > 0 ? 1.5 : 0)}%` }} />
-          </div>
-          <p className="fine">{money(summary.paid)} paid down · this month {money(due)} · prepay any time</p>
+          {student.sample ? <p className="fine">Sample numbers. This profit is fictional.</p> : null}
+          <p className="goal-share">
+            Our share paid: <CountUp value={summary.paid} format={(value) => money(Math.round(value))} /> of $1M cap
+          </p>
+          <p className="goal-note">{GOAL_DISCLAIMER}</p>
           <form className="pay-form" onSubmit={pay}>
             <div className="chips">
               {QUICK.map((value) => (
@@ -209,7 +214,7 @@ export function Dashboard() {
             <CountUp value={usage.billed} format={moneyExact} />
           </p>
           <p>
-            Sample cost {moneyExact(usage.cost)} times a {state.aiMarkup}× markup. Your margin on this student is {moneyExact(usage.margin)}. This line does not reduce the $1,000,000 balance.
+            Sample cost {moneyExact(usage.cost)} times a {state.aiMarkup}× markup. Your margin on this student is {moneyExact(usage.margin)}. This line is billed separately and does not count toward the $1,000,000 cap.
           </p>
           <ul className="history">
             {student.usage.map((event) => (
@@ -239,7 +244,7 @@ export function Dashboard() {
               </li>
             ))}
           </ul>
-          <p className="fine">Enrollment stays off the $1,000,000 balance. Program months and prepays pay it down. AI usage does not. Nothing here changes a real bill.</p>
+          <p className="fine">Enrollment stays off the share cap. Program months and prepays count toward the $1,000,000 cap. AI usage does not. Nothing here changes a real bill.</p>
         </section>
       </div>
     </div>

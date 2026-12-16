@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { programBill, shareAmount, usageTotals } from "../billing";
 import { SampleBanner, SourceToggle, sourceName } from "../components";
 import { DEFAULT_LINKS, LINK_FIELDS, countryName } from "../data";
-import { money, moneyExact, signedMoney } from "../format";
+import { money, moneyExact, PROFIT_GOAL, SHARE_CAP, signedMoney } from "../format";
 import { CountUp, useReducedMotion } from "../motion";
 import { answersFromStudent, buildPlan } from "../recommend";
 import { paidSummary, useStore } from "../store";
@@ -54,7 +54,7 @@ export function Admin() {
           />
         </label>
         <p className="fine">
-          Students are billed sample AI cost times this multiplier. The default is 2×. That line does not pay down the $1,000,000 program balance.
+          Students are billed sample AI cost times this multiplier. The default is 2×. That line is separate and does not count toward the $1,000,000 share cap.
         </p>
       </div>
       <dl className="stat-row usage-totals">
@@ -90,7 +90,7 @@ export function Admin() {
             <span>Bot profit</span>
             <span>30%</span>
             <span>Billed</span>
-            <span>Remaining</span>
+            <span>Cap room</span>
           </div>
           {state.students.map((student) => {
             const summary = paidSummary(student);
@@ -115,7 +115,7 @@ export function Admin() {
                   {money(billed)}
                 </div>
                 <div>
-                  <span className="cell-label">Remaining</span>
+                  <span className="cell-label">Cap room</span>
                   {money(summary.left)}
                 </div>
               </article>
@@ -167,13 +167,15 @@ export function Admin() {
         <ol className="bar-list">
           {ranked.map((student, index) => {
             const width = Math.max(4, (Math.abs(student.pnl) / scale) * 100);
-            const month = programBill(student.monthlyProfit, paidSummary(student).left);
+            const summary = paidSummary(student);
+            const month = programBill(student.monthlyProfit, summary.left);
+            const goal = Math.max(0, Math.round((student.pnl / PROFIT_GOAL) * 1000) / 10);
             return (
               <li key={student.id}>
                 <div className="bar-label">
                   <span>
                     {index + 1}. {student.name}
-                    {student.sample ? "" : " · you"}
+                    {student.sample ? " · sample" : " · you"}
                   </span>
                   <span className={student.pnl < 0 ? "bad" : "good"}>{signedMoney(student.pnl)}</span>
                 </div>
@@ -183,6 +185,10 @@ export function Admin() {
                 <div className="bar-meta">
                   <span>{student.intakeComplete ? buildPlan(answersFromStudent(student)).routeLabel : "Intake open"}</span>
                   <span>{sourceName(student.copySource)}</span>
+                  <span>
+                    Goal {money(student.pnl)} of $10M{student.sample ? " · sample" : ""} ({goal}%)
+                  </span>
+                  <span>Share paid {money(summary.paid)} of $1M cap</span>
                   <span>{money(month)} this month</span>
                 </div>
               </li>
@@ -194,15 +200,15 @@ export function Admin() {
       <section className="section tight">
         <div className="section-head">
           <p className="kicker">Students</p>
-          <h2>Route, book, and balance.</h2>
+          <h2>Route, book, goal, and share.</h2>
         </div>
         <div className="student-list">
           <div className="student-row head-row">
             <span>Student</span>
             <span>Route</span>
             <span>Book</span>
-            <span>Paid down</span>
-            <span>Left</span>
+            <span>Goal</span>
+            <span>Share paid</span>
             <span>This month</span>
           </div>
           {state.students.map((student) => {
@@ -232,12 +238,13 @@ export function Admin() {
                   />
                 </div>
                 <div>
-                  <span className="cell-label">Paid down</span>
-                  {money(summary.paid)}
+                  <span className="cell-label">Goal</span>
+                  {money(student.pnl)} of {money(PROFIT_GOAL)}
+                  {student.sample ? <span className="fine">Sample</span> : null}
                 </div>
                 <div>
-                  <span className="cell-label">Left</span>
-                  {money(summary.left)}
+                  <span className="cell-label">Share paid</span>
+                  {money(summary.paid)} of {money(SHARE_CAP)}
                 </div>
                 <div>
                   <span className="cell-label">This month</span>
