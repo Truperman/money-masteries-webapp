@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Orb } from "../components";
+import { Earth } from "../Earth";
+import { FloorEnergy } from "../floor";
+import { LiveCandles } from "../liveCandles";
 import { BUDGET_OPTIONS, COUNTRIES, EXPERIENCE_OPTIONS, MARKET_OPTIONS, countryName } from "../data";
 import { ENROLL_FEE, GOAL_DISCLAIMER, money, safeUrl } from "../format";
 import {
@@ -169,7 +172,14 @@ export function Guide() {
   const atStart = progress.index === 0;
 
   return (
-    <div className="wrap page guide">
+    <div className="journey-scene">
+      <div className="journey-stage">
+        <div className="hero-wash" />
+        <LiveCandles />
+        <Earth />
+        <FloorEnergy />
+      </div>
+    <div className="wrap page guide journey-foreground">
       <ConfettiBurst burst={burst} />
       <div className="journey-bar">
         <p className="progress">
@@ -541,6 +551,7 @@ export function Guide() {
           </div>
         </div>
       ) : null}
+    </div>
     </div>
   );
 }

@@ -8855,17 +8855,13 @@ var PLAN={
 var Genie = (function(){
   var current = null, tick = null, elAudio = null;
   var wrap = document.getElementById("mmFunnelWrap");
-  /* David's ElevenLabs voices (British EN / Salvatore ES), spoken through a
-     small unauthenticated endpoint on the genie-railway backend -- see
-     /funnel-speak in genie_voice.py. That endpoint always uses ElevenLabs
-     directly (never the private agent's kokoro/openai fallback chain) and
-     is capped + rate-limited since this page is public. Per David: ONLY
-     the ElevenLabs voice may ever be heard here -- there is deliberately
-     no fallback to the browser's own built-in SpeechSynthesis voice. If
-     ElevenLabs is ever unreachable (backend asleep, network hiccup, no key
-     configured), Genie just falls silent for that line -- the word-by-word
-     text reveal still runs on its own timer either way, so the funnel
-     never gets stuck, it just isn't narrated out loud that once. */
+  /* Spoken through the unauthenticated /funnel-speak endpoint on the
+     genie-railway backend (genie_voice.py). The server uses xAI Grok when
+     XAI_API_KEY is set, and keeps the previous speech provider only when
+     that key is absent. This page never holds a speech key. There is no
+     browser SpeechSynthesis fallback. If the endpoint is down, Genie stays
+     quiet for that line and the word-by-word reveal still runs, so the
+     funnel never gets stuck. */
   var FUNNEL_SPEAK_URL = "https://money-masteries-webapp-genie-production.up.railway.app/funnel-speak";
 
   function paint(el, text){
@@ -8888,12 +8884,9 @@ var Genie = (function(){
     if(current){ current.classList.remove("active"); current = null; }
   }
 
-  /* ElevenLabs playback: fetch the mp3 from /funnel-speak and drive the
-     same word-by-word reveal off the audio's own duration (ElevenLabs
-     gives no per-word boundaries the way SpeechSynthesis does, so this
-     paces evenly across however long the clip actually is). onFail calls
-     back into the existing browser-voice path below, unchanged. */
-  function speakElevenLabs(spans, text, lang, onDone, onFail){
+  /* Fetch the mp3 from /funnel-speak and pace the word reveal across the
+     clip. onFail keeps the line silent rather than using a browser voice. */
+  function speakFunnel(spans, text, lang, onDone, onFail){
     if(!FUNNEL_SPEAK_URL || FUNNEL_SPEAK_URL.indexOf("REPLACE-WITH") >= 0){ onFail(); return; }
     var settled = false;
     function fail(){ if(settled) return; settled = true; onFail(); }
@@ -8978,10 +8971,10 @@ var Genie = (function(){
     upTo(0);
     if(!sound){ run(); return; }
 
-    // ElevenLabs only -- no browser-voice fallback. If the request fails,
-    // onFail is just the silent word-timer (run()), never a different voice.
+    // Server audio only. If the request fails, onFail is the silent word
+    // timer, never a browser voice.
     spokeOnce = true;
-    speakElevenLabs(spans, text, lang, finish, run);
+    speakFunnel(spans, text, lang, finish, run);
   }
   function render(el, text){
     stop();
@@ -17153,16 +17146,11 @@ function genieFabBubble(text, who, opts) {
   return d;
 }
 
-// ── GENIE VOICE — ElevenLabs only, same as the pre-signup funnel Genie.
-// Members choose among the server-approved ElevenLabs voices below. This
-// hits the same public /funnel-speak endpoint on the genie-railway backend
-// (see genie_voice.py) the funnel uses, which always calls ElevenLabs
-// directly. Follows the site-wide language switcher via _genieFabSpeechLang()
-// so a member who picks ES up top hears Genie's Spanish ElevenLabs voice
-// down here too, automatically. If ElevenLabs is ever unreachable, Genie
-// just falls silent for that one reply -- the chat bubble text is already
-// shown either way, so nothing gets stuck. The 🔊 button in the panel
-// header lets a member mute it, saved per-browser so it sticks between visits.
+// ── GENIE VOICE — same public /funnel-speak endpoint as the pre-signup funnel.
+// The server speaks with xAI Grok when XAI_API_KEY is set. This page does not
+// call a speech vendor and does not hold a key. Follows the site language via
+// _genieFabSpeechLang(). If the endpoint is down, Genie stays quiet for that
+// reply. The mute button is saved in this browser.
 var GENIE_FAB_SPEAK_URL = "https://money-masteries-webapp-genie-production.up.railway.app/funnel-speak";
 var _genieFabAudio = null;
 var _genieFabAudioEpoch = 0;
@@ -17682,13 +17670,10 @@ document.addEventListener('click', function(e){
   genieFabCloseLangMenu();
 });
 
-// ── GENIE VOICE PICKER — lets a member choose which ElevenLabs voice
-// Genie speaks replies in inside the Ask Genie chat window. The new default
-// uses Voice 1; members can instead match the chat language or select another
-// server-approved voice. The choices are fixed voice IDs,
-// sent straight through to the /funnel-speak backend (see genie_voice.py
-// on the genie-railway service) which validates them against its own
-// whitelist before calling ElevenLabs.
+// ── GENIE VOICE PICKER — catalog keys only. The page never sends a provider
+// id and never holds a speech key. /funnel-speak on the genie-railway service
+// (genie_voice.py) speaks with xAI Grok, voice eve, when XAI_API_KEY is set.
+// The previous provider remains only as the server fallback when that key is absent.
 var GENIE_FAB_VOICE_NAMES = {
   default:  { label: 'Genie · new default', id: 'cCYjmrGZaI86GUJ7F2Nn' },
   language: { label: 'Match chat language', id: null },

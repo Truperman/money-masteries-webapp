@@ -3,12 +3,15 @@
  * - Demo speaks with speechSynthesis and listens with SpeechRecognition.
  * - Set VITE_MM_SPEAK_URL to the funnel-speak endpoint (POST { text, lang, voice? }, audio back).
  *   Genie uses https://money-masteries-webapp-genie-production.up.railway.app/funnel-speak
- *   Optional VITE_MM_VOICE_ID is forwarded as `voice` when that service whitelists it.
+ *   Optional VITE_MM_VOICE_ID is forwarded as `voice` when that service accepts it.
+ *   No speech API key belongs in this file.
  * - Set VITE_MM_ASK_AI_URL and VITE_MM_ID_TOKEN to call the askAI Cloud Function
  *   (Authorization: Bearer, body { prompt, masterId }). It returns
  *   { reply, inputTokens, outputTokens, billedCost }. The guide does not use it to pick venues.
  * No API key is stored in this file. A missing endpoint falls back to the browser, the way Genie does.
  */
+
+import { speechText } from "./speechText";
 
 export type SpeakVia = "browser" | "money-masteries";
 
@@ -48,16 +51,17 @@ export function estimateSpeechSeconds(text: string): number {
 
 export async function speak(text: string, onLevel?: LevelFn): Promise<SpeakResult> {
   stopSpeaking();
-  const seconds = estimateSpeechSeconds(text);
+  const spoken = speechText(text);
+  const seconds = estimateSpeechSeconds(spoken);
   const remote = readEnv("VITE_MM_SPEAK_URL");
   if (remote) {
     try {
-      return await speakRemote(text, remote, seconds, onLevel);
+      return await speakRemote(spoken, remote, seconds, onLevel);
     } catch {
       /* Genie falls through to the browser voice when funnel-speak is down. */
     }
   }
-  return speakBrowser(text, seconds, onLevel);
+  return speakBrowser(spoken, seconds, onLevel);
 }
 
 export type ListenSession = {
