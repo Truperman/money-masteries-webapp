@@ -4,7 +4,7 @@ import { programBill, shareAmount, usageTotals } from "../billing";
 import { SampleBanner, SourceToggle, sourceName } from "../components";
 import { DEFAULT_LINKS, LINK_FIELDS, countryName } from "../data";
 import { money, moneyExact, PROFIT_GOAL, SHARE_CAP, signedMoney } from "../format";
-import { CountUp, useReducedMotion } from "../motion";
+import { useReducedMotion } from "../motion";
 import { answersFromStudent, buildPlan } from "../recommend";
 import { paidSummary, useStore } from "../store";
 import type { CopySource } from "../types";
@@ -60,21 +60,15 @@ export function Admin() {
       <dl className="stat-row usage-totals">
         <div>
           <dt>Your cost</dt>
-          <dd>
-            <CountUp value={usageCost} format={moneyExact} />
-          </dd>
+          <dd>{moneyExact(usageCost)}</dd>
         </div>
         <div>
           <dt>Billed to students</dt>
-          <dd>
-            <CountUp value={usageBilled} format={moneyExact} />
-          </dd>
+          <dd>{moneyExact(usageBilled)}</dd>
         </div>
         <div>
           <dt>Usage profit</dt>
-          <dd>
-            <CountUp value={usageProfit} format={moneyExact} />
-          </dd>
+          <dd>{moneyExact(usageProfit)}</dd>
         </div>
       </dl>
       <p className="note">Switching a book updates this preview only. The student has to re-follow on the exchange. Nothing here changes what they pay.</p>

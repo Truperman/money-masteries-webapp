@@ -4,7 +4,7 @@ import { programBill, usageTotals } from "../billing";
 import { EquityChart, SampleBanner, sourceName } from "../components";
 import { countryName, seedStudents } from "../data";
 import { equityCurve, formatDate, GOAL_DISCLAIMER, hashString, money, moneyExact, PROFIT_GOAL, programBillCopy, safeUrl, signedMoney } from "../format";
-import { CandleField, CountUp, GoalRing } from "../motion";
+import { CandleField, GoalRing } from "../motion";
 import { answersFromStudent, buildPlan, portfolioLink } from "../recommend";
 import { paidSummary, useStore } from "../store";
 import { useSubject } from "../subject";
@@ -108,9 +108,7 @@ export function Dashboard() {
 
       <section className="panel glass bill-explainer">
         <p className="eyebrow">This month's program payment</p>
-        <p className="desk-num">
-          <CountUp value={due} format={money} />
-        </p>
+        <p className="desk-num">{money(due)}</p>
         <p>{programBillCopy(student.monthlyProfit, summary.left, student.sample)}</p>
         <p className="fine">Enrollment is a separate $17 and does not count toward the $1,000,000 share cap. AI usage is billed on its own line.</p>
         <button type="button" className="btn btn-primary" onClick={applyMonth}>
@@ -124,7 +122,7 @@ export function Dashboard() {
             <div>
               <p className="eyebrow">{student.sample ? "Fictional performance" : "No live P&L yet"}</p>
               <p className={student.pnl < 0 ? "desk-num bad" : student.sample && student.pnl > 0 ? "desk-num good" : "desk-num"}>
-                {student.sample ? <CountUp value={student.pnl} format={(value) => signedMoney(Math.round(value))} /> : "$0"}
+                {student.sample ? signedMoney(student.pnl) : "$0"}
               </p>
             </div>
             <p className="fine chart-note">
@@ -142,14 +140,12 @@ export function Dashboard() {
           <GoalRing percent={goalPercent} />
           <p className="goal-line">
             Your profit:{" "}
-            <span className="goal-figure">
-              <CountUp value={student.pnl} format={(value) => money(Math.round(value))} />
-            </span>{" "}
+            <span className="goal-figure">{money(Math.round(student.pnl))}</span>{" "}
             of your $10M goal
           </p>
           {student.sample ? <p className="fine">Sample numbers. This profit is fictional.</p> : null}
           <p className="goal-share">
-            Our share paid: <CountUp value={summary.paid} format={(value) => money(Math.round(value))} /> of $1M cap
+            Our share paid: {money(summary.paid)} of $1M cap
           </p>
           <p className="goal-note">{GOAL_DISCLAIMER}</p>
           <form className="pay-form" onSubmit={pay}>
@@ -210,9 +206,7 @@ export function Dashboard() {
 
         <section className="panel glass usage-card">
           <p className="eyebrow">AI usage · separate from the program</p>
-          <p className="desk-num">
-            <CountUp value={usage.billed} format={moneyExact} />
-          </p>
+          <p className="desk-num">{moneyExact(usage.billed)}</p>
           <p>
             Sample cost {moneyExact(usage.cost)} times a {state.aiMarkup}× markup. Your margin on this student is {moneyExact(usage.margin)}. This line is billed separately and does not count toward the $1,000,000 cap.
           </p>

@@ -5,7 +5,6 @@ import { Earth } from "../Earth";
 import { FloorEnergy } from "../floor";
 import { equityCurve, GOAL_DISCLAIMER, hashString, money, programPaid } from "../format";
 import { LiveCandles } from "../liveCandles";
-import { CountUp } from "../motion";
 import { useTitle } from "../useTitle";
 
 const maya = seedStudents().find((student) => student.id === "maya")!;
@@ -102,15 +101,11 @@ export function Landing() {
             <div className="desk-meta">
               <div>
                 <p className="eyebrow">Sample profit · $10M goal</p>
-                <p className="desk-num good">
-                  <CountUp value={maya.pnl} format={(value) => money(Math.round(value))} />
-                </p>
+                <p className="desk-num good">{money(maya.pnl)}</p>
               </div>
               <div>
                 <p className="eyebrow">Our share paid</p>
-                <p className="desk-num">
-                  <CountUp value={sharePaid} format={(value) => money(Math.round(value))} />
-                </p>
+                <p className="desk-num">{money(sharePaid)}</p>
                 <p className="fine">of the $1M cap · sample</p>
               </div>
             </div>
