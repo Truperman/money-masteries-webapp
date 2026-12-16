@@ -4,6 +4,7 @@ import { seedStudents } from "../data";
 import { Earth } from "../Earth";
 import { FloorEnergy } from "../floor";
 import { equityCurve, GOAL_DISCLAIMER, hashString, money, programPaid } from "../format";
+import { STUDENT_AI_LINE } from "../journey";
 import { LiveCandles } from "../liveCandles";
 import { useTitle } from "../useTitle";
 
@@ -147,12 +148,10 @@ export function Landing() {
             </article>
             <article className="price-card glass lift">
               <p className="eyebrow">AI usage</p>
-              <p className="price-figure">2×</p>
-              <p className="price-unit">cost, by default</p>
+              <p className="price-unit">Separate</p>
               <ul>
-                <li>Voice, chat, and metered tools on their own line</li>
-                <li>Billed separately. It does not count toward the $1,000,000 cap</li>
-                <li>David sets the markup. This preview starts at 2×</li>
+                <li>{STUDENT_AI_LINE}</li>
+                <li>It does not count toward the $1,000,000 cap</li>
               </ul>
             </article>
           </div>

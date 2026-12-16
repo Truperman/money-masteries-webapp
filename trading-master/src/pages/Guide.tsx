@@ -1,522 +1,576 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { voiceCost } from "../billing";
-import { Disclosure, Orb } from "../components";
-import { BUDGET_OPTIONS, COUNTRIES, EXPERIENCE_OPTIONS, GOAL_OPTIONS, MARKET_OPTIONS, countryName } from "../data";
-import { ENROLL_FEE, firstName, money, safeUrl } from "../format";
-import { GUIDE_STAGES, hear, type GuideStage } from "../hear";
-import { ConfettiBurst, SpringFill, tiltLeave, tiltMove, useReducedMotion } from "../motion";
-import { buildPlan, checklistFor, draftReady, portfolioLink } from "../recommend";
+import { Orb } from "../components";
+import { Earth } from "../Earth";
+import { FloorEnergy } from "../floor";
+import { LiveCandles } from "../liveCandles";
+import { BUDGET_OPTIONS, COUNTRIES, EXPERIENCE_OPTIONS, MARKET_OPTIONS, countryName } from "../data";
+import { ENROLL_FEE, GOAL_DISCLAIMER, money, safeUrl } from "../format";
+import {
+  CHANGE_CHIPS,
+  COPY_CHIPS,
+  ONBOARDING_SLOTS_THIS_WEEK,
+  POPULAR_COUNTRIES,
+  RISK_CHIPS,
+  STUDENT_AI_LINE,
+  TOOL_CHIPS,
+  US_STATES,
+  US_STATE_CHIPS,
+  advance,
+  buildSteps,
+  copySourceFrom,
+  goalFrom,
+  intakeFrom,
+  loadJourney,
+  neighborKey,
+  saveJourney,
+  signupFor,
+  signupName,
+  spokenFor,
+  stepProgress,
+  type CopyPick,
+  type Journey,
+  type ToolId,
+} from "../journey";
+import { ConfettiBurst, GoalRing } from "../motion";
+import { buildPlan, checklistFor, draftReady } from "../recommend";
 import { useStore } from "../store";
-import type { Budget, Experience, Goal, IntakeDraft, Market, UsageKind } from "../types";
 import { useTitle } from "../useTitle";
-import { listenOnce, speak, speechRecognitionAvailable, stopSpeaking, voiceBackendLabel, type SpeakResult } from "../voice";
+import { speak, stopSpeaking } from "../voice";
 
-const RANKS: Record<GuideStage, { level: number; name: string }> = {
-  welcome: { level: 1, name: "Arrival" },
-  enroll: { level: 2, name: "Enrolled" },
-  experience: { level: 3, name: "Listening" },
-  market: { level: 3, name: "Listening" },
-  budget: { level: 3, name: "Listening" },
-  country: { level: 4, name: "Placed" },
-  goal: { level: 4, name: "Placed" },
-  route: { level: 5, name: "Routed" },
-  checklist: { level: 6, name: "Setting up" },
-  connect: { level: 7, name: "Connected" },
-  feed: { level: 8, name: "On the feed" },
-  trade: { level: 9, name: "First trade" },
-  desk: { level: 9, name: "On the desk" },
-};
-
-function startStage(enrolled: boolean, intakeComplete: boolean, connected: boolean, firstTrade: boolean): GuideStage {
-  if (!enrolled) return "welcome";
-  if (!intakeComplete) return "experience";
-  if (!connected) return "checklist";
-  if (!firstTrade) return "feed";
-  return "desk";
-}
+const MUTE_KEY = "tm-voice-mute";
 
 export function Guide() {
   useTitle("Guide");
-  const reduced = useReducedMotion();
-  const { you, state, enroll, setDraft, commitAnswers, addUsage, setMilestone, toggleCheck } = useStore();
-  const [stage, setStage] = useState<GuideStage>(() =>
-    startStage(Boolean(you), Boolean(you?.intakeComplete), Boolean(you?.connected), Boolean(you?.firstTrade)),
-  );
-  const [answers, setAnswers] = useState<IntakeDraft>(() =>
-    you?.intakeComplete
-      ? { experience: you.experience, market: you.market, budget: you.budget, country: you.country, goal: you.goal }
-      : state.draft,
-  );
-  const [name, setName] = useState(you?.name ?? "");
-  const [email, setEmail] = useState(you && !you.email.endsWith(".test") ? you.email : "");
-  const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
-  const [checkIndex, setCheckIndex] = useState(0);
-  const [heard, setHeard] = useState("");
-  const [hint, setHint] = useState("");
+  const { state, enroll, setDraft, setMilestone } = useStore();
+  const [journey, setJourney] = useState<Journey>(() => loadJourney());
+  const [muted, setMuted] = useState(() => localStorage.getItem(MUTE_KEY) === "1");
   const [level, setLevel] = useState(0);
-  const [voiceState, setVoiceState] = useState<"idle" | "speak" | "listen">("idle");
+  const [stuck, setStuck] = useState(false);
+  const [elsewhere, setElsewhere] = useState(false);
+  const [query, setQuery] = useState("");
+  const [otherState, setOtherState] = useState(false);
+  const [apiKey, setApiKey] = useState("");
+  const [apiSecret, setApiSecret] = useState("");
+  const [apiNote, setApiNote] = useState("");
+  const [error, setError] = useState("");
+  const [exitOpen, setExitOpen] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [exitSaved, setExitSaved] = useState(false);
   const [burst, setBurst] = useState(0);
-  const [celebration, setCelebration] = useState<string | null>(null);
-  const [banner, setBanner] = useState<string | null>(null);
-  const youRef = useRef(you);
-  const addRef = useRef(addUsage);
-  const queue = useRef<{ kind: UsageKind; detail: string; cost: number }[]>([]);
-  const gen = useRef(0);
-  const wait = useRef(0);
-  const listenRef = useRef<{ cancel: () => void } | null>(null);
-  youRef.current = you;
-  addRef.current = addUsage;
 
-  const plan = draftReady(answers) ? buildPlan(answers) : null;
-  const items = plan ? checklistFor(plan, you?.copySource ?? "bot") : [];
-  const portfolio =
-    you && draftReady(answers) ? portfolioLink({ country: answers.country, market: answers.market, copySource: you.copySource }) : null;
-  const rank = RANKS[stage];
-  const stageIndex = GUIDE_STAGES.indexOf(stage);
-  const stepBoost = stage === "checklist" && items.length ? checkIndex / items.length : 0;
-  const progress = ((stageIndex + stepBoost) / (GUIDE_STAGES.length - 1)) * 100;
-  const canListen = speechRecognitionAvailable();
-
-  const spoken = useMemo(() => {
-    const person = firstName(name || you?.name || "there");
-    if (stage === "welcome") {
-      const hello = person === "there" ? "Welcome to Trading Master." : `Welcome to Trading Master, ${person}.`;
-      return `${hello} I'm the desk guide. I'll stay with you from enrollment through a sample first trade. You can talk, or tap a card. This preview charges nothing, and nothing here is financial advice.`;
-    }
-    if (stage === "enroll") {
-      return `Enrollment is seventeen dollars, once. In this preview the card is only a picture and nothing is charged. Tell me your name, then your email, or type them.`;
-    }
-    if (stage === "experience") return "How long have you been around the markets? New, some experience, or active.";
-    if (stage === "market") return "What should the desk cover? Crypto, futures, or both.";
-    if (stage === "budget") return "What can you put at risk without it hurting? Under five hundred, five hundred to two thousand, two to ten thousand, or more than ten thousand. This only changes the setup.";
-    if (stage === "country") return "Which country is the account in? Say it, or search the list. The route follows that answer.";
-    if (stage === "goal") return "What do you want from this? To learn, to copy the feed, to trade on your own, or a mix.";
-    if (stage === "route" && plan) return `${plan.headline} ${plan.lede} The rules for your country picked this.`;
-    if (stage === "checklist") {
-      const item = items[checkIndex];
-      return item ? `Step ${checkIndex + 1} of ${items.length}. ${item.title}. ${item.detail}` : "The checklist is clear. Next we connect a sample exchange.";
-    }
-    if (stage === "connect") return "Connect a sample exchange so the desk can mark the milestone. No API key is stored, and no account is opened.";
-    if (stage === "feed") {
-      return portfolio
-        ? `Your copy feed is ${portfolio.label}. Open it when you are ready. If the assignment switches, you re-follow yourself. The exchange will not move you.`
-        : "There is no copy feed on this route. That is the rule for this country or market.";
-    }
-    if (stage === "trade") return "Here is a sample first trade. It is a picture, not an order, and not a result.";
-    return "Your desk is open. Our goal is to help you reach ten million dollars with copy trading and bots. That is a goal, not a promise. Each month the program payment is the higher of seventeen dollars and thirty percent of that month's copy-trading profit. Our total share is capped at one million dollars, and after that you keep one hundred percent. A month with no profit is still seventeen dollars until that cap. Prepay is allowed. AI usage is billed separately.";
-  }, [checkIndex, items, name, plan, portfolio, stage, you?.name]);
+  const steps = useMemo(() => buildSteps(journey), [journey]);
+  const progress = stepProgress(journey);
+  const step = steps[progress.index] ?? steps[0];
+  const draft = intakeFrom(journey);
+  const plan = draftReady(draft) ? buildPlan(draft) : null;
+  const checks = plan ? checklistFor(plan, copySourceFrom(journey)) : [];
+  const check = checks.find((item) => item.id === step?.checkId);
+  const signup = check ? signupFor(check.id, copySourceFrom(journey)) : null;
+  const spoken = spokenFor(step?.kind ?? "welcome", journey);
 
   useEffect(() => {
-    const id = window.setTimeout(() => setBanner(null), 1500);
-    setBanner(`Level ${rank.level} · ${rank.name}`);
-    return () => window.clearTimeout(id);
-  }, [rank.level, rank.name]);
+    saveJourney(journey);
+  }, [journey]);
 
   useEffect(() => {
-    const hot = document.querySelector(".is-hot");
-    if (hot instanceof HTMLElement) hot.scrollIntoView({ behavior: "instant", block: "center" });
-    else document.getElementById("guide-stage")?.scrollIntoView({ behavior: "instant", block: "start" });
-  }, [stage, checkIndex]);
+    setDraft(intakeFrom(journey));
+  }, [journey.experience, journey.market, journey.budget, journey.country, journey.copy, setDraft]);
 
   useEffect(() => {
-    if (!you || queue.current.length === 0) return;
-    const pending = queue.current.splice(0);
-    for (const item of pending) addUsage(you.id, item);
-  }, [addUsage, you]);
-
-  useEffect(() => {
-    const mine = ++gen.current;
-    let stopped = false;
-    setVoiceState("speak");
-    void speak(spoken, (next) => {
-      if (stopped) return;
-      const rounded = Math.round(next * 40) / 40;
-      setLevel((prev) => (prev === rounded ? prev : rounded));
-    }).then((result) => {
-      if (stopped || mine !== gen.current) return;
-      setVoiceState("idle");
+    if (muted) {
+      stopSpeaking();
       setLevel(0);
-      if (!result.cancelled) record(result);
+      return;
+    }
+    let stopped = false;
+    void speak(spoken, (next) => {
+      if (!stopped) setLevel(Math.round(next * 40) / 40);
+    }).then(() => {
+      if (!stopped) setLevel(0);
     });
     return () => {
       stopped = true;
-      gen.current += 1;
       stopSpeaking();
-      setVoiceState("idle");
     };
-  }, [spoken]);
+  }, [muted, spoken]);
 
-  function record(result: SpeakResult) {
-    const item = {
-      kind: "voice" as const,
-      detail: result.via === "money-masteries" ? "Voice · Money Masteries funnel-speak · sample rate" : "Voice · browser demo · sample $0.08/min",
-      cost: voiceCost(result.seconds),
+  useEffect(() => {
+    if (step?.kind === "celebrate") setBurst((value) => value + 1);
+  }, [step?.kind]);
+
+  useEffect(() => {
+    const onLeave = (event: MouseEvent) => {
+      if (event.relatedTarget || event.clientY > 0) return;
+      if (sessionStorage.getItem("tm-exit")) return;
+      sessionStorage.setItem("tm-exit", "1");
+      setExitOpen(true);
     };
-    const id = youRef.current?.id;
-    if (id) addRef.current(id, item);
-    else queue.current.push(item);
-  }
+    window.addEventListener("mouseout", onLeave);
+    return () => window.removeEventListener("mouseout", onLeave);
+  }, []);
 
-  function soon(next: GuideStage) {
-    window.clearTimeout(wait.current);
-    wait.current = window.setTimeout(() => setStage(next), 220);
-  }
-
-  function choose(patch: Partial<IntakeDraft>, next: GuideStage) {
-    const merged = { ...answers, ...patch };
-    setAnswers(merged);
-    setDraft(patch);
-    setHint("");
-    if (next === "route" && draftReady(merged)) commitAnswers(merged);
-    soon(next);
-  }
-
-  function celebrate(label: string) {
-    setCelebration(label);
-    setBurst((value) => value + 1);
-  }
-
-  function submitEnroll() {
-    const nextName = name.trim();
-    const nextEmail = email.trim();
-    if (nextName.length < 2) {
-      setError("Add the name you want on the desk.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) {
-      setError("Add an email. It stays in this browser.");
-      return;
-    }
+  function go(patch: Partial<Journey>) {
+    setStuck(false);
     setError("");
-    flushSync(() => enroll(nextName, nextEmail));
-    celebrate("Enrolled");
-    setStage("experience");
+    setJourney((prev) => advance(prev, patch));
   }
 
-  function advanceChecklist() {
-    const item = items[checkIndex];
-    if (item && you && !you.checklist[item.id]) toggleCheck(you.id, item.id);
-    if (checkIndex < items.length - 1) setCheckIndex((value) => value + 1);
-    else setStage("connect");
+  function back() {
+    setStuck(false);
+    setError("");
+    setJourney((prev) => ({ ...prev, stepKey: neighborKey(prev, -1) }));
   }
 
-  function connectExchange() {
-    if (you) setMilestone(you.id, "connected");
-    celebrate("Exchange connected");
+  function toggleMute() {
+    setMuted((value) => {
+      localStorage.setItem(MUTE_KEY, value ? "0" : "1");
+      return !value;
+    });
   }
 
-  function markTrade() {
-    if (you) setMilestone(you.id, "firstTrade");
-    celebrate("First trade");
-  }
-
-  async function onListen() {
-    listenRef.current?.cancel();
-    setHint("");
-    setVoiceState("listen");
-    const session = listenOnce((next) => setLevel(Math.min(1, next)));
-    listenRef.current = session;
-    try {
-      const text = await session.done;
-      setHeard(text);
-      const result = hear(stage, text);
-      if (result.kind === "miss") setHint("Try a card, or say it a little more plainly.");
-      if (result.kind === "name") setName(result.value);
-      if (result.kind === "email") setEmail(result.value);
-      if (result.kind === "experience") choose({ experience: result.value }, "market");
-      if (result.kind === "market") choose({ market: result.value }, "budget");
-      if (result.kind === "budget") choose({ budget: result.value }, "country");
-      if (result.kind === "country") {
-        setQuery(countryName(result.value));
-        choose({ country: result.value }, "goal");
-      }
-      if (result.kind === "goal") choose({ goal: result.value }, "route");
-      if (result.kind === "advance") {
-        if (stage === "welcome") setStage(you ? "experience" : "enroll");
-        if (stage === "enroll" && you) setStage("experience");
-        if (stage === "route") setStage("checklist");
-        if (stage === "checklist") advanceChecklist();
-        if (stage === "connect") {
-          if (!you?.connected) connectExchange();
-          else setStage("feed");
-        }
-        if (stage === "feed") setStage("trade");
-        if (stage === "trade") {
-          if (!you?.firstTrade) markTrade();
-          else setStage("desk");
-        }
-      }
-    } catch (caught) {
-      const message = caught instanceof Error ? caught.message : "";
-      setHint(message === "unsupported" ? "This browser has no speech recognition. Tap a card or type." : "I didn't catch that. Tap a card, or type the answer.");
-    } finally {
-      setVoiceState("idle");
-      setLevel(0);
-      if (listenRef.current === session) listenRef.current = null;
+  function testConnection() {
+    if (apiKey.trim().length < 8 || apiSecret.trim().length < 8) {
+      setApiNote("Paste both fields. This preview does not send them anywhere.");
+      setJourney((prev) => ({ ...prev, apiTested: false }));
+      return;
     }
+    setApiNote("Connected to a sample read-only view. Balance $0. Trades none. This key cannot withdraw, and it never left this browser.");
+    setJourney((prev) => ({ ...prev, apiTested: true }));
   }
 
-  const countries = COUNTRIES.filter((country) => country.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, query.trim() ? 12 : 8);
+  function finishEnroll() {
+    if (journey.name.trim().length < 2) {
+      setError("Add the name for the desk.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(journey.email.trim())) {
+      setError("Add an email so the placeholder checkout has a name on it.");
+      return;
+    }
+    if (!draftReady(draft)) {
+      setError("Go back and finish the route questions first.");
+      return;
+    }
+    enroll(journey.name.trim(), journey.email.trim(), {
+      experience: draft.experience,
+      market: draft.market,
+      budget: draft.budget,
+      country: draft.country,
+      goal: goalFrom(journey),
+      copySource: copySourceFrom(journey),
+      connected: journey.apiTested,
+    });
+    go({});
+  }
+
+  useEffect(() => {
+    if (!journey.apiTested || !state.youId) return;
+    setMilestone(state.youId, "connected");
+  }, [journey.apiTested, setMilestone, state.youId]);
+
+  const atStart = progress.index === 0;
 
   return (
-    <div className="wrap page guide-page">
-      <ConfettiBurst burst={burst} />
-      <div className="guide-layout">
-        <aside className="guide-rail glass">
-          <Orb level={level} mode={voiceState} />
-          <p className="voice-chip">{voiceBackendLabel()}</p>
-          <div className="level" aria-label={`Level ${rank.level}, ${rank.name}`}>
-            <div className="level-top">
-              <span>Level {rank.level}</span>
-              <strong>{rank.name}</strong>
-            </div>
-            <div className="progress-track fat" aria-hidden="true">
-              <SpringFill value={progress} />
-            </div>
-          </div>
-          {banner ? <p className="level-banner">{banner}</p> : null}
-          <p className="guide-line" aria-live="polite">
-            {spoken}
-          </p>
-          <div className="guide-actions">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void speak(spoken, (next) => setLevel(next)).then(record)}>
-              Hear it again
-            </button>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => void onListen()} disabled={!canListen || voiceState === "listen"} aria-pressed={voiceState === "listen"}>
-              {voiceState === "listen" ? "Listening…" : "Answer out loud"}
-            </button>
-          </div>
-          {!canListen ? <p className="fine">This browser has no speech recognition. Every answer is still a card or a field.</p> : null}
-          {heard ? <p className="fine">Heard: {heard}</p> : null}
-          {hint ? <p className="fine">{hint}</p> : null}
-          {reduced ? <p className="fine">Reduced motion is on. The guide still reads each step.</p> : null}
-          {celebration ? (
-            <p className="celebrate" role="status">
-              {celebration}
-            </p>
-          ) : null}
-        </aside>
-
-        <div key={stage} id="guide-stage" className="guide-stage stage-in">
-          {stage === "welcome" ? (
-            <section className="panel glass">
-              <p className="kicker">Initiation</p>
-              <h1>I'll walk the desk with you.</h1>
-              <p className="lede">Five questions, a route from the rules, a sample exchange, the copy feed, and a picture of a first trade.</p>
-              <button type="button" className="btn btn-primary btn-lg" data-guide-target="begin" onClick={() => setStage(you ? "experience" : "enroll")}>
-                Begin
-              </button>
-            </section>
-          ) : null}
-
-          {stage === "enroll" ? (
-            <section className="panel glass">
-              <p className="kicker">Enrollment · {money(ENROLL_FEE)} in the live product</p>
-              <h1>Put your name on the desk.</h1>
-              <p className="sample-banner">No payment is sent. The card below is a picture of Stripe's public test number.</p>
-              <label className="field">
-                <span>Name</span>
-                <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Your name" />
-              </label>
-              <label className="field">
-                <span>Email</span>
-                <input value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" inputMode="email" placeholder="you@email.com" />
-              </label>
-              <div className="fake-card" aria-hidden="true">
-                <div className="fake-card-top">
-                  <span>Sample card</span>
-                  <span>Preview</span>
-                </div>
-                <p className="fake-pan">4242 ···· ···· 4242</p>
-                <div className="fake-card-foot">
-                  <span>12 / 30</span>
-                  <span>CVC ···</span>
-                </div>
-              </div>
-              {error ? <p className="error">{error}</p> : null}
-              <button type="button" className="btn btn-primary btn-lg btn-block" onClick={submitEnroll}>
-                {you ? "Save and continue" : `Enroll in the preview · ${money(ENROLL_FEE)} · $0 due`}
-              </button>
-            </section>
-          ) : null}
-
-          {stage === "experience" ? <Choices title="Where are you starting?" options={EXPERIENCE_OPTIONS} selected={answers.experience} onPick={(value) => choose({ experience: value }, "market")} /> : null}
-          {stage === "market" ? <Choices title="What should we route?" options={MARKET_OPTIONS} selected={answers.market} onPick={(value) => choose({ market: value }, "budget")} /> : null}
-          {stage === "budget" ? <Choices title="What size are you planning?" options={BUDGET_OPTIONS} selected={answers.budget} onPick={(value) => choose({ budget: value }, "country")} /> : null}
-
-          {stage === "country" ? (
-            <section>
-              <p className="kicker">Country</p>
-              <h1>Where is the account?</h1>
-              <label className="field">
-                <span>Search</span>
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="United States, Singapore, Germany…" />
-              </label>
-              <div className="choice-grid">
-                {countries.map((country) => (
-                  <button
-                    type="button"
-                    key={country.code}
-                    className={answers.country === country.code ? "choice on" : "choice"}
-                    aria-pressed={answers.country === country.code}
-                    onPointerMove={tiltMove}
-                    onPointerLeave={tiltLeave}
-                    onClick={() => choose({ country: country.code }, "goal")}
-                  >
-                    <strong>{country.name}</strong>
-                    <span>{country.code}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          {stage === "goal" ? <Choices title="What do you want from the desk?" options={GOAL_OPTIONS} selected={answers.goal} onPick={(value) => choose({ goal: value }, "route")} /> : null}
-
-          {stage === "route" && plan ? (
-            <section>
-              <p className="kicker">{plan.routeLabel}</p>
-              <h1>{plan.headline}</h1>
-              <p className="lede">{plan.lede}</p>
-              <div className="choice-grid">
-                {plan.sections.map((section) => (
-                  <article key={section.id} className={section.separate ? "choice static separate" : "choice static"}>
-                    <strong>{section.title}</strong>
-                    <span>{section.body}</span>
-                  </article>
-                ))}
-              </div>
-              {plan.caution ? <p className="fine">{plan.caution}</p> : null}
-              <Disclosure compact />
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => setStage("checklist")}>
-                Walk the checklist
-              </button>
-            </section>
-          ) : null}
-
-          {stage === "checklist" ? (
-            <section>
-              <p className="kicker">Setup</p>
-              <h1>One step at a time.</h1>
-              <ol className="guide-steps">
-                {items.map((item, index) => (
-                  <li key={item.id} className={index === checkIndex ? "is-hot" : index < checkIndex ? "is-done" : ""} data-guide-target={index === checkIndex ? "step" : undefined}>
-                    <strong>{item.title}</strong>
-                    <span>{item.detail}</span>
-                  </li>
-                ))}
-              </ol>
-              <button type="button" className="btn btn-primary btn-lg" onClick={advanceChecklist}>
-                {checkIndex < items.length - 1 ? "Next step" : "Connect a sample exchange"}
-              </button>
-            </section>
-          ) : null}
-
-          {stage === "connect" ? (
-            <section className="panel glass is-hot" data-guide-target="connect">
-              <p className="kicker">Sample connection</p>
-              <h1>{you?.connected ? "The sample exchange is marked connected." : "Connect the sample exchange."}</h1>
-              <p>This button stores a milestone on this device. It does not open an account and it does not take a key.</p>
-              <button type="button" className="btn btn-primary btn-lg" onClick={connectExchange} disabled={Boolean(you?.connected)}>
-                {you?.connected ? "Connected" : "Connect sample exchange"}
-              </button>
-              {you?.connected ? (
-                <button type="button" className="btn btn-ghost btn-lg" onClick={() => setStage("feed")}>
-                  Pick up the copy feed
-                </button>
-              ) : null}
-            </section>
-          ) : null}
-
-          {stage === "feed" ? (
-            <section className="panel glass is-hot" data-guide-target="feed">
-              <p className="kicker">Copy feed</p>
-              <h1>{portfolio ? portfolio.label : "No copy feed on this route."}</h1>
-              {portfolio ? (
-                <>
-                  <a className="btn btn-ghost" href={safeUrl(state.links[portfolio.linkKey])} target="_blank" rel="noreferrer">
-                    {portfolio.label}
-                  </a>
-                  <p>{portfolio.switchHint}</p>
-                  <p className="fine">Affiliate link. Money Masteries may earn a commission. This URL is a placeholder.</p>
-                </>
-              ) : (
-                <p>Crypto copy stays off for this country, or this desk is futures-only. A prop account still gets no feed.</p>
-              )}
-              <Disclosure compact />
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => setStage("trade")}>
-                Show a sample first trade
-              </button>
-            </section>
-          ) : null}
-
-          {stage === "trade" ? (
-            <section className="panel glass fill-card" data-guide-target="trade">
-              <p className="kicker">Sample fill · not a live order</p>
-              <h1>First trade</h1>
-              <p className="desk-num good">Picture only</p>
-              <p>The desk marks the moment. No order is sent, and the number is not a result.</p>
-              <button type="button" className="btn btn-primary btn-lg" onClick={markTrade} disabled={Boolean(you?.firstTrade)}>
-                {you?.firstTrade ? "Marked" : "Mark the sample first trade"}
-              </button>
-              {you?.firstTrade ? (
-                <button type="button" className="btn btn-ghost btn-lg" onClick={() => setStage("desk")}>
-                  Open the desk
-                </button>
-              ) : null}
-            </section>
-          ) : null}
-
-          {stage === "desk" ? (
-            <section className="panel glass">
-              <p className="kicker">Desk open</p>
-              <h1>{you ? `${firstName(you.name)}, the desk is yours.` : "The desk is open."}</h1>
-              <p>The program payment and the AI usage line are separate. The ten million is a goal. Our share stops at one million dollars, and after that you keep everything the copy trading makes.</p>
-              <Link className="btn btn-primary btn-lg" to="/dashboard">
-                Go to the desk
-              </Link>
-            </section>
-          ) : null}
-        </div>
+    <div className="journey-scene">
+      <div className="journey-stage">
+        <div className="hero-wash" />
+        <LiveCandles />
+        <Earth />
+        <FloorEnergy />
       </div>
+    <div className="wrap page guide journey-foreground">
+      <ConfettiBurst burst={burst} />
+      <div className="journey-bar">
+        <p className="progress">
+          {progress.label}
+          <span> · {progress.time}</span>
+        </p>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={toggleMute} aria-pressed={muted}>
+          {muted ? "Voice off" : "Voice on"}
+        </button>
+      </div>
+      <div className="progress-track fat" aria-hidden="true">
+        <span style={{ width: `${progress.percent}%` }} />
+      </div>
+      {ONBOARDING_SLOTS_THIS_WEEK != null ? (
+        <p className="fine">{ONBOARDING_SLOTS_THIS_WEEK} onboarding slots this week.</p>
+      ) : null}
+
+      <div className="stage-in" key={step?.key}>
+        <div className="orb-block">
+          <Orb level={level} mode={muted ? "idle" : level > 0 ? "speak" : "idle"} />
+          <p className="greet-bubble journey-bubble">{spoken}</p>
+        </div>
+
+        {step?.kind === "welcome" ? (
+          <section className="panel glass">
+            <p className="kicker">Welcome</p>
+            <h1>I'll walk the desk with you.</h1>
+            <p className="lede">One question at a time. Buttons only, unless a step truly needs something you type.</p>
+            <ProofSlot />
+            <div className="row-actions">
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => go({})}>
+                Start
+              </button>
+              <Link className="text-link" to="/dashboard?sample=maya">
+                Preview a sample desk
+              </Link>
+            </div>
+          </section>
+        ) : null}
+
+        {step?.kind === "change" ? (
+          <Question title="What would hitting your $10M goal change for you?" kicker="Goal">
+            {CHANGE_CHIPS.map((chip) => (
+              <button type="button" key={chip.id} className="choice" onClick={() => go({ change: chip.id })}>
+                <strong>{chip.title}</strong>
+                <span>{chip.detail}</span>
+              </button>
+            ))}
+          </Question>
+        ) : null}
+
+        {step?.kind === "experience" ? (
+          <Question title="Where are you with markets?" kicker="Experience">
+            {EXPERIENCE_OPTIONS.map((option) => (
+              <button type="button" key={option.id} className="choice" onClick={() => go({ experience: option.id })}>
+                <strong>{option.title}</strong>
+                <span>{option.detail}</span>
+              </button>
+            ))}
+          </Question>
+        ) : null}
+
+        {step?.kind === "market" ? (
+          <Question title="Crypto, futures, or both?" kicker="Markets">
+            {MARKET_OPTIONS.map((option) => (
+              <button type="button" key={option.id} className="choice" onClick={() => go({ market: option.id })}>
+                <strong>{option.title}</strong>
+                <span>{option.detail}</span>
+              </button>
+            ))}
+          </Question>
+        ) : null}
+
+        {step?.kind === "country" ? (
+          <Question title="Which country is the account in?" kicker="Country">
+            {POPULAR_COUNTRIES.map((code) => (
+              <button type="button" key={code} className="choice" onClick={() => go({ country: code, state: code === "US" ? journey.state : null })}>
+                <strong>{countryName(code)}</strong>
+              </button>
+            ))}
+            <button type="button" className="choice" onClick={() => setElsewhere((value) => !value)}>
+              <strong>Somewhere else</strong>
+              <span>Search the list. The route still follows the country.</span>
+            </button>
+            {elsewhere ? (
+              <>
+                <label className="field">
+                  <span>Search countries</span>
+                  <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Type a country" />
+                </label>
+                <div className="choices">
+                  {COUNTRIES.filter((country) => country.name.toLowerCase().includes(query.trim().toLowerCase()))
+                    .slice(0, 8)
+                    .map((country) => (
+                      <button type="button" key={country.code} className="choice" onClick={() => go({ country: country.code, state: null })}>
+                        <strong>{country.name}</strong>
+                      </button>
+                    ))}
+                </div>
+              </>
+            ) : null}
+          </Question>
+        ) : null}
+
+        {step?.kind === "state" ? (
+          <Question title="Which state?" kicker="State">
+            {US_STATE_CHIPS.map(([code, name]) => (
+              <button type="button" key={code} className="choice" onClick={() => go({ state: code })}>
+                <strong>{name}</strong>
+              </button>
+            ))}
+            <button type="button" className="choice" onClick={() => setOtherState(true)}>
+              <strong>Another state</strong>
+            </button>
+            {otherState ? (
+              <label className="field">
+                <span>State</span>
+                <select
+                  value={journey.state ?? ""}
+                  onChange={(event) => {
+                    if (event.target.value) go({ state: event.target.value });
+                  }}
+                >
+                  <option value="">Choose</option>
+                  {US_STATES.map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </Question>
+        ) : null}
+
+        {step?.kind === "size" ? (
+          <Question title="What account size feels honest?" kicker="Account size">
+            {BUDGET_OPTIONS.map((option) => (
+              <button type="button" key={option.id} className="choice" onClick={() => go({ budget: option.id })}>
+                <strong>{option.title}</strong>
+                <span>{option.detail}</span>
+              </button>
+            ))}
+          </Question>
+        ) : null}
+
+        {step?.kind === "risk" ? (
+          <Question title="How should risk feel?" kicker="Risk">
+            {RISK_CHIPS.map((chip) => (
+              <button type="button" key={chip.id} className="choice" onClick={() => go({ risk: chip.id })}>
+                <strong>{chip.title}</strong>
+                <span>{chip.detail}</span>
+              </button>
+            ))}
+          </Question>
+        ) : null}
+
+        {step?.kind === "copy" ? (
+          <Question title="How do you want to follow?" kicker="Copy mode">
+            {COPY_CHIPS.map((chip) => (
+              <button type="button" key={chip.id} className="choice" onClick={() => go({ copy: chip.id as CopyPick })}>
+                <strong>{chip.title}</strong>
+                <span>{chip.detail}</span>
+              </button>
+            ))}
+          </Question>
+        ) : null}
+
+        {step?.kind === "route" && plan ? (
+          <section className="panel glass">
+            <p className="kicker">Your route</p>
+            <h1>{plan.headline}</h1>
+            <p className="lede">{plan.lede}</p>
+            {plan.caution ? <p className="goal-note">{plan.caution}</p> : null}
+            <ol className="choices">
+              {plan.sections.map((section) => (
+                <li key={section.id} className={section.separate ? "choice static separate" : "choice static"}>
+                  <strong>{section.title}</strong>
+                  <span>{section.body}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="fine">Affiliate links may pay Money Masteries a commission. Placeholders until David pastes the real invites.</p>
+            <div className="row-actions">
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => go({})}>
+                Walk me through setup
+              </button>
+            </div>
+          </section>
+        ) : null}
+
+        {step?.kind === "setup" && check ? (
+          <section className="panel glass">
+            <p className="kicker">Account setup</p>
+            <h1>{check.title}</h1>
+            <ul className="plain-list">
+              <li>{check.detail}</li>
+              <li>You open the account. The login stays yours.</li>
+            </ul>
+            <div className="row-actions">
+              {signup ? (
+                <a className="btn btn-ghost btn-lg" href={safeUrl(state.links[signup.linkKey])} target="_blank" rel="noreferrer">
+                  Open {signupName(signup.label)} signup
+                </a>
+              ) : (
+                <p className="fine">No signup link on this step. It is a rule, not a venue.</p>
+              )}
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => go({})}>
+                I did it
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => setStuck(true)}>
+                I'm stuck
+              </button>
+            </div>
+            {stuck ? (
+              <div className="stuck">
+                <p>
+                  Stay on this step. {check.detail} If the page asks for a password to send to someone else, stop. David never needs your login.
+                </p>
+                <div className="shot-placeholder">
+                  <p>Screenshot placeholder</p>
+                  <p>A real picture of this signup screen will replace this frame. Nothing here is a live capture.</p>
+                </div>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {step?.kind === "api" ? (
+          <section className="panel glass">
+            <p className="kicker">Read-only connection</p>
+            <h1>Let the desk see. Not move.</h1>
+            <p>A read-only key lets us see your balance and trades. It cannot withdraw, transfer, or place an order. This preview simulates the test and does not send the key anywhere.</p>
+            <label className="field">
+              <span>API key</span>
+              <input value={apiKey} onChange={(event) => setApiKey(event.target.value)} autoComplete="off" spellCheck={false} />
+            </label>
+            <label className="field">
+              <span>API secret</span>
+              <input value={apiSecret} onChange={(event) => setApiSecret(event.target.value)} type="password" autoComplete="off" />
+            </label>
+            <div className="row-actions">
+              <button type="button" className="btn btn-ghost" onClick={testConnection}>
+                Test connection
+              </button>
+              <button type="button" className="btn btn-primary btn-lg" disabled={!journey.apiTested} onClick={() => go({})}>
+                Connection works, continue
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => go({ apiTested: false })}>
+                I'll add this later
+              </button>
+            </div>
+            {apiNote ? <p className="fine">{apiNote}</p> : null}
+          </section>
+        ) : null}
+
+        {step?.kind === "tool" ? (
+          <Question title="Which tool will you use?" kicker="Tools">
+            {TOOL_CHIPS.map((chip) => (
+              <button type="button" key={chip.id} className="choice" onClick={() => go({ tool: chip.id as ToolId })}>
+                <strong>{chip.title}</strong>
+                <span>{chip.detail}</span>
+              </button>
+            ))}
+          </Question>
+        ) : null}
+
+        {step?.kind === "offer" ? (
+          <section className="panel glass">
+            <p className="kicker">What you get</p>
+            <h1>The desk, then the $17 door.</h1>
+            <ul className="plain-list">
+              <li>Copy trading of David's bot or his manual book, on an account you open</li>
+              <li>Guided setup, one step at a time</li>
+              <li>An AI coach on this desk</li>
+              <li>A P&amp;L dashboard and the $10,000,000 goal gauge</li>
+              <li>A community seat, when that room is actually open</li>
+            </ul>
+            <p>
+              You pay {money(ENROLL_FEE)} to enroll. After that you only pay 30% when the copy trading profits, with a {money(ENROLL_FEE)} minimum, until our share reaches $1,000,000. Then you keep 100%.
+            </p>
+            <p>{STUDENT_AI_LINE}</p>
+            <p className="goal-note">{GOAL_DISCLAIMER}</p>
+            <ProofSlot />
+            <div className="fake-card" aria-hidden="true">
+              <div className="fake-card-top">
+                <span>Stripe</span>
+                <span>Placeholder</span>
+              </div>
+              <p className="fake-pan">4242 ···· ···· 4242</p>
+              <div className="fake-card-foot">
+                <span>Preview</span>
+                <span>$0 charged</span>
+              </div>
+            </div>
+            <p className="fine">4242 is Stripe's public test number, printed so this reads as checkout. It is not an input, and this button does not charge a card.</p>
+            <label className="field">
+              <span>Name</span>
+              <input value={journey.name} onChange={(event) => setJourney((prev) => ({ ...prev, name: event.target.value }))} />
+            </label>
+            <label className="field">
+              <span>Email</span>
+              <input value={journey.email} onChange={(event) => setJourney((prev) => ({ ...prev, email: event.target.value }))} inputMode="email" />
+            </label>
+            {error ? <p className="error">{error}</p> : null}
+            <div className="row-actions">
+              <button type="button" className="btn btn-primary btn-lg" onClick={finishEnroll}>
+                Enroll · {money(ENROLL_FEE)}
+              </button>
+              <Link className="text-link" to="/dashboard?sample=maya">
+                Preview a sample desk
+              </Link>
+            </div>
+          </section>
+        ) : null}
+
+        {step?.kind === "celebrate" ? (
+          <section className="panel glass goal-card">
+            <p className="kicker">You're in</p>
+            <h1>The goal starts at zero.</h1>
+            <GoalRing percent={0} />
+            <p className="goal-line">
+              Your profit: <span className="goal-figure">{money(0)}</span> of your $10M goal
+            </p>
+            <p className="goal-note">{GOAL_DISCLAIMER}</p>
+            <ol className="plain-list">
+              <li>Open the desk and keep the checklist where you left it.</li>
+              <li>The route does not move money. You still open the venue yourself.</li>
+              <li>{STUDENT_AI_LINE}</li>
+            </ol>
+            <Link className="btn btn-primary btn-lg" to="/dashboard">
+              Open your desk
+            </Link>
+          </section>
+        ) : null}
+      </div>
+
+      <div className="journey-foot">
+        <button type="button" className="btn btn-ghost" onClick={back} disabled={atStart}>
+          Back
+        </button>
+        <button type="button" className="text-link quiet-link" onClick={() => setExitOpen(true)}>
+          Text me the next step
+        </button>
+      </div>
+
+      {exitOpen ? (
+        <div className="exit-sheet glass" role="dialog" aria-label="Save the next step">
+          <p>Want me to text you the next step?</p>
+          <p className="fine">Placeholder. This preview does not send a text. Your place is already saved in this browser.</p>
+          <label className="field">
+            <span>Mobile number</span>
+            <input value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" placeholder="Not sent" />
+          </label>
+          {exitSaved ? <p className="fine">Saved here only. No text went out.</p> : null}
+          <div className="row-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setExitSaved(true);
+              }}
+            >
+              Save this placeholder
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setExitOpen(false)}>
+              Keep going
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
     </div>
   );
 }
 
-function Choices<T extends Experience | Market | Budget | Goal>({
-  title,
-  options,
-  selected,
-  onPick,
-}: {
-  title: string;
-  options: { id: T; title: string; detail: string }[];
-  selected: T | null;
-  onPick: (id: T) => void;
-}) {
+function Question({ title, kicker, children }: { title: string; kicker: string; children: ReactNode }) {
   return (
-    <section>
-      <p className="kicker">Choose one</p>
+    <section className="panel glass">
+      <p className="kicker">{kicker}</p>
       <h1>{title}</h1>
-      <div className="choice-grid">
-        {options.map((option) => (
-          <button
-            type="button"
-            key={option.id}
-            className={selected === option.id ? "choice on" : "choice"}
-            aria-pressed={selected === option.id}
-            onPointerMove={tiltMove}
-            onPointerLeave={tiltLeave}
-            onClick={() => onPick(option.id)}
-          >
-            <strong>{option.title}</strong>
-            <span>{option.detail}</span>
-          </button>
-        ))}
-      </div>
+      <div className="choices">{children}</div>
     </section>
+  );
+}
+
+function ProofSlot() {
+  return (
+    <aside className="proof-slot">
+      <p className="eyebrow">Placeholder · not a real review</p>
+      <p>A student note will sit here after someone actually says it. No quote, follower count, or result is invented.</p>
+    </aside>
   );
 }
