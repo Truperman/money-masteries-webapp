@@ -13,7 +13,7 @@
   document.querySelectorAll('#pricingCards .feat-card').forEach(c=>{const title=c.querySelector('.feat-title');if(title&&/^free$|^basic$/i.test(title.textContent.trim()))c.remove();});
   document.querySelectorAll('#screen-plans .comp-tier.free,#screen-plans .comp-tier.basic,#upgradeModal [data-mm-tier-row="free"],#upgradeModal [data-mm-tier-row="basic"],[data-mm-plan-btn="basic"]').forEach(e=>e.remove());
   document.querySelectorAll('#mmToggle_pp,#mmToggle_um').forEach(e=>e.hidden=true);
-  document.querySelectorAll('#screen-plans .comp-tier-grid').forEach(e=>e.style.gridTemplateColumns='repeat(auto-fit,minmax(min(280px,100%),1fr))');
+  document.querySelectorAll('#screen-plans .comp-tier-grid').forEach(e=>e.style.removeProperty('grid-template-columns'));
   document.querySelectorAll('#screen-plans .comp-tier.elite .comp-tier-price').forEach(e=>e.innerHTML='$97<sub>/mo</sub>');
   document.querySelectorAll('#screen-plans .comp-tier.elite button').forEach(e=>{if(e.textContent.includes('$99'))e.textContent=e.textContent.replace('$99','$97');});
   const title=document.querySelector('#secPricing .lsec-title');if(title)title.textContent='All-Access is $17/month. Pro and Elite stay.';const sub=document.querySelector('#secPricing .lsec-sub');if(sub)sub.textContent='All-Access is the main plan: $17/month plus usage. Pro stays $50/month. Elite stays $97/month.';
