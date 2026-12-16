@@ -83,10 +83,10 @@ export function Checkout() {
             <li>Student desk on this device</li>
             <li>Intake and a rules-based route</li>
             <li>Setup checklist for that route</li>
-            <li>Program balance shown separately, starting at $1,000,000</li>
+            <li>$10,000,000 goal, labeled as a goal</li>
           </ul>
           <p className="fine">
-            Each month the program payment is the higher of $17 and 30% of copy-feed profit, applied to the $1,000,000 balance. Enrollment does not reduce it. <Link to="/terms">Read the risk note</Link>.
+            Each month the program payment is the higher of $17 and 30% of that month&apos;s copy-trading profit. Our total share is capped at $1,000,000, and after that you keep 100%. Enrollment does not count toward the cap. <Link to="/terms">Read the risk note</Link>.
           </p>
         </aside>
       </div>

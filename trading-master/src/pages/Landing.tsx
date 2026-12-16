@@ -3,7 +3,7 @@ import { EquityChart, Orb, Ticker } from "../components";
 import { seedStudents } from "../data";
 import { Earth } from "../Earth";
 import { FloorEnergy } from "../floor";
-import { equityCurve, hashString, money, remainingOf, signedMoney } from "../format";
+import { equityCurve, GOAL_DISCLAIMER, hashString, money, programPaid } from "../format";
 import { LiveCandles } from "../liveCandles";
 import { CountUp } from "../motion";
 import { useTitle } from "../useTitle";
@@ -13,7 +13,7 @@ const maya = seedStudents().find((student) => student.id === "maya")!;
 export function Landing() {
   useTitle("Trading Master");
   const series = equityCurve(hashString(maya.id), maya.pnl);
-  const left = remainingOf(maya.payments);
+  const sharePaid = programPaid(maya.payments);
 
   return (
     <div className="landing">
@@ -33,6 +33,8 @@ export function Landing() {
           <p className="lede hero-lede">
             Keep the account. A guided desk for crypto and futures: you enroll, the route matches your country, and the login stays yours.
           </p>
+          <p className="goal-hero">Our goal is to help you reach $10,000,000 with copy trading and bots.</p>
+          <p className="goal-note">{GOAL_DISCLAIMER}</p>
           <div className="hero-actions">
             <Link to="/guide" className="btn btn-primary btn-lg cta-celebrate">
               Get started
@@ -55,7 +57,7 @@ export function Landing() {
               <StepIcon name="enroll" />
               <span>01</span>
               <h3>Enroll</h3>
-              <p>$17, once. It opens the intake and stays off the $1,000,000 program balance. This preview records you and charges nothing.</p>
+              <p>$17, once. It opens the intake and does not count toward our share cap. This preview records you and charges nothing.</p>
             </li>
             <li>
               <StepIcon name="voice" />
@@ -67,7 +69,7 @@ export function Landing() {
               <StepIcon name="desk" />
               <span>03</span>
               <h3>Open the desk</h3>
-              <p>David assigns his bot or his manual book. You see the checklist and the balance. If he switches the book, you re-follow yourself.</p>
+              <p>David assigns his bot or his manual book. You see the checklist and your progress toward the $10,000,000 goal. If he switches the book, you re-follow yourself.</p>
             </li>
           </ol>
           <p className="flow-note">
@@ -82,7 +84,7 @@ export function Landing() {
             <p className="kicker">Sample desk</p>
             <h2>A picture of the book. Not a live result.</h2>
             <p className="lede">
-              Maya Chen is a fictional student. The curve, the P&amp;L, and the balance left are made up so you can see the desk before you enroll.
+              Maya Chen is a fictional student. The curve, the profit, and our share are made up so you can see the desk before you enroll.
             </p>
             <Link to="/dashboard?sample=maya" className="text-link">
               Open Maya's desk
@@ -99,16 +101,17 @@ export function Landing() {
             <EquityChart values={series} tone="up" />
             <div className="desk-meta">
               <div>
-                <p className="eyebrow">Illustrative P&amp;L</p>
+                <p className="eyebrow">Sample profit · $10M goal</p>
                 <p className="desk-num good">
-                  <CountUp value={maya.pnl} format={(value) => signedMoney(Math.round(value))} />
+                  <CountUp value={maya.pnl} format={(value) => money(Math.round(value))} />
                 </p>
               </div>
               <div>
-                <p className="eyebrow">Balance left</p>
+                <p className="eyebrow">Our share paid</p>
                 <p className="desk-num">
-                  <CountUp value={left} format={money} />
+                  <CountUp value={sharePaid} format={(value) => money(Math.round(value))} />
                 </p>
+                <p className="fine">of the $1M cap · sample</p>
               </div>
             </div>
             <p className="fine">Maya Chen · Singapore · not a real student and not a live result.</p>
@@ -121,7 +124,7 @@ export function Landing() {
         <div className="wrap">
           <div className="section-head">
             <p className="kicker">Pricing</p>
-            <h2>A small door. A balance you pay down.</h2>
+            <h2>A $10,000,000 goal. A share with a cap.</h2>
           </div>
           <div className="price-grid">
             <article className="price-card glass lift">
@@ -130,24 +133,22 @@ export function Landing() {
               <p className="price-unit">once</p>
               <ul>
                 <li>Opens the intake and your desk</li>
-                <li>Separate from the program balance</li>
+                <li>Separate from the monthly share</li>
                 <li>In this preview, the button records you and charges $0</li>
               </ul>
             </article>
             <article className="price-card feature glass lift">
-              <p className="eyebrow">Copy-trading program</p>
-              <p className="price-figure">$1,000,000</p>
-              <p className="price-unit">total balance</p>
+              <p className="eyebrow">Goal</p>
+              <p className="price-figure">$10,000,000</p>
+              <p className="price-unit">a goal</p>
               <ul>
-                <li>Each month: the higher of $17 and 30% of copy-feed profit</li>
-                <li>A down month still bills the $17 floor</li>
-                <li>Prepay any extra amount, any time</li>
-                <li>A program balance to pay down, shown at full scale</li>
+                <li>Our goal is to help you reach $10,000,000 with copy trading and bots</li>
+                <li>Each month: the higher of $17 and 30% of that month's copy-trading profit</li>
+                <li>A month with no profit still bills $17, until the cap</li>
+                <li>Our total share is capped at $1,000,000. After that you keep 100%</li>
+                <li>Prepay is allowed</li>
               </ul>
-              <div className="meter" aria-hidden="true">
-                <span style={{ width: "8%" }} />
-              </div>
-              <p className="fine">Early payments barely move a balance this size. That is the scale, shown honestly.</p>
+              <p className="goal-note">{GOAL_DISCLAIMER}</p>
             </article>
             <article className="price-card glass lift">
               <p className="eyebrow">AI usage</p>
@@ -155,7 +156,7 @@ export function Landing() {
               <p className="price-unit">cost, by default</p>
               <ul>
                 <li>Voice, chat, and metered tools on their own line</li>
-                <li>Does not pay down the $1,000,000 balance</li>
+                <li>Billed separately. It does not count toward the $1,000,000 cap</li>
                 <li>David sets the markup. This preview starts at 2×</li>
               </ul>
             </article>

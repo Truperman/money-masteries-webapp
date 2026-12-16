@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 
 export function useReducedMotion(): boolean {
@@ -40,6 +40,49 @@ export function CountUp({ value, format }: { value: number; format: (next: numbe
     return () => cancelAnimationFrame(frame);
   }, [reduced, value]);
   return <>{format(shown)}</>;
+}
+
+/** Fills once, up to `percent` of the ring. It does not keep running. */
+export function GoalRing({ percent }: { percent: number }) {
+  const reduced = useReducedMotion();
+  const rawId = useId().replace(/:/g, "");
+  const [shown, setShown] = useState(reduced ? percent : 0);
+  useEffect(() => {
+    if (reduced) {
+      setShown(percent);
+      return;
+    }
+    const frame = requestAnimationFrame(() => setShown(percent));
+    return () => cancelAnimationFrame(frame);
+  }, [reduced, percent]);
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.max(0, Math.min(100, shown));
+  const offset = circumference * (1 - clamped / 100);
+  return (
+    <svg className="goal-ring" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id={rawId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#9cc2ff" />
+          <stop offset="48%" stopColor="#2e7bff" />
+          <stop offset="100%" stopColor="#e4c27a" />
+        </linearGradient>
+      </defs>
+      <circle className="track" cx="50" cy="50" r={radius} fill="none" strokeWidth="7" />
+      <circle
+        className="progress"
+        cx="50"
+        cy="50"
+        r={radius}
+        fill="none"
+        stroke={`url(#${rawId})`}
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+      />
+    </svg>
+  );
 }
 
 export function SpringFill({ value }: { value: number }) {

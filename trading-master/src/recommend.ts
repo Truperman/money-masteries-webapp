@@ -75,7 +75,7 @@ function cryptoSection(country: string): PlanSection {
     notes: [
       "Confirm Bitget accepts your country before you use the invite. The blocked list in this preview is not exhaustive.",
       "Copy size is yours. You can unfollow without asking anyone.",
-      "Profit share, if the exchange pays David as the lead, is separate from your program balance.",
+      "Profit share, if the exchange pays David as the lead, is separate from the monthly program payment.",
     ],
   };
 }

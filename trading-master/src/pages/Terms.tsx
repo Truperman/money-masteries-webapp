@@ -17,9 +17,13 @@ export function Terms() {
       <p>
         Crypto, futures, and leveraged products can go to zero, and futures can lose more than a cash deposit depending on the contract and the broker. Past results, sample curves, and fictional student P&amp;L in this preview are not results. They are layout. Nobody should fund an account because a sample chart points up.
       </p>
-      <h2>The $1,000,000 figure</h2>
+      <h2>The $10,000,000 goal</h2>
       <p>
-        The copy-trading program is a $1,000,000 balance the student pays down. Each month the program payment is the higher of $17 and 30% of what the copy feed made that month. A month with no profit, or a loss, still bills the $17 floor. Prepay is allowed and also reduces the balance. That balance is a program figure. It is not a profit target, a brokerage balance, or capital promised to you. Enrollment at $17 is a separate fee and does not reduce the program balance. AI usage — voice, chat, and metered tools — is billed on its own line at cost times a markup David sets, and it does not reduce the program balance. This preview does not charge any of these amounts.
+        Our goal is to help you reach $10,000,000 with copy trading and bots. That figure is a goal, not a promise. Trading involves risk of loss; past or sample results don&apos;t guarantee future results. It is not money already in your account, and it is not profit that has been earned.
+      </p>
+      <h2>What you pay</h2>
+      <p>
+        Enrollment is $17, once, and it does not count toward our share. Each month the program payment is the higher of $17 and 30% of that month&apos;s profit from the copy trading. A month with no profit, or a loss, still bills the $17 floor unless our cap is already reached. Our total share is capped at $1,000,000. After that you keep 100%. Prepay is allowed and counts toward the cap. AI usage — voice, chat, and metered tools — is billed on its own line at cost times a markup David sets, and it does not count toward the cap. This preview does not charge any of these amounts.
       </p>
       <h2>Your account stays yours</h2>
       <p>
@@ -39,7 +43,7 @@ export function Terms() {
       </p>
       <h2>Sample data</h2>
       <p>
-        Names, emails, balances, and P&amp;L for Maya Chen, Andre Silva, and the other desks are fictional. They exist so the interface can be reviewed. Emails end in sample.tradingmaster.test. Nothing is a real customer record.
+        Names, emails, profits, and share figures for Maya Chen, Andre Silva, and the other desks are fictional. They exist so the interface can be reviewed. Emails end in sample.tradingmaster.test. Nothing is a real customer record.
       </p>
       <h2>Voice</h2>
       <p>

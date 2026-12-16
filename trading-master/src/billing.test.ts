@@ -18,11 +18,15 @@ describe("program bill", () => {
     expect(programBill(50, 1_000_000)).toBe(17);
   });
 
-  it("explains a profit month, a loss, and a paid-down balance", () => {
+  it("explains a profit month, a flat month, and a reached cap", () => {
     expect(programBillCopy(4200, 1_000_000, true)).toContain("$1,260");
     expect(programBillCopy(4200, 1_000_000, true)).toContain("30%");
+    expect(programBillCopy(4200, 1_000_000, true)).not.toContain("balance");
     expect(programBillCopy(-40, 1_000_000, true)).toContain("$17");
-    expect(programBillCopy(4200, 0, true)).toContain("paid down");
+    expect(programBillCopy(0, 1_000_000, true)).toContain("$17");
+    expect(programBillCopy(4200, 0, true)).toContain("keep 100%");
+    expect(programBill(0, 0)).toBe(0);
+    expect(programBill(-40, 0)).toBe(0);
   });
 
   it("prices sample students on the same formula", () => {
@@ -34,10 +38,11 @@ describe("program bill", () => {
     expect((maya?.usage.length ?? 0) > 0).toBe(true);
   });
 
-  it("caps the payment at the remaining balance", () => {
+  it("caps the payment at the room left under the share cap", () => {
     expect(programBill(4200, 10)).toBe(10);
     expect(programBill(4200, 0)).toBe(0);
-    expect(programBillParts(4200, 10).cappedByBalance).toBe(true);
+    expect(programBillParts(4200, 10).cappedByCap).toBe(true);
+    expect(programBillParts(0, 1_000_000).billed).toBe(17);
   });
 
 });

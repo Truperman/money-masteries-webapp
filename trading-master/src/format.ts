@@ -1,6 +1,9 @@
-import { MONTHLY_FLOOR, PROGRAM_TOTAL, programBillParts } from "./billing";
+import { MONTHLY_FLOOR, SHARE_CAP, programBillParts } from "./billing";
 
-export { DEFAULT_AI_MARKUP, ENROLL_FEE, MONTHLY_FLOOR, PROFIT_SHARE, PROGRAM_TOTAL } from "./billing";
+export { DEFAULT_AI_MARKUP, ENROLL_FEE, MONTHLY_FLOOR, PROFIT_GOAL, PROFIT_SHARE, PROGRAM_TOTAL, SHARE_CAP } from "./billing";
+
+export const GOAL_DISCLAIMER =
+  "A goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results.";
 
 export function money(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -42,24 +45,24 @@ export function programPaid(payments: { amount: number; kind: string }[]): numbe
 }
 
 export function remainingOf(payments: { amount: number; kind: string }[]): number {
-  return Math.max(0, PROGRAM_TOTAL - programPaid(payments));
+  return Math.max(0, SHARE_CAP - programPaid(payments));
 }
 
 export function programBillCopy(monthlyProfit: number, remaining: number, sample: boolean): string {
   const parts = programBillParts(monthlyProfit, remaining);
-  const source = sample ? "sample copy feed" : "copy feed";
+  const source = sample ? "sample copy trading" : "copy trading";
   if (remaining <= 0) {
-    return "The $1,000,000 program balance is paid down, so there is no program payment this month.";
+    return "Our $1,000,000 share cap is already reached, so there is no program payment this month. You keep 100%.";
   }
   const after = Math.max(0, Math.round(remaining) - parts.billed);
-  if (parts.cappedByBalance) {
-    return `The higher of ${money(MONTHLY_FLOOR)} and 30% of this month's ${source} profit is ${money(parts.uncapped)}. ${money(remaining)} is all that remains, so this payment is ${money(parts.billed)} and finishes the balance.`;
+  if (parts.cappedByCap) {
+    return `The higher of ${money(MONTHLY_FLOOR)} and 30% of this month's ${source} profit is ${money(parts.uncapped)}. ${money(remaining)} is all that remains under the $1,000,000 cap, so this payment is ${money(parts.billed)} and reaches the cap. After that you keep 100%.`;
   }
   if (monthlyProfit < 0) {
-    return `This month the ${source} is down ${money(Math.abs(monthlyProfit))}. The 30% share of profit is ${money(0)}, so the program payment is the ${money(MONTHLY_FLOOR)} floor. ${money(parts.billed)} pays the $1,000,000 balance down. ${money(after)} would remain after it.`;
+    return `This month the ${source} is down ${money(Math.abs(monthlyProfit))}. There is no profit, so the program payment is the ${money(MONTHLY_FLOOR)} floor. ${money(parts.billed)} counts toward the $1,000,000 cap. ${money(after)} of cap room would remain after it.`;
   }
   if (monthlyProfit === 0) {
-    return `No ${source} profit is on file this month. 30% of that is ${money(0)}, under the ${money(MONTHLY_FLOOR)} floor, so the program payment is ${money(parts.billed)}. It is applied to the $1,000,000 balance. ${money(after)} would remain after it.`;
+    return `No ${source} profit is on file this month. The program payment is the ${money(MONTHLY_FLOOR)} floor. ${money(parts.billed)} counts toward the $1,000,000 cap. ${money(after)} of cap room would remain after it.`;
   }
   const relation =
     parts.share > MONTHLY_FLOOR
@@ -67,7 +70,7 @@ export function programBillCopy(monthlyProfit: number, remaining: number, sample
       : parts.share === MONTHLY_FLOOR
         ? `the same as the ${money(MONTHLY_FLOOR)} floor`
         : `under the ${money(MONTHLY_FLOOR)} floor, so the floor is the bill`;
-  return `This month the ${source} made ${money(monthlyProfit)}. 30% of that is ${money(parts.share)}, ${relation}. The program payment is ${money(parts.billed)}, applied to the $1,000,000 balance. ${money(after)} would remain after it. Prepay is extra and also pays the balance down.`;
+  return `This month the ${source} made ${money(monthlyProfit)}. 30% of that is ${money(parts.share)}, ${relation}. The program payment is ${money(parts.billed)}, counted toward the $1,000,000 cap. ${money(after)} of cap room would remain after it. Prepay is allowed and also counts toward the cap.`;
 }
 
 /** Accept only http(s) hrefs. Anything else falls back to a harmless placeholder. */

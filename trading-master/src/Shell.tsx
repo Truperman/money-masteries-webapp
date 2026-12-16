@@ -81,7 +81,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="wrap">
           <p className="disclaimer">
-            Trading crypto, futures, and leveraged products can wipe out everything you deposit. Nothing in Trading Master is financial, investment, legal, or trading advice, and nothing here is an offer to manage your account. Sample prices, sample students, and sample P&amp;L are fictional. Money Masteries may earn affiliate commissions on venue links. The $1,000,000 figure is a program balance you would pay down. It is not a profit target, a balance in your brokerage account, or a promise of results.
+            Trading crypto, futures, and leveraged products can wipe out everything you deposit. Nothing in Trading Master is financial, investment, legal, or trading advice, and nothing here is an offer to manage your account. Sample prices, sample students, and sample P&amp;L are fictional. Money Masteries may earn affiliate commissions on venue links. The $10,000,000 figure is a goal, not a promise. Trading involves risk of loss; past or sample results don&apos;t guarantee future results. Our share of copy-trading profit is capped at $1,000,000.
           </p>
           <p className="fine foot-meta">© {new Date().getFullYear()} Money Masteries · Trading Master preview</p>
         </div>
