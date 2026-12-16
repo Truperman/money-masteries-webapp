@@ -1,0 +1,143 @@
+import { useId } from "react";
+import { QUOTES } from "./data";
+import type { CopySource } from "./types";
+
+export function Mark() {
+  return (
+    <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="#10203F" />
+      <path
+        d="M7 21.5 13.2 12l4.1 5.2L25 8.5"
+        fill="none"
+        stroke="#2E7BFF"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M20.5 8.5H25V13"
+        fill="none"
+        stroke="#2E7BFF"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function Ticker() {
+  const loop = [...QUOTES, ...QUOTES];
+  return (
+    <div className="ticker-wrap">
+      <p className="ticker-label">Sample prices · not live</p>
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          {loop.map(([symbol, price, change], index) => (
+            <span className="tick" key={`${symbol}-${index}`}>
+              <strong>{symbol}</strong>
+              <span>{price}</span>
+              <span className={change.startsWith("-") ? "down" : "up"}>{change}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function EquityChart({ values, tone = "up" }: { values: number[]; tone?: "up" | "down" | "idle" }) {
+  const gradientId = useId();
+  const width = 640;
+  const height = 220;
+  const pad = 12;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const points = values.map((value, index) => {
+    const x = pad + (index / Math.max(values.length - 1, 1)) * (width - pad * 2);
+    const y = pad + (1 - (value - min) / span) * (height - pad * 2);
+    return [x, y] as const;
+  });
+  const line = points.map((point, index) => `${index === 0 ? "M" : "L"}${point[0].toFixed(2)} ${point[1].toFixed(2)}`).join(" ");
+  const last = points[points.length - 1] ?? [pad, height / 2];
+  const first = points[0] ?? [pad, height / 2];
+  const area = `${line} L${last[0].toFixed(2)} ${height} L${first[0].toFixed(2)} ${height} Z`;
+  const stroke = tone === "down" ? "#FF6B81" : tone === "idle" ? "#8EA0B8" : "#2E7BFF";
+
+  return (
+    <svg className="chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Illustrative equity curve">
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={stroke} stopOpacity={tone === "idle" ? "0.12" : "0.38"} />
+          <stop offset="100%" stopColor={stroke} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {[0.25, 0.5, 0.75].map((row) => (
+        <line
+          key={row}
+          x1="0"
+          x2={width}
+          y1={height * row}
+          y2={height * row}
+          stroke="rgba(255,255,255,0.06)"
+        />
+      ))}
+      <path d={area} fill={`url(#${gradientId})`} />
+      <path d={line} className="chart-line" pathLength={1} fill="none" stroke={stroke} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function Orb({ level = 0, mode = "idle" }: { level?: number; mode?: "idle" | "speak" | "listen" }) {
+  return (
+    <div className="orb-block">
+      <div className={`orb ${mode}`} style={{ ["--level" as string]: level }} aria-hidden="true">
+        <span className="orb-ring" />
+        <span className="orb-ring delay" />
+        <span className="orb-core" />
+        <span className="orb-glow" />
+      </div>
+    </div>
+  );
+}
+
+export function Disclosure({ compact = false }: { compact?: boolean }) {
+  return (
+    <aside className={compact ? "disclosure compact" : "disclosure"}>
+      <strong>Affiliate disclosure</strong>
+      <p>
+        Money Masteries may earn a commission if you open an account through a link here. That is a material connection. It does not change the price the venue charges you. Links in this preview are placeholders until David replaces them. Nothing on this page is financial, investment, or trading advice.
+      </p>
+    </aside>
+  );
+}
+
+export function SourceToggle({
+  value,
+  onChange,
+  label,
+}: {
+  value: CopySource;
+  onChange: (source: CopySource) => void;
+  label: string;
+}) {
+  return (
+    <div className="toggle" role="group" aria-label={label}>
+      <button type="button" aria-pressed={value === "bot"} onClick={() => onChange("bot")}>
+        Bot
+      </button>
+      <button type="button" aria-pressed={value === "manual"} onClick={() => onChange("manual")}>
+        Manual
+      </button>
+    </div>
+  );
+}
+
+export function SampleBanner({ children }: { children: React.ReactNode }) {
+  return <p className="sample-banner">{children}</p>;
+}
+
+export function sourceName(source: CopySource): string {
+  return source === "bot" ? "David's bot" : "David manual";
+}

@@ -1,4 +1,5 @@
 node_modules/
+trading-master/dist/
 test-results/
 .firebase/
 *-debug.log
