@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { programBill, usageTotals } from "../billing";
 import { EquityChart, SampleBanner, sourceName } from "../components";
 import { countryName, seedStudents } from "../data";
-import { STUDENT_GOAL, equityCurve, formatDate, hashString, money, moneyExact, programBillCopy, safeUrl, signedMoney } from "../format";
-import { CandleField } from "../motion";
+import { equityCurve, formatDate, GOAL_DISCLAIMER, hashString, money, moneyExact, PROFIT_GOAL, programBillCopy, safeUrl, signedMoney } from "../format";
+import { CandleField, GoalRing } from "../motion";
 import { answersFromStudent, buildPlan, portfolioLink } from "../recommend";
 import { paidSummary, useStore } from "../store";
 import { useSubject } from "../subject";
@@ -53,7 +53,7 @@ export function Dashboard() {
   const portfolio = student.intakeComplete ? portfolioLink(student) : null;
   const tone = !student.sample || student.pnl === 0 ? "idle" : student.pnl < 0 ? "down" : "up";
   const series = equityCurve(hashString(student.id), student.sample ? student.pnl : 0);
-  const percent = Math.min(100, (summary.paid / 1_000_000) * 100);
+  const goalPercent = student.pnl > 0 ? Math.min(100, (student.pnl / PROFIT_GOAL) * 100) : 0;
   const due = programBill(student.monthlyProfit, summary.left);
   const usage = usageTotals(
     student.usage.map((event) => event.cost),
@@ -64,13 +64,13 @@ export function Dashboard() {
     event.preventDefault();
     if (!student) return;
     const error = addPayment(student.id, Number(amount));
-    setMessage(error ?? `Recorded ${money(Math.round(Number(amount)))} as an optional extra on this device. Nothing was charged.`);
+    setMessage(error ?? `Recorded ${money(Math.round(Number(amount)))} as extra prepay toward our share cap on this device. Nothing was charged.`);
   }
 
   function applyMonth() {
     if (!student) return;
     const error = recordProgramBill(student.id);
-    setMessage(error ?? `Recorded this month's copy-trading share of ${money(due)}. Nothing was charged.`);
+    setMessage(error ?? `Recorded this month's program payment of ${money(due)}. Nothing was charged.`);
   }
 
   return (
@@ -110,9 +110,9 @@ export function Dashboard() {
         <p className="eyebrow">This month's program payment</p>
         <p className="desk-num">{money(due)}</p>
         <p>{programBillCopy(student.monthlyProfit, summary.left, student.sample)}</p>
-        <p className="fine">The $1,000,000 figure is Money Masteries' share cap. The {money(STUDENT_GOAL)} figure is your goal. Results are not guaranteed.</p>
+        <p className="fine">Enrollment is a separate $17 and does not count toward the $1,000,000 share cap. AI usage is billed on its own line.</p>
         <button type="button" className="btn btn-primary" onClick={applyMonth}>
-          Record this month's {money(due)} share
+          Record {money(due)} program payment
         </button>
       </section>
 
@@ -135,14 +135,19 @@ export function Dashboard() {
           <EquityChart values={series} tone={tone} />
         </section>
 
-        <section className="panel glass balance-card">
-          <p className="eyebrow">Share cap still open</p>
-          <p className="desk-num">{money(summary.left)}</p>
-          <p className="fine">of $1,000,000 Money Masteries can share in. Your goal is {money(STUDENT_GOAL)}.</p>
-          <div className="meter" aria-hidden="true">
-            <span style={{ width: `${Math.max(percent, summary.paid > 0 ? 1.5 : 0)}%` }} />
-          </div>
-          <p className="fine">{money(summary.paid)} already shared · this month {money(due)} · optional extra anytime</p>
+        <section className="panel glass goal-card">
+          <p className="eyebrow">{student.sample ? "Sample goal" : "Goal"}</p>
+          <GoalRing percent={goalPercent} />
+          <p className="goal-line">
+            Your profit:{" "}
+            <span className="goal-figure">{money(Math.round(student.pnl))}</span>{" "}
+            of your $10M goal
+          </p>
+          {student.sample ? <p className="fine">Sample numbers. This profit is fictional.</p> : null}
+          <p className="goal-share">
+            Our share paid: {money(summary.paid)} of $1M cap
+          </p>
+          <p className="goal-note">{GOAL_DISCLAIMER}</p>
           <form className="pay-form" onSubmit={pay}>
             <div className="chips">
               {QUICK.map((value) => (
@@ -152,11 +157,11 @@ export function Dashboard() {
               ))}
             </div>
             <label className="field">
-              <span>Optional extra toward the share cap</span>
+              <span>Extra prepay</span>
               <input inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value.replace(/[^\d]/g, ""))} />
             </label>
             <button className="btn btn-primary btn-block" type="submit">
-              Record sample extra
+              Record sample prepay
             </button>
             {message ? <p className="fine">{message}</p> : null}
           </form>
@@ -201,11 +206,9 @@ export function Dashboard() {
 
         <section className="panel glass usage-card">
           <p className="eyebrow">AI usage · separate from the program</p>
-          <p className="desk-num">
-            {moneyExact(usage.billed)}
-          </p>
+          <p className="desk-num">{moneyExact(usage.billed)}</p>
           <p>
-            Sample cost {moneyExact(usage.cost)} times a {state.aiMarkup}× markup. The margin on this sample is {moneyExact(usage.margin)}. This line is separate from the $1,000,000 share cap.
+            Sample cost {moneyExact(usage.cost)} times a {state.aiMarkup}× markup. Your margin on this student is {moneyExact(usage.margin)}. This line is billed separately and does not count toward the $1,000,000 cap.
           </p>
           <ul className="history">
             {student.usage.map((event) => (
@@ -235,7 +238,7 @@ export function Dashboard() {
               </li>
             ))}
           </ul>
-          <p className="fine">The $17 monthly floor, copy-trading share, and usage are separate lines. Nothing here changes a real bill. Results are not guaranteed.</p>
+          <p className="fine">Enrollment stays off the share cap. Program months and prepays count toward the $1,000,000 cap. AI usage does not. Nothing here changes a real bill.</p>
         </section>
       </div>
     </div>

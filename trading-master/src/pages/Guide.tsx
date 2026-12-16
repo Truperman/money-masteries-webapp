@@ -106,7 +106,7 @@ export function Guide() {
         : "There is no copy feed on this route. That is the rule for this country or market.";
     }
     if (stage === "trade") return "Here is a sample first trade. It is a picture, not an order, and not a result.";
-    return "Your desk is open. Each month the program payment is the higher of seventeen dollars and thirty percent of copy-feed profit, and it pays down the million. AI usage is a separate line.";
+    return "Your desk is open. Our goal is to help you reach ten million dollars with copy trading and bots. That is a goal, not a promise. Each month the program payment is the higher of seventeen dollars and thirty percent of that month's copy-trading profit. Our total share is capped at one million dollars, and after that you keep one hundred percent. A month with no profit is still seventeen dollars until that cap. Prepay is allowed. AI usage is billed separately.";
   }, [checkIndex, items, name, plan, portfolio, stage, you?.name]);
 
   useEffect(() => {
@@ -474,7 +474,7 @@ export function Guide() {
             <section className="panel glass">
               <p className="kicker">Desk open</p>
               <h1>{you ? `${firstName(you.name)}, the desk is yours.` : "The desk is open."}</h1>
-              <p>Copy trading bills the higher of $17 or 30% of that month's profit. Money Masteries' share stops at $1,000,000. The $10,000,000 figure is your goal. Usage is a separate line. Results are not guaranteed.</p>
+              <p>The program payment and the AI usage line are separate. The ten million is a goal. Our share stops at one million dollars, and after that you keep everything the copy trading makes.</p>
               <Link className="btn btn-primary btn-lg" to="/dashboard">
                 Go to the desk
               </Link>

@@ -1,8 +1,11 @@
-/** Copy-trading share and AI-usage math. Pure, so the desk and the admin report stay identical.
- *  PROGRAM_TOTAL is Money Masteries' share cap, not a debt. STUDENT_GOAL is the student's own target. */
+/** Share-cap and AI-usage math. Pure, so the desk and the admin report stay identical. */
 
-export const PROGRAM_TOTAL = 1_000_000;
-export const STUDENT_GOAL = 10_000_000;
+/** Cumulative program fees stop at this cap. After it, the student keeps 100%. */
+export const SHARE_CAP = 1_000_000;
+/** The student's profit goal. A goal, not a balance and not a promise. */
+export const PROFIT_GOAL = 10_000_000;
+/** @deprecated Use SHARE_CAP. Kept so older call sites still name the cap. */
+export const PROGRAM_TOTAL = SHARE_CAP;
 export const ENROLL_FEE = 17;
 export const MONTHLY_FLOOR = 17;
 export const PROFIT_SHARE = 0.3;
@@ -20,17 +23,17 @@ export type ProgramBillParts = {
   share: number;
   uncapped: number;
   billed: number;
-  cappedByBalance: boolean;
+  cappedByCap: boolean;
 };
 
-/** This month's copy-trading share: the higher of $17 and 30% of copy-feed profit, capped by share still available. */
+/** This month's program payment: max($17, 30% of copy-trading profit), stopped by room left under the $1,000,000 cap. */
 export function programBillParts(monthlyBotProfit: number, remaining: number): ProgramBillParts {
   const profit = Number.isFinite(monthlyBotProfit) ? monthlyBotProfit : 0;
   const share = shareAmount(profit);
   const uncapped = Math.max(MONTHLY_FLOOR, share);
   const left = Math.max(0, Math.round(Number.isFinite(remaining) ? remaining : 0));
   const billed = Math.min(left, uncapped);
-  return { profit, share, uncapped, billed, cappedByBalance: left < uncapped };
+  return { profit, share, uncapped, billed, cappedByCap: left < uncapped };
 }
 
 export function programBill(monthlyBotProfit: number, remaining: number): number {

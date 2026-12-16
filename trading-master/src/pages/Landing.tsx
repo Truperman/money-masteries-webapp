@@ -3,7 +3,7 @@ import { EquityChart, Orb, Ticker } from "../components";
 import { seedStudents } from "../data";
 import { Earth } from "../Earth";
 import { FloorEnergy } from "../floor";
-import { equityCurve, hashString, money, signedMoney, STUDENT_GOAL } from "../format";
+import { equityCurve, GOAL_DISCLAIMER, hashString, money, programPaid } from "../format";
 import { LiveCandles } from "../liveCandles";
 import { useTitle } from "../useTitle";
 
@@ -12,6 +12,7 @@ const maya = seedStudents().find((student) => student.id === "maya")!;
 export function Landing() {
   useTitle("Trading Master");
   const series = equityCurve(hashString(maya.id), maya.pnl);
+  const sharePaid = programPaid(maya.payments);
 
   return (
     <div className="landing">
@@ -31,6 +32,8 @@ export function Landing() {
           <p className="lede hero-lede">
             Keep the account. A guided desk for crypto and futures: you enroll, the route matches your country, and the login stays yours.
           </p>
+          <p className="goal-hero">Our goal is to help you reach $10,000,000 with copy trading and bots.</p>
+          <p className="goal-note">{GOAL_DISCLAIMER}</p>
           <div className="hero-actions">
             <Link to="/guide" className="btn btn-primary btn-lg cta-celebrate">
               Get started
@@ -53,7 +56,7 @@ export function Landing() {
               <StepIcon name="enroll" />
               <span>01</span>
               <h3>Enroll</h3>
-              <p>$17 a month is the floor, plus usage. This preview records you and charges nothing. Results are not guaranteed.</p>
+              <p>$17, once. It opens the intake and does not count toward our share cap. This preview records you and charges nothing.</p>
             </li>
             <li>
               <StepIcon name="voice" />
@@ -65,7 +68,7 @@ export function Landing() {
               <StepIcon name="desk" />
               <span>03</span>
               <h3>Open the desk</h3>
-              <p>David assigns his bot or his manual book. You see the checklist and your goal. If he switches the book, you re-follow yourself.</p>
+              <p>David assigns his bot or his manual book. You see the checklist and your progress toward the $10,000,000 goal. If he switches the book, you re-follow yourself.</p>
             </li>
           </ol>
           <p className="flow-note">
@@ -80,7 +83,7 @@ export function Landing() {
             <p className="kicker">Sample desk</p>
             <h2>A picture of the book. Not a live result.</h2>
             <p className="lede">
-              Maya Chen is a fictional student. The curve and the P&amp;L are a fixed sample so you can see the desk before you enroll. They do not tick up. Results are not guaranteed.
+              Maya Chen is a fictional student. The curve, the profit, and our share are made up so you can see the desk before you enroll.
             </p>
             <Link to="/dashboard?sample=maya" className="text-link">
               Open Maya's desk
@@ -97,12 +100,13 @@ export function Landing() {
             <EquityChart values={series} tone="up" />
             <div className="desk-meta">
               <div>
-                <p className="eyebrow">Sample P&amp;L · not live</p>
-                <p className="desk-num good">{signedMoney(maya.pnl)}</p>
+                <p className="eyebrow">Sample profit · $10M goal</p>
+                <p className="desk-num good">{money(maya.pnl)}</p>
               </div>
               <div>
-                <p className="eyebrow">Student goal</p>
-                <p className="desk-num">{money(STUDENT_GOAL)}</p>
+                <p className="eyebrow">Our share paid</p>
+                <p className="desk-num">{money(sharePaid)}</p>
+                <p className="fine">of the $1M cap · sample</p>
               </div>
             </div>
             <p className="fine">Maya Chen · Singapore · not a real student and not a live result.</p>
@@ -115,30 +119,31 @@ export function Landing() {
         <div className="wrap">
           <div className="section-head">
             <p className="kicker">Pricing</p>
-            <h2>A small monthly floor. A goal you set.</h2>
+            <h2>A $10,000,000 goal. A share with a cap.</h2>
           </div>
           <div className="price-grid">
             <article className="price-card glass lift">
               <p className="eyebrow">Enrollment</p>
               <p className="price-figure">$17</p>
-              <p className="price-unit">per month, plus usage</p>
+              <p className="price-unit">once</p>
               <ul>
                 <li>Opens the intake and your desk</li>
-                <li>The monthly floor. Usage is billed on its own line</li>
+                <li>Separate from the monthly share</li>
                 <li>In this preview, the button records you and charges $0</li>
               </ul>
             </article>
             <article className="price-card feature glass lift">
-              <p className="eyebrow">Copy trading</p>
+              <p className="eyebrow">Goal</p>
               <p className="price-figure">$10,000,000</p>
-              <p className="price-unit">your goal</p>
+              <p className="price-unit">a goal</p>
               <ul>
+                <li>Our goal is to help you reach $10,000,000 with copy trading and bots</li>
                 <li>Each month: the higher of $17 and 30% of that month's copy-trading profit</li>
-                <li>A down month still bills the $17 floor</li>
-                <li>Money Masteries' total share stops at $1,000,000 per student</li>
-                <li>The $10,000,000 figure is your goal, not a balance you owe</li>
+                <li>A month with no profit still bills $17, until the cap</li>
+                <li>Our total share is capped at $1,000,000. After that you keep 100%</li>
+                <li>Prepay is allowed</li>
               </ul>
-              <p className="fine">Results are not guaranteed. Sample P&amp;L on this page is a fixed picture, not a live counter.</p>
+              <p className="goal-note">{GOAL_DISCLAIMER}</p>
             </article>
             <article className="price-card glass lift">
               <p className="eyebrow">AI usage</p>
@@ -146,7 +151,7 @@ export function Landing() {
               <p className="price-unit">cost, by default</p>
               <ul>
                 <li>Voice, chat, and metered tools on their own line</li>
-                <li>Billed at provider cost times the admin markup</li>
+                <li>Billed separately. It does not count toward the $1,000,000 cap</li>
                 <li>David sets the markup. This preview starts at 2×</li>
               </ul>
             </article>

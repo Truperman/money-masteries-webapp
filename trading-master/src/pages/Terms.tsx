@@ -17,9 +17,13 @@ export function Terms() {
       <p>
         Crypto, futures, and leveraged products can go to zero, and futures can lose more than a cash deposit depending on the contract and the broker. Past results, sample curves, and fictional student P&amp;L in this preview are not results. They are layout. Nobody should fund an account because a sample chart points up.
       </p>
-      <h2>The $1,000,000 figure</h2>
+      <h2>The $10,000,000 goal</h2>
       <p>
-        Each month the copy-trading bill is the higher of $17 and 30% of what the copy feed made that month. A month with no profit, or a loss, still bills the $17 floor. Money Masteries' total share stops at $1,000,000 per student. The $10,000,000 figure is the student's own goal. It is not a balance owed, a brokerage balance, or capital promised to you. An optional extra payment counts toward the share cap. AI usage — voice, chat, and metered tools — is billed on its own line at cost times a markup David sets. This preview does not charge any of these amounts. Results are not guaranteed.
+        Our goal is to help you reach $10,000,000 with copy trading and bots. That figure is a goal, not a promise. Trading involves risk of loss; past or sample results don&apos;t guarantee future results. It is not money already in your account, and it is not profit that has been earned.
+      </p>
+      <h2>What you pay</h2>
+      <p>
+        Enrollment is $17, once, and it does not count toward our share. Each month the program payment is the higher of $17 and 30% of that month&apos;s profit from the copy trading. A month with no profit, or a loss, still bills the $17 floor unless our cap is already reached. Our total share is capped at $1,000,000. After that you keep 100%. Prepay is allowed and counts toward the cap. AI usage — voice, chat, and metered tools — is billed on its own line at cost times a markup David sets, and it does not count toward the cap. This preview does not charge any of these amounts.
       </p>
       <h2>Your account stays yours</h2>
       <p>
@@ -39,7 +43,7 @@ export function Terms() {
       </p>
       <h2>Sample data</h2>
       <p>
-        Names, emails, balances, and P&amp;L for Maya Chen, Andre Silva, and the other desks are fictional. They exist so the interface can be reviewed. Emails end in sample.tradingmaster.test. Nothing is a real customer record.
+        Names, emails, profits, and share figures for Maya Chen, Andre Silva, and the other desks are fictional. They exist so the interface can be reviewed. Emails end in sample.tradingmaster.test. Nothing is a real customer record.
       </p>
       <h2>Voice</h2>
       <p>

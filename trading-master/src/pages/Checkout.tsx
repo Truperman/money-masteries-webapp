@@ -44,7 +44,7 @@ export function Checkout() {
         <p className="kicker">Checkout · preview</p>
         <h1>Enroll for {money(ENROLL_FEE)}.</h1>
         <p className="lede narrow">
-          The live product bills $17 a month plus usage in Stripe. Here the card is a picture, the button charges nothing, and your name is saved only on this device. Results are not guaranteed.
+          The live product takes this fee in Stripe. Here the card is a picture, the button charges nothing, and your name is saved only on this device.
         </p>
       </header>
       <div className="split">
@@ -83,10 +83,10 @@ export function Checkout() {
             <li>Student desk on this device</li>
             <li>Intake and a rules-based route</li>
             <li>Setup checklist for that route</li>
-            <li>Your $10,000,000 goal, and a $1,000,000 cap on Money Masteries' share</li>
+            <li>$10,000,000 goal, labeled as a goal</li>
           </ul>
           <p className="fine">
-            Each month copy trading bills the higher of $17 and 30% of that month's profit. Money Masteries' total share stops at $1,000,000. The $10,000,000 figure is your goal. <Link to="/terms">Read the risk note</Link>.
+            Each month the program payment is the higher of $17 and 30% of that month&apos;s copy-trading profit. Our total share is capped at $1,000,000, and after that you keep 100%. Enrollment does not count toward the cap. <Link to="/terms">Read the risk note</Link>.
           </p>
         </aside>
       </div>

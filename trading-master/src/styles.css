@@ -310,6 +310,25 @@ h1, .price-figure, .desk-num {
 .price-card li::before, .venue li::before { content: ""; position: absolute; left: 0; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .meter { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin: 16px 0 8px; }
 .meter span { display: block; height: 100%; background: linear-gradient(90deg, #1d4fb8, var(--accent)); border-radius: inherit; }
+.goal-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.goal-ring { width: min(210px, 78%); height: auto; margin: 6px 0 12px; filter: drop-shadow(0 0 18px rgba(46, 123, 255, 0.35)); }
+.goal-ring .track { stroke: rgba(255, 255, 255, 0.08); }
+.goal-ring .progress {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.goal-line { margin: 0; font-family: var(--serif); font-size: clamp(1.55rem, 3vw, 2.15rem); font-weight: 400; letter-spacing: -0.03em; line-height: 1.15; color: var(--ink); }
+.goal-figure { color: var(--gold); animation: goal-sheen 1.25s ease; }
+@keyframes goal-sheen {
+  0% { text-shadow: 0 0 0 transparent; }
+  45% { text-shadow: 0 0 22px rgba(228, 194, 122, 0.55); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+.goal-share { margin: 10px 0 0; color: var(--faint); font-size: 0.9rem; }
+.goal-note { margin: 12px 0 0; color: var(--faint); font-size: 0.82rem; line-height: 1.45; max-width: 42rem; }
+.goal-card .pay-form { width: 100%; text-align: left; margin-top: 18px; }
+.goal-hero { margin: 0 0 8px; color: var(--gold); font-weight: 650; }
 .closing { display: flex; flex-wrap: wrap; gap: 16px 22px; align-items: center; margin-top: 28px; }
 .closing.left { justify-content: flex-start; }
 .slot-mark { font-family: var(--serif); font-size: 3rem; line-height: 1; margin: 8px 0; color: rgba(255, 255, 255, 0.28); }
@@ -545,7 +564,7 @@ h1, .price-figure, .desk-num {
   .hero-grid { grid-template-columns: 1.08fr 0.92fr; gap: 48px; }
   .dash-grid { grid-template-columns: 1.35fr 0.85fr; align-items: start; }
   .chart-card { grid-column: 1; grid-row: 1 / span 2; }
-  .balance-card { grid-column: 2; grid-row: 1; }
+  .goal-card { grid-column: 2; grid-row: 1; }
   .assign-card { grid-column: 2; grid-row: 2; }
   .payments-card, .usage-card { grid-column: 1 / -1; }
   .venue-grid { grid-template-columns: 1fr 1fr; }
