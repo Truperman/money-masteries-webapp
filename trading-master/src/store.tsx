@@ -10,7 +10,7 @@ import type { CopySource, IntakeDraft, Payment, Student, UsageKind } from "./typ
  * enroll() becomes Stripe Checkout for the $17 fee.
  * recordProgramBill() becomes the monthly invoice: max($17, 30% of copy-feed profit).
  * addPayment() becomes an extra prepay.
- * AI usage is a separate line and does not pay the program balance down.
+ * AI usage is a separate line. The $1,000,000 figure is a share cap, not a debt.
  * Nothing here is sent to a server.
  */
 
@@ -178,10 +178,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const current = state.students.find((student) => student.id === id);
         if (!current) return "That student is not in this preview.";
         const left = remainingOf(current.payments);
-        if (left <= 0) return "This program balance is already paid down.";
+        if (left <= 0) return "Money Masteries' share cap for this student is already reached.";
         const dollars = Math.round(amount);
         if (!Number.isFinite(dollars) || dollars < 1) return "Enter at least $1.";
-        if (dollars > left) return `Remaining balance is ${money(left)}.`;
+        if (dollars > left) return `Share cap still open is ${money(left)}.`;
         const payment: Payment = {
           id: crypto.randomUUID(),
           at: new Date().toISOString(),
@@ -204,7 +204,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const current = state.students.find((student) => student.id === id);
         if (!current) return "That student is not in this preview.";
         const due = programBill(current.monthlyProfit, remainingOf(current.payments));
-        if (due < 1) return "This program balance is already paid down.";
+        if (due < 1) return "Money Masteries' share cap for this student is already reached.";
         const payment: Payment = {
           id: crypto.randomUUID(),
           at: new Date().toISOString(),

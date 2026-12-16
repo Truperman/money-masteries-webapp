@@ -1491,6 +1491,7 @@
           '<option value="basic"' + (plan==='basic'?' selected':'') + '>Basic Membership</option>' +
           '<option value="pro"'   + (plan==='pro'  ?' selected':'') + '>Pro (comped)</option>' +
           '<option value="elite"' + (plan==='elite'?' selected':'') + '>Elite (comped)</option>' +
+          '<option value="allaccess"' + (plan==='allaccess'?' selected':'') + '>All-Access ($17/mo + usage)</option>' +
         '</select></td>' +
         '<td><input class="admin-disc-input" id="disc-' + m.id + '" type="number" min="0" max="100" value="' + disc + '"></td>' +
         '<td style="white-space:nowrap"><button class="admin-save-btn" onclick="adminSaveMember(\'' + m.id + '\', this)">Apply</button> <button class="admin-edit-btn" onclick="adminOpenEdit(\'' + m.id + '\')">⚙ Edit</button> <button class="admin-edit-btn" onclick="mmAdminOpenAccount(\'' + m.id + '\')">Log in</button></td>' +
@@ -7931,12 +7932,14 @@ document.addEventListener('DOMContentLoaded', function() {
         AI coach, and affiliate earnings.
       </div>
       <div class="pay-tiers" style="margin:18px 0">
+        <div class="pay-tier" data-mm-tier-row="allaccess" style="border-color:#e6c37c"><b>All-Access</b> — <span>$17/mo + usage</span> · everything on the site. Results are not guaranteed.</div>
         <div class="pay-tier"><b>Start Free</b> — <span>$0.00</span> · full dashboard, pay only for what you use</div>
         <div class="pay-tier pro"><b>Pro</b> — <span data-mm-tier-summary="pro" data-mm-group="pp">$50/mo</span> · one chosen niche + 30% direct commissions; usage separate</div>
         <div class="pay-tier elite"><b>Elite</b> — <span data-mm-tier-summary="elite" data-mm-group="pp">$97/mo</span> · all 3 niches + Business Automation + 50% direct commissions; usage separate</div>
       </div>
       <div id="mmToggle_pp"></div>
       <div class="pay-form" style="display:flex;flex-direction:column;gap:10px">
+        <button type="button" class="pay-submit" data-mm-plan-btn="allaccess" data-plan="allaccess" onclick="startAllAccessCheckout()" style="background:#e6c37c;color:#1a1408">Start All-Access — $17/mo + usage →</button>
         <button type="button" class="pay-submit" onclick="hideMembershipGate();showScreen('dashboard')" style="background:#16a34a">Start Free — $0.00 →</button>
         <button type="button" class="pay-submit" data-mm-plan-btn="pro" data-mm-group="pp" data-mm-label="Pro" onclick="checkoutMembershipWithPromo(this.getAttribute('data-mm-plan-btn'),'ppPromoCode','ppPromoErr')" style="background:#2E7BFF">Subscribe to Pro — $50/mo →</button>
         <button type="button" class="pay-submit" data-mm-plan-btn="elite" data-mm-group="pp" data-mm-label="Elite" onclick="checkoutMembershipWithPromo(this.getAttribute('data-mm-plan-btn'),'ppPromoCode','ppPromoErr')" style="background:#a855f7">Subscribe to Elite — $97/mo →</button>
@@ -9579,6 +9582,12 @@ paintRail();
     <div class="lsec-sub">No credit card to join. Unlock every course and Master when you're ready to go all in.</div>
   </div>
   <div class="landing-features" id="pricingCards" style="margin-top:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+    <div class="feat-card mm-all-access" data-plan="allaccess" style="border-color:#e6c37c">
+      <div class="feat-title" style="color:#e6c37c">All-Access <span class="mm-rec">Recommended</span></div>
+      <div style="font-size:1.4rem;font-weight:800;margin:6px 0">$17<span style="font-size:.8rem;color:#8ba0c4">/mo</span> + usage</div>
+      <div class="feat-desc">The main plan. Every tool, lesson, and workspace. $17 a month is the floor. AI and metered tools are billed on top at provider cost times the admin markup. Copy trading, when you use it, bills the higher of $17 or 30% of that month's copy-trading profit. Money Masteries' total share stops at $1,000,000. The $10,000,000 figure is your own goal. Results are not guaranteed.</div>
+      <button class="lnav-cta" data-plan="allaccess" style="width:100%;margin-top:12px;background:#e6c37c;color:#1a1408" onclick="startAllAccessCheckout()">Start All-Access →</button>
+    </div>
     <div class="feat-card" style="border-color:#10b98150">
       <div class="feat-title" style="color:#34d399">Free</div>
       <div class="pricing-limited-badge">⏳ For a limited time — Start Free</div>
@@ -10122,8 +10131,22 @@ paintRail();
     <!-- PLANS & PRICING (visible to every member) -->
     <div class="screen" id="screen-plans" data-sbg="plans">
       <div class="screen-title">💳 Plans &amp; <span>Pricing</span></div>
-      <div class="comp-note"><b>Two memberships. Free education.</b> Choose the business tools you need. AI, connected services, generation and other activated provider usage are billed separately to the member who uses them.</div>
+      <div class="comp-note"><b>All-Access is the main plan.</b> Pro and Elite stay as they are. AI, connected services, generation and other activated provider usage are billed separately to the member who uses them.</div>
       <div class="comp-tier-grid">
+        <div class="comp-tier allaccess mm-all-access" data-plan="allaccess">
+          <div class="comp-tier-badge">RECOMMENDED</div>
+          <div class="comp-tier-price">$17<sub>/mo</sub> + usage</div>
+          <div class="comp-tier-label">Every tool, lesson, and workspace</div>
+          <ul>
+            <li>All three business niches, Creative Studio, websites, and the rest of the site</li>
+            <li>$17 a month is the floor. Usage is extra, at provider cost times the admin markup</li>
+            <li>Copy trading bills the higher of $17 or 30% of that month's copy-trading profit</li>
+            <li>Money Masteries' total share stops at $1,000,000 per student</li>
+            <li>The $10,000,000 figure is your own goal. Results are not guaranteed.</li>
+          </ul>
+          <button class="bm-add-btn" data-plan="allaccess" onclick="startAllAccessCheckout()">Start All-Access — $17/month + usage</button>
+          <button class="mk-share" onclick="sharePlan('allaccess', this)">Share All-Access with My Referral Link</button>
+        </div>
         <div class="comp-tier pro"><div class="comp-tier-badge pro">PRO</div><div class="comp-tier-price">$50<sub>/mo</sub></div><div class="comp-tier-label">One chosen niche · 30% direct membership commissions</div><ul><li>Choose Real Estate Investing, Trading or Ecommerce</li><li>Creative Studio, Content Library and local video editor</li><li>Connected publishing and advertising tools, with usage separate</li><li>30% on verified direct membership sales through your referral link</li></ul><button class="bm-add-btn" onclick="openUpgradeModal('pro')">Choose Pro — $50/month</button><button class="mk-share" onclick="sharePlan('pro',this)">Share Pro with My Referral Link</button></div>
         <div class="comp-tier elite"><div class="comp-tier-badge elite">ELITE</div><div class="comp-tier-price">$97<sub>/mo</sub></div><div class="comp-tier-label">All three niches · Automation · websites &amp; ecommerce · 50% direct commissions</div><ul><li>All three business niches, plus Creative Studio and the video editor</li><li>Business Automation workspace; agent usage separate</li><li>Your website or ecommerce storefront and own product catalog</li><li>Move Creative Studio media to products, websites and campaigns</li><li>Shopify product export, with direct connection subject to app setup</li><li>50% on verified direct membership sales through your referral link</li><li>Eligibility for ProsHub’s $17 every 14 days offer, no monthly minimum; separate subscription and usage</li></ul><button class="bm-add-btn" onclick="openUpgradeModal('elite')">Choose Elite — $97/month</button><button class="mk-share" onclick="sharePlan('elite',this)">Share Elite with My Referral Link</button></div>
       </div>
@@ -11851,6 +11874,7 @@ paintRail();
             <option value="free">Free</option>
             <option value="pro">Pro</option>
             <option value="elite">Elite</option>
+            <option value="allaccess">All-Access</option>
           </select>
           <input type="text" inputmode="numeric" id="admNewMemberSponsor" list="netNumberList" placeholder="Sponsor referral # (optional)">
         </div>
@@ -13205,12 +13229,14 @@ paintRail();
     <h2 id="upgradeModalHeading">Become a <span>Member</span></h2>
     <p id="upgradeModalSub">Unlock higher commissions, the AI coach, all courses, and your own store. Pick your plan and subscribe securely with Stripe.</p>
     <div class="pay-tiers">
+      <div class="pay-tier" data-mm-tier-row="allaccess" style="border-color:#e6c37c"><b>All-Access</b> — <span>$17/mo + usage</span> · every tool and lesson. Results are not guaranteed.</div>
       <div class="pay-tier" data-mm-tier-row="free"><b>Start Free</b> — <span>$0.00</span> · full dashboard, pay only for what you use</div>
       <div class="pay-tier pro" data-mm-tier-row="pro"><b>Pro</b> — <span data-mm-tier-summary="pro" data-mm-group="um">$50/mo</span> · one chosen niche + 30% direct commissions; usage separate</div>
       <div class="pay-tier elite" data-mm-tier-row="elite"><b>Elite</b> — <span data-mm-tier-summary="elite" data-mm-group="um">$97/mo</span> · all 3 niches + Business Automation + 50% direct commissions; usage separate</div>
     </div>
     <div id="mmToggle_um"></div>
     <div class="pay-form" style="display:flex;flex-direction:column;gap:10px" id="upgradeModalButtons">
+      <button type="button" class="pay-submit" data-mm-plan-btn="allaccess" data-plan="allaccess" onclick="startAllAccessCheckout()" style="background:#e6c37c;color:#1a1408">Start All-Access — $17/mo + usage →</button>
       <button type="button" class="pay-submit" data-mm-plan-btn="pro" data-mm-group="um" data-mm-label="Pro" onclick="checkoutMembershipWithPromo(this.getAttribute('data-mm-plan-btn'),'umPromoCode','umPromoErr')" style="background:#2E7BFF">Subscribe to Pro — $50/mo →</button>
       <button type="button" class="pay-submit" data-mm-plan-btn="elite" data-mm-group="um" data-mm-label="Elite" onclick="checkoutMembershipWithPromo(this.getAttribute('data-mm-plan-btn'),'umPromoCode','umPromoErr')" style="background:#a855f7">Subscribe to Elite — $97/mo →</button>
       <div style="text-align:center;margin-top:4px"><a href="javascript:void(0)" onclick="var b=document.getElementById('umPromoBox'); if(b) b.style.display = b.style.display==='none'?'flex':'none';" style="font-size:.75rem;color:#8ba0c4;text-decoration:underline">Have a discount code?</a></div>
@@ -13575,9 +13601,9 @@ function showLoggedIn(user, data) {
   document.getElementById('navAvatar').src = (data && data.photo) || user.photoURL || '';
   document.getElementById('navName').textContent = user.displayName?.split(' ')[0] || 'Member';
   const planBadge = document.getElementById('navPlanBadge');
-  planBadge.textContent = (data.plan === 'elite') ? 'Elite 💎' : (data.plan === 'pro') ? 'Pro ⚡' : 'Free';
+  planBadge.textContent = (data.plan === 'allaccess') ? 'All-Access' : (data.plan === 'elite') ? 'Elite 💎' : (data.plan === 'pro') ? 'Pro ⚡' : 'Free';
   planBadge.classList.remove('pro', 'elite');
-  if (data.plan === 'elite') planBadge.classList.add('elite');
+  if (data.plan === 'allaccess' || data.plan === 'elite') planBadge.classList.add('elite');
   else if (data.plan === 'pro') planBadge.classList.add('pro');
 
   // Sidebar
@@ -13629,6 +13655,11 @@ function showLoggedIn(user, data) {
   if (data.plan === 'pro') {
     document.getElementById('planName').textContent = 'Pro Plan ⚡';
     document.getElementById('planDesc').textContent = 'You have full access to all features and tools.';
+    document.getElementById('planBtn').style.display = 'none';
+  }
+  if (data.plan === 'allaccess') {
+    document.getElementById('planName').textContent = 'All-Access';
+    document.getElementById('planDesc').textContent = '$17 a month plus usage. Every tool, lesson, and workspace is open. Results are not guaranteed.';
     document.getElementById('planBtn').style.display = 'none';
   }
 
@@ -16212,18 +16243,19 @@ window.showLoggedIn = function(user, data) {
   _origShowLoggedIn(user, data);
   updateGoalTracker(data);
   setTimeout(addCertButtons, 300);
-  document.getElementById('treeYouName').textContent = (data?.plan === 'elite' ? 'YOU 💎' : data?.plan === 'pro' ? 'YOU ⚡' : 'YOU');
+  document.getElementById('treeYouName').textContent = (data?.plan === 'allaccess' ? 'YOU' : data?.plan === 'elite' ? 'YOU 💎' : data?.plan === 'pro' ? 'YOU ⚡' : 'YOU');
   initDashboardDynamics(user, data);
+  var fullAccess = data && (data.plan === 'elite' || data.plan === 'allaccess');
   var ms = document.getElementById('nav-mystore');
-  if (ms) ms.style.display = (data && data.plan === 'elite') ? 'flex' : 'none';
+  if (ms) ms.style.display = fullAccess ? 'flex' : 'none';
   var stu = document.getElementById('nav-studio');
-  if (stu) stu.style.display = (data && data.plan === 'elite') ? 'flex' : 'none';
+  if (stu) stu.style.display = fullAccess ? 'flex' : 'none';
   // Tools: Pro & Elite get every Master included free. Everyone else still
   // sees all 6 named Masters in the nav (so they can buy any single one for a
   // one-time $25 — see mastersEligible()/buyProduct() in showScreen) with a 🔒
   // badge on whichever ones they haven't unlocked yet. ProsHub/CRM Tools is
   // sold à la carte exactly like the others now (it used to be Pro/Elite-only).
-  var mastersUnlocked = (data && (data.plan === 'pro' || data.plan === 'elite')) || window.isMaster === true;
+  var mastersUnlocked = (data && (data.plan === 'pro' || data.plan === 'elite' || data.plan === 'allaccess')) || window.isMaster === true;
   [['nav-reimaster','reimaster','fa-city','Real Estate Mastery'],
    ['nav-marketsmaster','marketsmaster','fa-chart-line','Trading Mastery'],
    ['nav-creativemaster','creativemaster','fa-clapperboard','Creative Studio']].forEach(function(row){
@@ -16245,7 +16277,7 @@ window.showLoggedIn = function(user, data) {
   });
   // Elite Dividends now lives as a tab inside Payouts/Bank, visible to Elite members only.
   var divTab = document.getElementById('btab-dividends');
-  if (divTab) divTab.style.display = (data && data.plan === 'elite') ? 'flex' : 'none';
+  if (divTab) divTab.style.display = (data && (data.plan === 'elite' || data.plan === 'allaccess')) ? 'flex' : 'none';
   if (typeof renderMarketplace === 'function') renderMarketplace();
 };
 
@@ -16423,7 +16455,7 @@ function initDashboardDynamics(user, data) {
     <div class="ame-email" id="ameEmail">—</div>
     <div class="ame-grid">
       <div class="ame-field full"><label>Display Name</label><input id="ameName" type="text"></div>
-      <div class="ame-field"><label>Plan</label><select id="amePlan"><option value="free">Free</option><option value="basic">Basic ($19.99)</option><option value="pro">Pro (comped)</option><option value="elite">Elite (comped)</option></select></div>
+      <div class="ame-field"><label>Plan</label><select id="amePlan"><option value="free">Free</option><option value="basic">Basic ($19.99)</option><option value="pro">Pro (comped)</option><option value="elite">Elite (comped)</option><option value="allaccess">All-Access ($17/mo + usage)</option></select></div>
       <div class="ame-field"><label>Discount %</label><input id="ameDisc" type="number" min="0" max="100"></div>
       <div class="ame-field"><label>Total Earned ($)</label><input id="ameEarned" type="number" step="0.01"></div>
       <div class="ame-field"><label>Pending Payout ($)</label><input id="amePending" type="number" step="0.01"></div>
@@ -16817,7 +16849,7 @@ function completeChapter(path, ch) {
 function aiEligible() {
   var plan = (window.userData && window.userData.plan) || 'free';
   var email = (window.currentUser && window.currentUser.email || '').toLowerCase();
-  return plan === 'pro' || plan === 'elite' || email === 'reachdavid.work@gmail.com';
+  return plan === 'pro' || plan === 'elite' || plan === 'allaccess' || email === 'reachdavid.work@gmail.com';
 }
 function aiUpgradeHtml() {
   return '<div class="ai-coach-box" style="text-align:center;padding:24px">' +
@@ -16843,19 +16875,20 @@ function lessonAiBoxHtml() {
 function eliteEligible() {
   var plan = (window.userData && window.userData.plan) || 'free';
   var email = (window.currentUser && window.currentUser.email || '').toLowerCase();
-  return plan === 'elite' || email === 'reachdavid.work@gmail.com';
+  return plan === 'elite' || plan === 'allaccess' || email === 'reachdavid.work@gmail.com';
 }
 // Pro members can also unlock the Tools library (master decides which items
 // they see — see MASTER_TOOLS_LIB / masterToolVisibleToMe below).
 function toolsEligible() {
   var plan = (window.userData && window.userData.plan) || 'free';
   var email = (window.currentUser && window.currentUser.email || '').toLowerCase();
-  return plan === 'pro' || plan === 'elite' || email === 'reachdavid.work@gmail.com';
+  return plan === 'pro' || plan === 'elite' || plan === 'allaccess' || email === 'reachdavid.work@gmail.com';
 }
 function myToolPlans() {
   var email = (window.currentUser && window.currentUser.email || '').toLowerCase();
   if (email === 'reachdavid.work@gmail.com') return ['pro', 'elite'];
   var plan = (window.userData && window.userData.plan) || 'free';
+  if (plan === 'allaccess') return ['pro', 'elite'];
   return plan === 'elite' ? ['elite'] : (plan === 'pro' ? ['pro'] : []);
 }
 var ELITE_TOOLS = [
@@ -19978,7 +20011,7 @@ function getAllProducts() { return DEFAULT_PRODUCTS.concat(MASTER_PRODUCTS).conc
 // Pro members start at 40% direct commission; Elite is always 50%. Pro only
 // reaches 50% by completing the Gainz Plan (see MM_GAINZ_* below) — keep in
 // sync with directCommissionRate() in functions/index.js.
-function gainzRateFor(plan) { return plan === 'elite' ? 0.5 : plan === 'pro' ? 0.3 : 0; }
+function gainzRateFor(plan) { return plan === 'allaccess' || plan === 'elite' ? 0.5 : plan === 'pro' ? 0.3 : 0; }
 function earnFor(p) {
   var plan = (window.userData && window.userData.plan) || 'free';
   var rate = gainzRateFor(plan);
@@ -20026,7 +20059,7 @@ function renderMarketplace() {
   if (!wrap) return;
   var plan = (window.userData && window.userData.plan) || 'free';
   var rateLabel = Math.round(gainzRateFor(plan) * 100) + '%';
-  var isPaidPlan = (plan === 'basic' || plan === 'pro' || plan === 'elite');
+  var isPaidPlan = (plan === 'basic' || plan === 'pro' || plan === 'elite' || plan === 'allaccess');
   function card(p) {
     var isM = p.type === 'membership';
     var elite = p.id === 'm-elite';
@@ -20162,11 +20195,11 @@ function suppMockHtml(){
     '</div></div>';
 }
 
-function studioEligible(){ var pl=(window.userData&&window.userData.plan)||'free'; return pl==='elite' || window.isMaster===true; }
-function eventsEligible(){ var pl=(window.userData&&window.userData.plan)||'free'; return pl==='pro' || pl==='elite' || window.isMaster===true; }
+function studioEligible(){ var pl=(window.userData&&window.userData.plan)||'free'; return pl==='elite' || pl==='allaccess' || window.isMaster===true; }
+function eventsEligible(){ var pl=(window.userData&&window.userData.plan)||'free'; return pl==='pro' || pl==='elite' || pl==='allaccess' || window.isMaster===true; }
 // Ask Genie (the on-page AI agent) is a Pro/Elite perk — Basic ($19.99/mo) and
 // free/trial members don't get it.
-function genieAgentEligible(){ var pl=(window.userData&&window.userData.plan)||'free'; return pl==='pro' || pl==='elite' || window.isMaster===true; }
+function genieAgentEligible(){ var pl=(window.userData&&window.userData.plan)||'free'; return pl==='pro' || pl==='elite' || pl==='allaccess' || window.isMaster===true; }
 window.genieAgentEligible = genieAgentEligible;
 function mmUpdateGenieFabAccess(){
   var fab = document.getElementById('genieFab');
@@ -20195,7 +20228,7 @@ window.mmUpdateGenieFabAccess = mmUpdateGenieFabAccess;
 var SUBSCRIPTION_ONLY_MASTERS = ['reimaster', 'marketsmaster'];
 function mastersEligible(id){
   var pl=(window.userData&&window.userData.plan)||'free';
-  if (pl==='pro' || pl==='elite' || window.isMaster===true) return true;
+  if (pl==='pro' || pl==='elite' || pl==='allaccess' || window.isMaster===true) return true;
   if (!id) return false;
   if (SUBSCRIPTION_ONLY_MASTERS.indexOf(id) !== -1) return false;
   // Firestore (purchasedMasters, synced at login — follows the member across
@@ -20204,7 +20237,7 @@ function mastersEligible(id){
   if (window.userData && Array.isArray(window.userData.purchasedMasters) && window.userData.purchasedMasters.indexOf(id) !== -1) return true;
   return typeof hasPurchased === 'function' && hasPurchased('master-' + id);
 }
-function eliteDividendsEligible(){ var pl=(window.userData&&window.userData.plan)||'free'; return pl==='elite' || window.isMaster===true; }
+function eliteDividendsEligible(){ var pl=(window.userData&&window.userData.plan)||'free'; return pl==='elite' || pl==='allaccess' || window.isMaster===true; }
 
 var MASTER_DISPLAY_NAMES = {
   reimaster: 'Real Estate Mastery', marketsmaster: 'Trading Mastery',
@@ -22265,7 +22298,7 @@ function earnForItem(it) {
   // For memberships / courses: normal commission tiers
   var cat = it.cat || 'digital';
   if (cat === 'created') return it.price * 0.50; // creator keeps most
-  var rate = (plan === 'pro' || plan === 'elite') ? 0.50
+  var rate = (plan === 'pro' || plan === 'elite' || plan === 'allaccess') ? 0.50
            : (plan === 'basic') ? 0.30 : 0.10;
   return it.price * rate;
 }
@@ -22476,7 +22509,7 @@ window.renderMarketplace = function() {
   if (!wrap) return;
   var plan = (window.userData && window.userData.plan) || 'free';
   var rateLabel = Math.round(gainzRateFor(plan) * 100) + '%';
-  var isPaidPlan = (plan === 'basic' || plan === 'pro' || plan === 'elite');
+  var isPaidPlan = (plan === 'basic' || plan === 'pro' || plan === 'elite' || plan === 'allaccess');
   var s = storeState();
 
   function card(p) {
@@ -26630,6 +26663,7 @@ window.cmLoadLibrary = cmLoadLibrary;
 
 // ── My Account: self-serve membership upgrade/downgrade ──────────────────
 const ACCT_PLAN_META = {
+  allaccess: { label: 'All-Access', price: '$17/mo + usage', color: '#d6b36c' },
   pro:   { label: 'Pro',          price: '$50/mo',    color: '#2E7BFF' },
   elite: { label: 'Elite',        price: '$97/mo',    color: '#a855f7' },
 };
@@ -27745,6 +27779,7 @@ function reiCalc(){
 <link rel="stylesheet" href="assets/financing/financing.css?v=20261204"><script src="assets/financing/financing.js?v=20261204-v2"></script><script src="assets/financing/master-finance.js?v=20261204-live-building"></script>
 <script src="assets/elite-enrollment.js?v=20261123"></script>
 <script src="assets/membership-options.js?v=20261123"></script>
+<script src="assets/all-access.js?v=20261216"></script>
 <script src="assets/member-numbers.js?v=20261123"></script>
 <script src="assets/member-access.js?v=20261124"></script>
 <script src="assets/compensation-share.js?v=20261124"></script>

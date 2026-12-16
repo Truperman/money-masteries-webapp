@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { programBill, usageTotals } from "../billing";
 import { EquityChart, SampleBanner, sourceName } from "../components";
 import { countryName, seedStudents } from "../data";
-import { equityCurve, formatDate, hashString, money, moneyExact, programBillCopy, safeUrl, signedMoney } from "../format";
-import { CandleField, CountUp } from "../motion";
+import { STUDENT_GOAL, equityCurve, formatDate, hashString, money, moneyExact, programBillCopy, safeUrl, signedMoney } from "../format";
+import { CandleField } from "../motion";
 import { answersFromStudent, buildPlan, portfolioLink } from "../recommend";
 import { paidSummary, useStore } from "../store";
 import { useSubject } from "../subject";
@@ -64,13 +64,13 @@ export function Dashboard() {
     event.preventDefault();
     if (!student) return;
     const error = addPayment(student.id, Number(amount));
-    setMessage(error ?? `Recorded ${money(Math.round(Number(amount)))} as extra prepay on this device. Nothing was charged.`);
+    setMessage(error ?? `Recorded ${money(Math.round(Number(amount)))} as an optional extra on this device. Nothing was charged.`);
   }
 
   function applyMonth() {
     if (!student) return;
     const error = recordProgramBill(student.id);
-    setMessage(error ?? `Applied this month's program payment of ${money(due)} to the sample balance. Nothing was charged.`);
+    setMessage(error ?? `Recorded this month's copy-trading share of ${money(due)}. Nothing was charged.`);
   }
 
   return (
@@ -108,13 +108,11 @@ export function Dashboard() {
 
       <section className="panel glass bill-explainer">
         <p className="eyebrow">This month's program payment</p>
-        <p className="desk-num">
-          <CountUp value={due} format={money} />
-        </p>
+        <p className="desk-num">{money(due)}</p>
         <p>{programBillCopy(student.monthlyProfit, summary.left, student.sample)}</p>
-        <p className="fine">The $1,000,000 figure is the program balance being paid down. Enrollment stays off that balance.</p>
+        <p className="fine">The $1,000,000 figure is Money Masteries' share cap. The {money(STUDENT_GOAL)} figure is your goal. Results are not guaranteed.</p>
         <button type="button" className="btn btn-primary" onClick={applyMonth}>
-          Apply {money(due)} to the sample balance
+          Record this month's {money(due)} share
         </button>
       </section>
 
@@ -124,7 +122,7 @@ export function Dashboard() {
             <div>
               <p className="eyebrow">{student.sample ? "Fictional performance" : "No live P&L yet"}</p>
               <p className={student.pnl < 0 ? "desk-num bad" : student.sample && student.pnl > 0 ? "desk-num good" : "desk-num"}>
-                {student.sample ? <CountUp value={student.pnl} format={(value) => signedMoney(Math.round(value))} /> : "$0"}
+                {student.sample ? signedMoney(student.pnl) : "$0"}
               </p>
             </div>
             <p className="fine chart-note">
@@ -138,15 +136,13 @@ export function Dashboard() {
         </section>
 
         <section className="panel glass balance-card">
-          <p className="eyebrow">Program balance</p>
-          <p className="desk-num">
-            <CountUp value={summary.left} format={money} />
-          </p>
-          <p className="fine">of $1,000,000 still to pay down</p>
+          <p className="eyebrow">Share cap still open</p>
+          <p className="desk-num">{money(summary.left)}</p>
+          <p className="fine">of $1,000,000 Money Masteries can share in. Your goal is {money(STUDENT_GOAL)}.</p>
           <div className="meter" aria-hidden="true">
             <span style={{ width: `${Math.max(percent, summary.paid > 0 ? 1.5 : 0)}%` }} />
           </div>
-          <p className="fine">{money(summary.paid)} paid down · this month {money(due)} · prepay any time</p>
+          <p className="fine">{money(summary.paid)} already shared · this month {money(due)} · optional extra anytime</p>
           <form className="pay-form" onSubmit={pay}>
             <div className="chips">
               {QUICK.map((value) => (
@@ -156,11 +152,11 @@ export function Dashboard() {
               ))}
             </div>
             <label className="field">
-              <span>Extra prepay</span>
+              <span>Optional extra toward the share cap</span>
               <input inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value.replace(/[^\d]/g, ""))} />
             </label>
             <button className="btn btn-primary btn-block" type="submit">
-              Record sample prepay
+              Record sample extra
             </button>
             {message ? <p className="fine">{message}</p> : null}
           </form>
@@ -206,10 +202,10 @@ export function Dashboard() {
         <section className="panel glass usage-card">
           <p className="eyebrow">AI usage · separate from the program</p>
           <p className="desk-num">
-            <CountUp value={usage.billed} format={moneyExact} />
+            {moneyExact(usage.billed)}
           </p>
           <p>
-            Sample cost {moneyExact(usage.cost)} times a {state.aiMarkup}× markup. Your margin on this student is {moneyExact(usage.margin)}. This line does not reduce the $1,000,000 balance.
+            Sample cost {moneyExact(usage.cost)} times a {state.aiMarkup}× markup. The margin on this sample is {moneyExact(usage.margin)}. This line is separate from the $1,000,000 share cap.
           </p>
           <ul className="history">
             {student.usage.map((event) => (
@@ -239,7 +235,7 @@ export function Dashboard() {
               </li>
             ))}
           </ul>
-          <p className="fine">Enrollment stays off the $1,000,000 balance. Program months and prepays pay it down. AI usage does not. Nothing here changes a real bill.</p>
+          <p className="fine">The $17 monthly floor, copy-trading share, and usage are separate lines. Nothing here changes a real bill. Results are not guaranteed.</p>
         </section>
       </div>
     </div>

@@ -18,11 +18,15 @@ describe("program bill", () => {
     expect(programBill(50, 1_000_000)).toBe(17);
   });
 
-  it("explains a profit month, a loss, and a paid-down balance", () => {
+  it("explains a profit month, a loss, and a reached share cap", () => {
     expect(programBillCopy(4200, 1_000_000, true)).toContain("$1,260");
     expect(programBillCopy(4200, 1_000_000, true)).toContain("30%");
+    expect(programBillCopy(4200, 1_000_000, true)).toContain("$10,000,000");
+    expect(programBillCopy(4200, 1_000_000, true)).toContain("goal");
+    expect(programBillCopy(4200, 1_000_000, true)).toContain("not guaranteed");
     expect(programBillCopy(-40, 1_000_000, true)).toContain("$17");
-    expect(programBillCopy(4200, 0, true)).toContain("paid down");
+    expect(programBillCopy(4200, 0, true)).toContain("share cap");
+    expect(programBillCopy(4200, 0, true).toLowerCase()).not.toContain("paid down");
   });
 
   it("prices sample students on the same formula", () => {

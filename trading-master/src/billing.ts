@@ -1,6 +1,8 @@
-/** Program balance and AI-usage math. Pure, so the desk and the admin report stay identical. */
+/** Copy-trading share and AI-usage math. Pure, so the desk and the admin report stay identical.
+ *  PROGRAM_TOTAL is Money Masteries' share cap, not a debt. STUDENT_GOAL is the student's own target. */
 
 export const PROGRAM_TOTAL = 1_000_000;
+export const STUDENT_GOAL = 10_000_000;
 export const ENROLL_FEE = 17;
 export const MONTHLY_FLOOR = 17;
 export const PROFIT_SHARE = 0.3;
@@ -21,7 +23,7 @@ export type ProgramBillParts = {
   cappedByBalance: boolean;
 };
 
-/** This month's program payment: the higher of $17 and 30% of copy-feed profit, capped by what remains. */
+/** This month's copy-trading share: the higher of $17 and 30% of copy-feed profit, capped by share still available. */
 export function programBillParts(monthlyBotProfit: number, remaining: number): ProgramBillParts {
   const profit = Number.isFinite(monthlyBotProfit) ? monthlyBotProfit : 0;
   const share = shareAmount(profit);

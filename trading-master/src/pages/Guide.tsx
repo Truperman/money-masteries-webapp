@@ -474,7 +474,7 @@ export function Guide() {
             <section className="panel glass">
               <p className="kicker">Desk open</p>
               <h1>{you ? `${firstName(you.name)}, the desk is yours.` : "The desk is open."}</h1>
-              <p>The program payment and the AI usage line are separate. The million is the balance you pay down.</p>
+              <p>Copy trading bills the higher of $17 or 30% of that month's profit. Money Masteries' share stops at $1,000,000. The $10,000,000 figure is your goal. Usage is a separate line. Results are not guaranteed.</p>
               <Link className="btn btn-primary btn-lg" to="/dashboard">
                 Go to the desk
               </Link>

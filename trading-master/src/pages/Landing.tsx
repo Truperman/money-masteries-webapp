@@ -3,9 +3,8 @@ import { EquityChart, Orb, Ticker } from "../components";
 import { seedStudents } from "../data";
 import { Earth } from "../Earth";
 import { FloorEnergy } from "../floor";
-import { equityCurve, hashString, money, remainingOf, signedMoney } from "../format";
+import { equityCurve, hashString, money, signedMoney, STUDENT_GOAL } from "../format";
 import { LiveCandles } from "../liveCandles";
-import { CountUp } from "../motion";
 import { useTitle } from "../useTitle";
 
 const maya = seedStudents().find((student) => student.id === "maya")!;
@@ -13,7 +12,6 @@ const maya = seedStudents().find((student) => student.id === "maya")!;
 export function Landing() {
   useTitle("Trading Master");
   const series = equityCurve(hashString(maya.id), maya.pnl);
-  const left = remainingOf(maya.payments);
 
   return (
     <div className="landing">
@@ -55,7 +53,7 @@ export function Landing() {
               <StepIcon name="enroll" />
               <span>01</span>
               <h3>Enroll</h3>
-              <p>$17, once. It opens the intake and stays off the $1,000,000 program balance. This preview records you and charges nothing.</p>
+              <p>$17 a month is the floor, plus usage. This preview records you and charges nothing. Results are not guaranteed.</p>
             </li>
             <li>
               <StepIcon name="voice" />
@@ -67,7 +65,7 @@ export function Landing() {
               <StepIcon name="desk" />
               <span>03</span>
               <h3>Open the desk</h3>
-              <p>David assigns his bot or his manual book. You see the checklist and the balance. If he switches the book, you re-follow yourself.</p>
+              <p>David assigns his bot or his manual book. You see the checklist and your goal. If he switches the book, you re-follow yourself.</p>
             </li>
           </ol>
           <p className="flow-note">
@@ -82,7 +80,7 @@ export function Landing() {
             <p className="kicker">Sample desk</p>
             <h2>A picture of the book. Not a live result.</h2>
             <p className="lede">
-              Maya Chen is a fictional student. The curve, the P&amp;L, and the balance left are made up so you can see the desk before you enroll.
+              Maya Chen is a fictional student. The curve and the P&amp;L are a fixed sample so you can see the desk before you enroll. They do not tick up. Results are not guaranteed.
             </p>
             <Link to="/dashboard?sample=maya" className="text-link">
               Open Maya's desk
@@ -99,16 +97,12 @@ export function Landing() {
             <EquityChart values={series} tone="up" />
             <div className="desk-meta">
               <div>
-                <p className="eyebrow">Illustrative P&amp;L</p>
-                <p className="desk-num good">
-                  <CountUp value={maya.pnl} format={(value) => signedMoney(Math.round(value))} />
-                </p>
+                <p className="eyebrow">Sample P&amp;L · not live</p>
+                <p className="desk-num good">{signedMoney(maya.pnl)}</p>
               </div>
               <div>
-                <p className="eyebrow">Balance left</p>
-                <p className="desk-num">
-                  <CountUp value={left} format={money} />
-                </p>
+                <p className="eyebrow">Student goal</p>
+                <p className="desk-num">{money(STUDENT_GOAL)}</p>
               </div>
             </div>
             <p className="fine">Maya Chen · Singapore · not a real student and not a live result.</p>
@@ -121,33 +115,30 @@ export function Landing() {
         <div className="wrap">
           <div className="section-head">
             <p className="kicker">Pricing</p>
-            <h2>A small door. A balance you pay down.</h2>
+            <h2>A small monthly floor. A goal you set.</h2>
           </div>
           <div className="price-grid">
             <article className="price-card glass lift">
               <p className="eyebrow">Enrollment</p>
               <p className="price-figure">$17</p>
-              <p className="price-unit">once</p>
+              <p className="price-unit">per month, plus usage</p>
               <ul>
                 <li>Opens the intake and your desk</li>
-                <li>Separate from the program balance</li>
+                <li>The monthly floor. Usage is billed on its own line</li>
                 <li>In this preview, the button records you and charges $0</li>
               </ul>
             </article>
             <article className="price-card feature glass lift">
-              <p className="eyebrow">Copy-trading program</p>
-              <p className="price-figure">$1,000,000</p>
-              <p className="price-unit">total balance</p>
+              <p className="eyebrow">Copy trading</p>
+              <p className="price-figure">$10,000,000</p>
+              <p className="price-unit">your goal</p>
               <ul>
-                <li>Each month: the higher of $17 and 30% of copy-feed profit</li>
+                <li>Each month: the higher of $17 and 30% of that month's copy-trading profit</li>
                 <li>A down month still bills the $17 floor</li>
-                <li>Prepay any extra amount, any time</li>
-                <li>A program balance to pay down, shown at full scale</li>
+                <li>Money Masteries' total share stops at $1,000,000 per student</li>
+                <li>The $10,000,000 figure is your goal, not a balance you owe</li>
               </ul>
-              <div className="meter" aria-hidden="true">
-                <span style={{ width: "8%" }} />
-              </div>
-              <p className="fine">Early payments barely move a balance this size. That is the scale, shown honestly.</p>
+              <p className="fine">Results are not guaranteed. Sample P&amp;L on this page is a fixed picture, not a live counter.</p>
             </article>
             <article className="price-card glass lift">
               <p className="eyebrow">AI usage</p>
@@ -155,7 +146,7 @@ export function Landing() {
               <p className="price-unit">cost, by default</p>
               <ul>
                 <li>Voice, chat, and metered tools on their own line</li>
-                <li>Does not pay down the $1,000,000 balance</li>
+                <li>Billed at provider cost times the admin markup</li>
                 <li>David sets the markup. This preview starts at 2×</li>
               </ul>
             </article>

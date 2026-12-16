@@ -4,7 +4,7 @@ import { programBill, shareAmount, usageTotals } from "../billing";
 import { SampleBanner, SourceToggle, sourceName } from "../components";
 import { DEFAULT_LINKS, LINK_FIELDS, countryName } from "../data";
 import { money, moneyExact, signedMoney } from "../format";
-import { CountUp, useReducedMotion } from "../motion";
+import { useReducedMotion } from "../motion";
 import { answersFromStudent, buildPlan } from "../recommend";
 import { paidSummary, useStore } from "../store";
 import type { CopySource } from "../types";
@@ -54,26 +54,26 @@ export function Admin() {
           />
         </label>
         <p className="fine">
-          Students are billed sample AI cost times this multiplier. The default is 2×. That line does not pay down the $1,000,000 program balance.
+          Students are billed sample AI cost times this multiplier. The default is 2×. That line is separate from the $1,000,000 copy-trading share cap.
         </p>
       </div>
       <dl className="stat-row usage-totals">
         <div>
           <dt>Your cost</dt>
           <dd>
-            <CountUp value={usageCost} format={moneyExact} />
+            {moneyExact(usageCost)}
           </dd>
         </div>
         <div>
           <dt>Billed to students</dt>
           <dd>
-            <CountUp value={usageBilled} format={moneyExact} />
+            {moneyExact(usageBilled)}
           </dd>
         </div>
         <div>
           <dt>Usage profit</dt>
           <dd>
-            <CountUp value={usageProfit} format={moneyExact} />
+            {moneyExact(usageProfit)}
           </dd>
         </div>
       </dl>
@@ -194,7 +194,7 @@ export function Admin() {
       <section className="section tight">
         <div className="section-head">
           <p className="kicker">Students</p>
-          <h2>Route, book, and balance.</h2>
+          <h2>Route, book, and goal.</h2>
         </div>
         <div className="student-list">
           <div className="student-row head-row">

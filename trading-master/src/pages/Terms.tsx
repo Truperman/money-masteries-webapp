@@ -19,7 +19,7 @@ export function Terms() {
       </p>
       <h2>The $1,000,000 figure</h2>
       <p>
-        The copy-trading program is a $1,000,000 balance the student pays down. Each month the program payment is the higher of $17 and 30% of what the copy feed made that month. A month with no profit, or a loss, still bills the $17 floor. Prepay is allowed and also reduces the balance. That balance is a program figure. It is not a profit target, a brokerage balance, or capital promised to you. Enrollment at $17 is a separate fee and does not reduce the program balance. AI usage — voice, chat, and metered tools — is billed on its own line at cost times a markup David sets, and it does not reduce the program balance. This preview does not charge any of these amounts.
+        Each month the copy-trading bill is the higher of $17 and 30% of what the copy feed made that month. A month with no profit, or a loss, still bills the $17 floor. Money Masteries' total share stops at $1,000,000 per student. The $10,000,000 figure is the student's own goal. It is not a balance owed, a brokerage balance, or capital promised to you. An optional extra payment counts toward the share cap. AI usage — voice, chat, and metered tools — is billed on its own line at cost times a markup David sets. This preview does not charge any of these amounts. Results are not guaranteed.
       </p>
       <h2>Your account stays yours</h2>
       <p>
