@@ -31,7 +31,7 @@ export function Terms() {
       </p>
       <h2>Affiliate disclosure</h2>
       <p>
-        Links to exchanges, brokers, software, and prop firms may be affiliate or invite links. Money Masteries may earn a commission if you open an account or buy a plan through them, at no extra charge to you. That is a material connection and it is shown next to the links, not only here. Every link in this preview is a placeholder.
+        Links to exchanges, brokers, software, and prop firms may be affiliate or invite links. Money Masteries may earn a commission if you open an account or buy a plan through them, at no extra charge to you. That is a material connection and it is shown next to the links, not only here.
       </p>
       <h2>Prop firms are a different track</h2>
       <p>
@@ -44,10 +44,6 @@ export function Terms() {
       <h2>Sample data</h2>
       <p>
         Names, emails, profits, and share figures for Maya Chen, Andre Silva, and the other desks are fictional. They exist so the interface can be reviewed. Emails end in sample.tradingmaster.test. Nothing is a real customer record.
-      </p>
-      <h2>Voice</h2>
-      <p>
-        The orb in the intake is a visual placeholder. It does not record audio. A future guide, if one is added, should fill the same five answers and then read this same rules table. It should not invent a venue.
       </p>
       <p>
         <Link to="/">Back to Trading Master</Link>
