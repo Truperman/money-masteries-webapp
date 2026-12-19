@@ -1,17 +1,21 @@
 import { Link } from "react-router-dom";
 import { EquityChart, Orb, Ticker } from "../components";
+import { ControlCenter } from "../ControlCenter";
 import { seedStudents } from "../data";
 import { Earth } from "../Earth";
 import { FloorEnergy } from "../floor";
-import { equityCurve, GOAL_DISCLAIMER, hashString, money, programPaid } from "../format";
-import { STUDENT_AI_LINE } from "../journey";
+import { equityCurve, hashString, money, programPaid } from "../format";
+import { useT } from "../lang";
 import { LiveCandles } from "../liveCandles";
+import { useStageNames } from "../Stages";
 import { useTitle } from "../useTitle";
 
 const maya = seedStudents().find((student) => student.id === "maya")!;
 
 export function Landing() {
   useTitle("Trading Master");
+  const t = useT();
+  const stages = useStageNames();
   const series = equityCurve(hashString(maya.id), maya.pnl);
   const sharePaid = programPaid(maya.payments);
 
@@ -27,20 +31,20 @@ export function Landing() {
             <div className="greet-orb">
               <Orb level={0.22} />
             </div>
-            <p className="greet-bubble">Hi. I'll walk the desk with you.</p>
+            <p className="greet-bubble">{t("Hi. I'll walk the desk with you.", "Hola. Te acompaño en la mesa.", "Oi. Eu acompanho você na mesa.")}</p>
           </div>
-          <h1>Follow the trade.</h1>
+          <h1>{t("Follow the trade.", "Sigue la operación.", "Siga a operação.")}</h1>
           <p className="lede hero-lede">
-            Keep the account. A guided desk for crypto and futures: you enroll, the route matches your country, and the login stays yours.
+            {t("Keep the account. A guided desk for crypto and futures: you enroll, the route matches your country, and the login stays yours.", "La cuenta es tuya. Una mesa guiada para cripto y futuros: te inscribes, la ruta se ajusta a tu país y el acceso siempre es tuyo.", "A conta é sua. Uma mesa guiada para cripto e futuros: você se inscreve, a rota segue o seu país e o acesso continua sendo seu.")}
           </p>
-          <p className="goal-hero">Our goal is to help you reach $10,000,000 with copy trading and bots.</p>
-          <p className="goal-note">{GOAL_DISCLAIMER}</p>
+          <p className="goal-hero">{t("Our goal is to help you reach $10,000,000 with copy trading and bots.", "Nuestra meta es ayudarte a llegar a $10,000,000 con copy trading y bots.", "Nossa meta é ajudar você a chegar a $10,000,000 com copy trading e robôs.")}</p>
+          <p className="goal-note">{t("A goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results.", "Una meta, no una promesa. El trading implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros.", "Uma meta, não uma promessa. O trading envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros.")}</p>
           <div className="hero-actions">
             <Link to="/guide" className="btn btn-primary btn-lg cta-celebrate">
-              Get started
+              {t("Get started", "Empezar", "Começar")}
             </Link>
             <Link to="/dashboard?sample=maya" className="text-link">
-              Preview a sample desk
+              {t("Preview a sample desk", "Ver una mesa de muestra", "Ver uma mesa de amostra")}
             </Link>
           </div>
         </div>
@@ -48,69 +52,128 @@ export function Landing() {
 
       <section className="section" id="method">
         <div className="wrap">
-          <div className="section-head">
-            <p className="kicker">How it works</p>
-            <h2>Three steps. Then the desk.</h2>
+          <div className="initiation-head">
+            <Orb level={0.3} />
+            <div className="section-head">
+              <h2>{t("Your initiation", "Tu iniciación", "Sua iniciação")}</h2>
+              <p className="lede">{t("Three stages, one question at a time. The guide talks you through each one, and you can mute it.", "Tres etapas, una pregunta a la vez. La guía te habla en cada una y puedes silenciarla.", "Três etapas, uma pergunta por vez. O guia fala com você em cada uma, e você pode silenciar.")}</p>
+            </div>
           </div>
           <ol className="steps">
             <li>
-              <StepIcon name="enroll" />
-              <span>01</span>
-              <h3>Enroll</h3>
-              <p>$17, once. It opens the intake and does not count toward our share cap. This preview records you and charges nothing.</p>
+              <StepIcon name="voice" />
+              <span>{t("Stage 1", "Etapa 1", "Etapa 1")}</span>
+              <h3>{stages.setup}</h3>
+              <p>{t("Your country, your experience, what you trade and your budget. Then you open your own account at the venue that fits, with “I did it” and “I'm stuck” buttons on every step.", "Tu país, tu experiencia, qué operas y tu presupuesto. Luego abres tu propia cuenta en la plataforma que te corresponde, con botones de “Listo” y “Me atoré” en cada paso.", "Seu país, sua experiência, o que você opera e seu orçamento. Depois você abre sua própria conta na plataforma certa, com botões de “Pronto” e “Travei” em cada passo.")}</p>
+              <a className="text-link" href="/academy">{t("Learn the basics free", "Aprende lo básico gratis", "Aprenda o básico grátis")}</a>
             </li>
             <li>
-              <StepIcon name="voice" />
-              <span>02</span>
-              <h3>Answer five questions</h3>
-              <p>Talk, or tap a card. The guide speaks. The route still comes from the rules, and you open the venue yourself.</p>
+              <StepIcon name="enroll" />
+              <span>{t("Stage 2", "Etapa 2", "Etapa 2")}</span>
+              <h3>{stages.bot}</h3>
+              <p>{t("A trading bot is a program that follows written rules. You connect it with a key that cannot withdraw money, and you start on paper.", "Un bot de trading es un programa que sigue reglas escritas. Lo conectas con una clave que no puede retirar dinero y empiezas en modo práctica.", "Um robô de trading é um programa que segue regras escritas. Você conecta com uma chave que não pode sacar dinheiro e começa no simulado.")}</p>
+              <p className="fine">{t("Connecting is simulated in this preview.", "La conexión es simulada en esta vista previa.", "A conexão é simulada nesta prévia.")}</p>
             </li>
             <li>
               <StepIcon name="desk" />
-              <span>03</span>
-              <h3>Open the desk</h3>
-              <p>David assigns his bot or his manual book. You see the checklist and your progress toward the $10,000,000 goal. If he switches the book, you re-follow yourself.</p>
+              <span>{t("Stage 3", "Etapa 3", "Etapa 3")}</span>
+              <h3>{stages.master}</h3>
+              <p>{t("Your desk shows the book David assigns you, his bot or his manual trades. It also has your checklist, your journal and a $10,000,000 goal gauge that starts at zero.", "Tu mesa muestra el libro que David te asigna, su bot o sus operaciones manuales. También tiene tu lista de pasos, tu diario y un medidor de la meta de $10,000,000 que empieza en cero.", "Sua mesa mostra o livro que David define para você, o robô dele ou as operações manuais. Também tem sua lista de passos, seu diário e um medidor da meta de $10,000,000 que começa em zero.")}</p>
+              <p className="fine">{t("The journal is still being built.", "El diario todavía está en construcción.", "O diário ainda está em construção.")}</p>
             </li>
           </ol>
           <p className="flow-note">
-            Country comes first, so a US account never sees an offshore copy book. The table picks Bitget, a US spot venue, your own futures broker, or an education hold. Prop firms sit beside that path, never under a copy feed. The next screen is a picture of checkout, and no card is collected. Sample results stay marked as sample.
+            {t("Country comes first, so a US account never sees an offshore copy book. Prop firms sit beside that path, never under a copy feed. Venue links may be affiliate links, and they say so where they appear.", "El país va primero, así una cuenta de EE. UU. nunca ve un libro de copia extranjero. Las firmas de fondeo van aparte y nunca reciben copias. Los enlaces a plataformas pueden ser de afiliado, y se indica donde aparecen.", "O país vem primeiro, então uma conta dos EUA nunca vê um livro de cópia estrangeiro. As mesas proprietárias ficam à parte e nunca recebem cópias. Os links das plataformas podem ser de afiliado, e isso é indicado onde aparecem.")}
           </p>
+        </div>
+      </section>
+
+      <section className="section" id="meet">
+        <div className="wrap">
+          <div className="section-head">
+            <h2>{t("Meet your Trading Master", "Conoce a tu Trading Master", "Conheça seu Trading Master")}</h2>
+            <p className="lede">{t("It watches the tape, follows written rules and stops when you say stop. The engine is being tested on demo accounts and has not been proven.", "Observa el mercado, sigue reglas escritas y se detiene cuando tú lo dices. El motor se está probando en cuentas demo y todavía no está comprobado.", "Ele observa o mercado, segue regras escritas e para quando você manda. O motor está em testes em contas demo e ainda não foi comprovado.")}</p>
+          </div>
+          <div className="caps">
+            <article>
+              <p className="cap-tag">{t("In testing", "En pruebas", "Em testes")}</p>
+              <h3>{t("Order-flow reading", "Lectura del flujo de órdenes", "Leitura do fluxo de ordens")}</h3>
+              <p>{t("Reads where volume traded, who is pressing, and where large orders sit, then marks the levels that matter.", "Lee dónde se negoció volumen, quién presiona y dónde están las órdenes grandes, y marca los niveles que importan.", "Lê onde houve volume, quem está pressionando e onde estão as ordens grandes, e marca os níveis que importam.")}</p>
+            </article>
+            <article>
+              <p className="cap-tag">{t("In testing", "En pruebas", "Em testes")}</p>
+              <h3>{t("Multi-confirmation entries", "Entradas con varias confirmaciones", "Entradas com várias confirmações")}</h3>
+              <p>{t("One signal is never enough. Trend, level and order flow have to agree, or it stays out.", "Una sola señal nunca basta. La tendencia, el nivel y el flujo tienen que coincidir, o no entra.", "Um sinal só nunca basta. Tendência, nível e fluxo precisam concordar, ou ele fica de fora.")}</p>
+            </article>
+            <article>
+              <p className="cap-tag">{t("In testing", "En pruebas", "Em testes")}</p>
+              <h3>{t("Risk controls and kill switch", "Control de riesgo y botón de apagado", "Controle de risco e botão de desligar")}</h3>
+              <p>{t("A hard stop on every entry, a loss limit per trade and per day, and no adding to a losing trade. One button closes everything.", "Un stop fijo en cada entrada, un límite de pérdida por operación y por día, y nunca se suma a una operación perdedora. Un botón cierra todo.", "Um stop fixo em cada entrada, um limite de perda por operação e por dia, e nunca aumenta uma operação perdedora. Um botão fecha tudo.")}</p>
+            </article>
+            <article>
+              <p className="cap-tag">{t("In testing", "En pruebas", "Em testes")}</p>
+              <h3>{t("Paper-first testing", "Primero en modo práctica", "Primeiro no simulado")}</h3>
+              <p>{t("Every setup runs on paper or a demo account before real money is an option.", "Cada estrategia corre en práctica o en una cuenta demo antes de considerar dinero real.", "Cada estratégia roda no simulado ou em conta demo antes de considerar dinheiro real.")}</p>
+            </article>
+            <article>
+              <p className="cap-tag">{t("Planned", "Planeado", "Planejado")}</p>
+              <h3>{t("Trade journal and learning loop", "Diario y ciclo de aprendizaje", "Diário e ciclo de aprendizado")}</h3>
+              <p>{t("Each trade is saved with what the market looked like. Rule changes are tested on paper, and setups that stop working are retired.", "Cada operación se guarda con lo que mostraba el mercado. Los cambios se prueban en práctica y lo que deja de funcionar se retira.", "Cada operação é salva com o que o mercado mostrava. As mudanças são testadas no simulado e o que para de funcionar é retirado.")}</p>
+            </article>
+            <article>
+              <p className="cap-tag">{t("Planned", "Planeado", "Planejado")}</p>
+              <h3>{t("Chart-screenshot review", "Revisión de capturas de gráficos", "Análise de capturas de gráficos")}</h3>
+              <p>{t("Send a chart. It marks key levels and lays out a case for up and a case for down. It never promises a direction.", "Envía un gráfico. Marca los niveles clave y explica un caso de subida y uno de bajada. Nunca promete una dirección.", "Envie um gráfico. Ele marca os níveis-chave e mostra um cenário de alta e um de baixa. Nunca promete uma direção.")}</p>
+            </article>
+          </div>
+          <p className="today">
+            <b>{t("What works today:", "Lo que funciona hoy:", "O que funciona hoje:")}</b> {t("the guided setup, the route for your country, the checklist and a sample desk. No live trades are placed from this site.", "la configuración guiada, la ruta para tu país, la lista de pasos y una mesa de muestra. Este sitio no hace operaciones reales.", "a configuração guiada, a rota para o seu país, a lista de passos e uma mesa de amostra. Este site não faz operações reais.")}
+          </p>
+        </div>
+      </section>
+
+      <section className="section" id="control">
+        <div className="wrap">
+          <div className="section-head">
+            <h2>Master Control Center</h2>
+            <p className="lede">{t("Chart, bot, journal and broker on one screen. Expand any pane.", "Gráfico, bot, diario y bróker en una sola pantalla. Amplía cualquier panel.", "Gráfico, robô, diário e corretora em uma só tela. Amplie qualquer painel.")}</p>
+          </div>
+          <ControlCenter />
         </div>
       </section>
 
       <section className="section" id="sample">
         <div className="wrap desk-showcase">
           <div>
-            <p className="kicker">Sample desk</p>
-            <h2>A picture of the book. Not a live result.</h2>
+            <h2>{t("A picture of the book. Not a live result.", "Una imagen del libro. No es un resultado real.", "Uma imagem do livro. Não é um resultado real.")}</h2>
             <p className="lede">
-              Maya Chen is a fictional student. The curve, the profit, and our share are made up so you can see the desk before you enroll.
+              {t("Maya Chen is a fictional student. The curve, the profit, and our share are made up so you can see the desk before you enroll.", "Maya Chen es una estudiante ficticia. La curva, la ganancia y nuestra parte son inventadas para que veas la mesa antes de inscribirte.", "Maya Chen é uma aluna fictícia. A curva, o lucro e a nossa parte são inventados para você ver a mesa antes de se inscrever.")}
             </p>
             <Link to="/dashboard?sample=maya" className="text-link">
-              Open Maya's desk
+              {t("Open Maya's desk", "Abrir la mesa de Maya", "Abrir a mesa da Maya")}
             </Link>
           </div>
-          <aside className="desk glass lift" aria-label="Sample desk preview">
+          <aside className="desk glass lift" aria-label={t("Sample desk", "Mesa de muestra", "Mesa de amostra")}>
             <div className="desk-top">
               <div>
-                <p className="eyebrow">Sample desk</p>
-                <p className="desk-title">David's bot</p>
+                <p className="eyebrow">{t("Sample desk", "Mesa de muestra", "Mesa de amostra")}</p>
+                <p className="desk-title">{t("David's bot", "El bot de David", "O robô do David")}</p>
               </div>
-              <span className="pill">Fictional</span>
+              <span className="pill">{t("Fictional", "Ficticio", "Fictício")}</span>
             </div>
             <EquityChart values={series} tone="up" />
             <div className="desk-meta">
               <div>
-                <p className="eyebrow">Sample profit · $10M goal</p>
+                <p className="eyebrow">{t("Sample profit · $10M goal", "Ganancia de muestra · meta $10M", "Lucro de amostra · meta $10M")}</p>
                 <p className="desk-num good">{money(maya.pnl)}</p>
               </div>
               <div>
-                <p className="eyebrow">Our share paid</p>
+                <p className="eyebrow">{t("Our share paid", "Nuestra parte pagada", "Nossa parte paga")}</p>
                 <p className="desk-num">{money(sharePaid)}</p>
-                <p className="fine">of the $1M cap · sample</p>
+                <p className="fine">{t("of the $1M cap · sample", "del tope de $1M · muestra", "do teto de $1M · amostra")}</p>
               </div>
             </div>
-            <p className="fine">Maya Chen · Singapore · not a real student and not a live result.</p>
+            <p className="fine">{t("Maya Chen · Singapore · not a real student and not a live result.", "Maya Chen · Singapur · no es una estudiante real ni un resultado real.", "Maya Chen · Singapura · não é uma aluna real nem um resultado real.")}</p>
           </aside>
         </div>
         <Ticker />
@@ -119,45 +182,51 @@ export function Landing() {
       <section className="section" id="pricing">
         <div className="wrap">
           <div className="section-head">
-            <p className="kicker">Pricing</p>
-            <h2>A $10,000,000 goal. A share with a cap.</h2>
+            <h2>{t("A $10,000,000 goal. A share with a cap.", "Una meta de $10,000,000. Una parte con tope.", "Uma meta de $10,000,000. Uma parte com teto.")}</h2>
           </div>
           <div className="price-grid">
             <article className="price-card glass lift">
-              <p className="eyebrow">Enrollment</p>
+              <p className="eyebrow">{t("Enrollment", "Inscripción", "Inscrição")}</p>
               <p className="price-figure">$17</p>
-              <p className="price-unit">once</p>
+              <p className="price-unit">{t("once", "una vez", "uma vez")}</p>
               <ul>
-                <li>Opens the intake and your desk</li>
-                <li>Separate from the monthly share</li>
-                <li>In this preview, the button records you and charges $0</li>
+                <li>{t("Opens the intake and your desk", "Abre la configuración y tu mesa", "Abre a configuração e a sua mesa")}</li>
+                <li>{t("Separate from the monthly share", "Aparte de la parte mensual", "Separada da parte mensal")}</li>
+                <li>{t("In this preview, the button records you and charges $0", "En esta vista previa, el botón te registra y cobra $0", "Nesta prévia, o botão registra você e cobra $0")}</li>
               </ul>
             </article>
             <article className="price-card feature glass lift">
-              <p className="eyebrow">Goal</p>
+              <p className="eyebrow">{t("Goal", "Meta", "Meta")}</p>
               <p className="price-figure">$10,000,000</p>
-              <p className="price-unit">a goal</p>
+              <p className="price-unit">{t("a goal", "una meta", "uma meta")}</p>
               <ul>
-                <li>Our goal is to help you reach $10,000,000 with copy trading and bots</li>
-                <li>Each month: the higher of $17 and 30% of that month's copy-trading profit</li>
-                <li>A month with no profit still bills $17, until the cap</li>
-                <li>Our total share is capped at $1,000,000. After that you keep 100%</li>
-                <li>Prepay is allowed</li>
+                <li>{t("Our goal is to help you reach $10,000,000 with copy trading and bots", "Nuestra meta es ayudarte a llegar a $10,000,000 con copy trading y bots", "Nossa meta é ajudar você a chegar a $10,000,000 com copy trading e robôs")}</li>
+                <li>{t("Each month: the higher of $17 or 30% of that month's copy-trading profit", "Cada mes: lo que sea mayor, $17 o el 30% de la ganancia de copy trading de ese mes", "Cada mês: o que for maior, $17 ou 30% do lucro de copy trading daquele mês")}</li>
+                <li>{t("A month with no profit still bills $17, until the cap", "Un mes sin ganancia igual cobra $17, hasta el tope", "Um mês sem lucro ainda cobra $17, até o teto")}</li>
+                <li>{t("Our total share is capped at $1,000,000. After that you keep 100%", "Nuestra parte total tiene un tope de $1,000,000. Después te quedas con el 100%", "Nossa parte total tem teto de $1,000,000. Depois você fica com 100%")}</li>
+                <li>{t("Prepay is allowed", "Puedes pagar por adelantado", "Você pode pagar adiantado")}</li>
               </ul>
-              <p className="goal-note">{GOAL_DISCLAIMER}</p>
+              <p className="goal-note">{t("A goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results.", "Una meta, no una promesa. El trading implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros.", "Uma meta, não uma promessa. O trading envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros.")}</p>
             </article>
             <article className="price-card glass lift">
-              <p className="eyebrow">AI usage</p>
-              <p className="price-unit">Separate</p>
+              <p className="eyebrow">{t("AI usage", "Uso de IA", "Uso de IA")}</p>
+              <p className="price-unit">{t("Separate", "Aparte", "À parte")}</p>
               <ul>
-                <li>{STUDENT_AI_LINE}</li>
-                <li>It does not count toward the $1,000,000 cap</li>
+                <li>{t("AI usage is billed separately based on what you use.", "El uso de IA se cobra aparte según lo que uses.", "O uso de IA é cobrado à parte conforme o que você usar.")}</li>
+                <li>{t("It does not count toward the $1,000,000 cap", "No cuenta para el tope de $1,000,000", "Não conta para o teto de $1,000,000")}</li>
               </ul>
             </article>
           </div>
+          <aside className="cross-link">
+            <div>
+              <h3>All-Access · $17{t("/mo + usage", "/mes + uso", "/mês + uso")}</h3>
+              <p>{t("Opens every Money Masteries agent and tool, including the Trading Master workspace. Copy trading keeps the terms above.", "Abre todos los agentes y herramientas de Money Masteries, incluido el espacio de Trading Master. El copy trading mantiene los términos de arriba.", "Abre todos os agentes e ferramentas da Money Masteries, incluindo o espaço do Trading Master. O copy trading mantém os termos acima.")}</p>
+            </div>
+            <a className="btn btn-ghost" href="/pricing">{t("See All-Access", "Ver All-Access", "Ver All-Access")}</a>
+          </aside>
           <div className="closing">
             <Link to="/guide" className="btn btn-primary btn-lg cta-celebrate">
-              Get started
+              {t("Get started", "Empezar", "Começar")}
             </Link>
           </div>
         </div>
@@ -166,18 +235,17 @@ export function Landing() {
       <section className="section tight">
         <div className="wrap">
           <div className="section-head">
-            <p className="kicker">From the desk</p>
-            <h2>Student stories will land here.</h2>
-            <p className="lede narrow">These frames are empty on purpose. This preview does not invent quotes, followers, or results.</p>
+            <h2>{t("Student stories will land here.", "Aquí irán las historias de estudiantes.", "As histórias dos alunos ficarão aqui.")}</h2>
+            <p className="lede narrow">{t("These frames are empty on purpose. This preview does not invent quotes, followers, or results.", "Estos espacios están vacíos a propósito. Esta vista previa no inventa citas, seguidores ni resultados.", "Estes espaços estão vazios de propósito. Esta prévia não inventa citações, seguidores nem resultados.")}</p>
           </div>
           <div className="slot-grid">
             {["01", "02", "03"].map((slot) => (
               <article className="slot" key={slot}>
-                <p className="eyebrow">Story slot {slot}</p>
+                <p className="eyebrow">{t("Story slot", "Espacio", "Espaço")} {slot}</p>
                 <p className="slot-mark" aria-hidden="true">
                   “ ”
                 </p>
-                <p>A real note from a student can replace this frame. It is not a testimonial today.</p>
+                <p>{t("A real note from a student can replace this frame. It is not a testimonial today.", "Una nota real de un estudiante puede ocupar este espacio. Hoy no es un testimonio.", "Uma nota real de um aluno pode ocupar este espaço. Hoje não é um depoimento.")}</p>
               </article>
             ))}
           </div>

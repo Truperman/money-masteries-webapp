@@ -38,3 +38,7 @@ On moneymasteries.com this app is built with base `/trading-master/` and served 
 - Read-only exchange adapters for Bitget, Kraken, and Coinbase, with Tradovate as a stub
 - Live voice: set `VITE_MM_SPEAK_URL` to the Money Masteries `/funnel-speak` endpoint. Optional `VITE_MM_VOICE_ID`. Optional `VITE_MM_ASK_AI_URL` plus `VITE_MM_ID_TOKEN` for `askAI`. With those unset, the guide uses browser speech and the rules in `buildPlan()`.
 - Hero Earth: set `VITE_EARTH_SPLINE_URL` to a `.splinecode` URL and rebuild. That loads the scene with the earth, clouds, and halo object ids. With it unset, the hero uses the built-in globe.
+
+## Admin preview
+
+`/trading-master/admin` shows cost and billing figures that members must not see, so the public build leaves it out. Use `npm run dev`, or build with `VITE_TM_ADMIN=1` for a private deploy.

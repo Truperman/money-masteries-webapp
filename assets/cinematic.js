@@ -16,7 +16,7 @@
     const backdrop = document.createElement('div');
     backdrop.id = 'mmCityBackdrop';
     backdrop.setAttribute('aria-hidden', 'true');
-    backdrop.innerHTML = '<video id="mmCityVideo" muted loop playsinline preload="none" poster="assets/videos/city-flight-poster.jpg" tabindex="-1" disablepictureinpicture></video><div class="mm-city-shade"></div><div class="mm-city-grain"></div>';
+    backdrop.innerHTML = '<video id="mmCityVideo" muted loop playsinline preload="none" poster="/assets/videos/city-flight-poster.jpg" tabindex="-1" disablepictureinpicture></video><div class="mm-city-shade"></div><div class="mm-city-grain"></div>';
     body.prepend(backdrop);
     body.classList.add('mm-cinematic');
     const video = document.getElementById('mmCityVideo');
@@ -27,7 +27,7 @@
       if (!parent) return;
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'mm-motion-toggle' + (compact ? ' mm-motion-menu' : '');
+      button.className = 'mm-motion-toggle notranslate' + (compact ? ' mm-motion-menu' : '');
       button.setAttribute('aria-controls', 'mmCityVideo');
       button.addEventListener('click', () => {
         if (unavailable) {
@@ -47,20 +47,15 @@
       addToggle(head);
     }
     addToggle(document.querySelector('.mm-header-actions-panel'), true);
-    const landing = document.getElementById('mmFunnelWrap');
-    if (landing) {
-      const holder = document.createElement('div');
-      holder.className = 'mm-public-motion';
-      landing.prepend(holder);
-      addToggle(holder);
-      const soundControls = landing.querySelector('.mmf-controls');
-      if (soundControls) holder.append(soundControls);
-    }
+    // The homepage hero owns the pause control, next to the motion it stops.
+    addToggle(document.querySelector('[data-motion-slot]'));
+    const tr = (text) => window.rvTranslate?.(text) ?? text;
+    document.addEventListener('rv:lang', () => labels());
     function labels() {
       buttons.forEach(button => {
-        button.innerHTML = '<span aria-hidden="true">' + (paused ? '▷' : 'Ⅱ') + '</span> ' + (unavailable ? 'Retry city view' : paused ? 'Play motion' : 'Pause motion');
+        button.innerHTML = '<span aria-hidden="true">' + (paused ? '▷' : 'Ⅱ') + '</span> ' + tr(unavailable ? 'Retry city view' : paused ? 'Play motion' : 'Pause motion');
         button.setAttribute('aria-pressed', String(!paused));
-        button.setAttribute('aria-label', unavailable ? 'Retry the city background video' : paused ? 'Play background video and animation' : 'Pause background video and animation');
+        button.setAttribute('aria-label', tr(unavailable ? 'Retry the city background video' : paused ? 'Play background video and animation' : 'Pause background video and animation'));
       });
     }
     function update() {
@@ -72,7 +67,7 @@
         return;
       }
       if (!loaded) {
-        video.src = matchMedia('(max-width: 600px)').matches ? 'assets/videos/city-flight-mobile.mp4' : 'assets/videos/city-flight.mp4';
+        video.src = matchMedia('(max-width: 600px)').matches ? '/assets/videos/city-flight-mobile.mp4' : '/assets/videos/city-flight.mp4';
         video.load();
         loaded = true;
       }

@@ -27,12 +27,14 @@ import {
   signupFor,
   signupName,
   spokenFor,
+  stageFor,
   stepProgress,
   type CopyPick,
   type Journey,
   type ToolId,
 } from "../journey";
 import { ConfettiBurst, GoalRing } from "../motion";
+import { StageBar } from "../Stages";
 import { buildPlan, checklistFor, draftReady } from "../recommend";
 import { useStore } from "../store";
 import { useTitle } from "../useTitle";
@@ -181,6 +183,7 @@ export function Guide() {
       </div>
     <div className="wrap page guide journey-foreground">
       <ConfettiBurst burst={burst} />
+      <StageBar current={stageFor(step?.kind ?? "welcome")} />
       <div className="journey-bar">
         <p className="progress">
           {progress.label}
@@ -378,6 +381,9 @@ export function Guide() {
             <ul className="plain-list">
               <li>{check.detail}</li>
               <li>You open the account. The login stays yours.</li>
+              <li>
+                New to this? <a href="/academy">The Academy lessons are free</a>.
+              </li>
             </ul>
             <div className="row-actions">
               {signup ? (
@@ -410,9 +416,10 @@ export function Guide() {
 
         {step?.kind === "api" ? (
           <section className="panel glass">
-            <p className="kicker">Read-only connection</p>
+            <p className="kicker">Your trading bot</p>
             <h1>Let the desk see. Not move.</h1>
             <p>A read-only key lets us see your balance and trades. It cannot withdraw, transfer, or place an order. This preview simulates the test and does not send the key anywhere.</p>
+            <p>Start with a paper or demo account. Real money is a later decision, and it is yours.</p>
             <label className="field">
               <span>API key</span>
               <input value={apiKey} onChange={(event) => setApiKey(event.target.value)} autoComplete="off" spellCheck={false} />

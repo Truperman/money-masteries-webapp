@@ -1,0 +1,131 @@
+/* Homepage: charcoal, gold and soft white over the city footage. */
+#landingScreen{--rv-font:"Outfit",system-ui,sans-serif;--rv-ink:#f6f1e7;--rv-focus:#ffe7a8;--rv-radius:8px;--rv-head:rgba(17,16,15,.86);--rv-head-ink:#f6f1e7;--rv-head-line:1px solid rgba(230,195,124,.25);--rv-logo:#e6c37c;--rv-hover:rgba(230,195,124,.14);--rv-panel:#1b1917;--rv-panel-ink:#f6f1e7;--rv-panel-line:1px solid #453c2b;--rv-btn:#e6c37c;--rv-btn-ink:#1a1408;--rv-btn-radius:99px;--rv-foot:#11100f;--rv-foot-ink:#d8d0c2;
+ --pc-bg:#1b1917;--pc-ink:#f6f1e7;--pc-line:#3d372e;--pc-line-strong:#7c6d52;--pc-free:#8fd6ab;--pc-free-ink:#0c2416;
+ background:none!important;font-family:var(--rv-font);color:var(--rv-ink)}
+#landingScreen .rv-head{background:rgba(17,16,15,.88)!important;backdrop-filter:blur(14px)}
+.hm{position:relative;z-index:2;font-size:1.06rem;line-height:1.55}
+.hm *{box-sizing:border-box}
+.hm h1,.hm h2,.hm h3{margin:0;font-family:var(--rv-font);text-wrap:balance;color:inherit}
+.hm h2{font-size:clamp(1.8rem,3.6vw,2.9rem);line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.hm p{text-wrap:pretty}
+.hm a{color:inherit}
+.hm section{scroll-margin-top:80px}
+.hm-split ul,.hm-agent ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.hm li svg{flex:none;margin-top:4px}
+.hm-split li,.hm-agent li{display:flex;gap:11px}
+.hm-lead{max-width:60ch;margin:14px 0 0;color:#dcd4c6}
+
+.hm-hero{min-height:calc(100svh - 68px);display:grid;align-content:center;justify-items:center;text-align:center;padding:clamp(32px,5vh,64px) 20px 0;background:linear-gradient(rgba(17,16,15,.5),rgba(17,16,15,.34) 45%,rgba(17,16,15,.96))}
+.hm-hero h1{font-size:clamp(2.5rem,6.2vw,5.1rem);line-height:1.02;font-weight:600;letter-spacing:-.035em;max-width:17ch}
+.hm-hero h1 span,.hm-hero h1 em{display:block;font-style:normal}
+.hm-hero h1 em{color:#f0cf8a}
+.hm-sub{max-width:56ch;margin:20px auto 0;font-size:clamp(1.05rem,1.5vw,1.22rem);color:#f2ecdf;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.hm-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:26px 0 0}
+.hm-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:99px;border:1.5px solid rgba(246,241,231,.6);background:rgba(17,16,15,.5);text-decoration:none;font-weight:600;transition:transform .18s,background .18s}
+.hm-btn:hover{transform:translateY(-2px);background:rgba(17,16,15,.8)}
+.hm a.hm-btn-gold{background:#e6c37c;border-color:#e6c37c;color:#1a1408}
+.hm a.hm-btn-gold:hover{background:#f4d795}
+.hm-fine{margin:14px 0 0;font-size:.95rem;color:#e4dccd}
+.hm-doors{display:flex;justify-content:center;align-items:flex-end;gap:clamp(12px,2.6vw,34px);margin-top:clamp(26px,5vh,52px);width:100%;max-width:820px}
+.hm-door{flex:1;display:flex;flex-direction:column;text-decoration:none;border-radius:999px 999px 0 0;overflow:hidden;padding:clamp(30px,5vw,58px) 12px 18px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;animation:hmGlow 6s ease-in-out infinite alternate}
+.hm-door:hover{transform:translateY(-8px)}
+.hm-door svg{width:100%;height:auto;max-height:110px}
+.hm-door-name{font-weight:700;margin-top:10px;font-size:clamp(.9rem,1.5vw,1.12rem)}
+.hm-door-trading{background:#0a1226;color:#e7efff;--g:46,123,255;font-family:"IBM Plex Mono",ui-monospace,monospace}
+.hm a.hm-door-commerce{background:#fffaf3;color:#1d1216;--g:255,46,126;font-family:"Unbounded",sans-serif;animation-delay:-2s}
+.hm a.hm-door-rei{background:#f1e8d6;color:#1f4a31;--g:143,196,150;font-family:"Bitter",serif;animation-delay:-4s}
+.hm-door{box-shadow:0 -4px 44px rgba(var(--g),.5),inset 0 0 0 2px rgba(var(--g),.75)}
+.hm-door-commerce .hm-door-name{font-size:clamp(.74rem,1.2vw,.95rem)}
+@keyframes hmGlow{to{box-shadow:0 -6px 72px rgba(var(--g),.78),inset 0 0 0 2px rgba(var(--g),1)}}
+.hm-motion{position:absolute;top:calc(100svh - 136px);left:20px}
+.hm-motion .mm-motion-toggle{position:static}
+
+.hm-split,.hm-agents,.hm-how,.hm-pricing,.hm-genie,.hm-community{padding:clamp(60px,7vw,96px) clamp(18px,6vw,96px);background:#151413}
+
+.hm-split-grid{display:grid;grid-template-columns:1fr 1fr;margin-top:40px;max-width:1200px}
+.hm-free,.hm-paid{padding:clamp(26px,4vw,52px)}
+.hm-free{background:#f6f1e7;color:#221f1b;border-radius:24px 0 0 24px}
+.hm-paid{background:#24201a;border:1px solid #5c4d31;border-left:0;border-radius:0 24px 24px 0}
+.hm-split h3{font-size:1.6rem;font-weight:600;margin-bottom:22px}
+.hm-free svg{color:#1f7a45}.hm-paid svg,.hm-paid h3{color:#e6c37c}
+.hm-more{display:inline-flex;align-items:center;min-height:44px;margin-top:22px;font-weight:600;text-underline-offset:5px}
+
+.hm-agents{background:#1b1a18}
+.hm-agent{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);margin-top:36px;max-width:1200px;overflow:hidden}
+.hm-agent:nth-of-type(even) .hm-agent-art{order:2}
+.hm-agent-art{display:grid;place-items:center;padding:30px}
+.hm-agent-art svg{width:min(100%,440px);height:auto}
+.hm-agent-copy{padding:clamp(28px,4vw,56px)}
+.hm-agent h3{font-size:clamp(1.9rem,3.4vw,2.9rem);line-height:1.05;margin:14px 0 12px}
+.hm-agent p{margin:0 0 22px;max-width:56ch}
+.hm-agent-go{display:inline-flex;align-items:center;min-height:50px;margin-top:26px;padding:0 24px;font-weight:700;text-decoration:none;transition:transform .18s}
+.hm-agent-go:hover{transform:translateY(-2px)}
+.hm-agent-trading{background:#060a14;color:#dfe8fb;border-radius:18px;border:1px solid #1f3260}
+.hm-agent-trading .hm-agent-art{background:radial-gradient(circle at 50% 50%,#12306e,#060a14 68%)}
+.hm-agent-trading h3{font-family:"Instrument Serif","Bitter",Georgia,serif;font-weight:400}
+.hm-agent-trading .hm-agent-go{background:#2468e0;color:#fff;border-radius:10px}
+.hm-agent-trading svg{color:#7fb0ff}
+.hm-agent-commerce{background:#fffaf3;color:#1d1216;border-radius:34px;font-family:"Figtree",sans-serif}
+.hm-agent-commerce .hm-agent-art{background:#ffe1ea}
+.hm-agent-commerce h3{font-family:"Unbounded",sans-serif;font-weight:800;font-size:clamp(1.5rem,2.7vw,2.3rem)}
+.hm-agent-commerce .hm-agent-go{background:#c8f31d;color:#1d1216;border-radius:99px}
+.hm-agent-commerce li svg{color:#d3125e}
+.hm-agent-rei{background:#f1e8d6;color:#23362a;border-radius:2px;font-family:"Public Sans",sans-serif}
+.hm-agent-rei .hm-agent-art{background:#e3d3b1}
+.hm-agent-rei h3{font-family:"Bitter",serif;font-weight:700;color:#1f4a31}
+.hm-agent-rei .hm-agent-go{background:#1f4a31;color:#f7f0e0;border-radius:2px}
+.hm-agent-rei li svg{color:#2c5f8a}
+
+.hm-how ol{list-style:none;counter-reset:s;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;max-width:1200px}
+.hm-how li{counter-increment:s;padding:26px 24px 0 0;border-top:2px solid #e6c37c}
+.hm-how li::before{content:counter(s);display:block;font-size:2.6rem;font-weight:300;line-height:1;color:#e6c37c;margin-bottom:16px}
+.hm-how b{display:block;font-weight:600;font-size:1.2rem;line-height:1.25;margin-bottom:8px}
+.hm-how span{color:#d3cbbd}
+.hm-pricing{background:linear-gradient(#151413,#1f1b15)}
+.hm-pricing h2{max-width:27ch;margin:0 auto 36px;text-align:center}
+.hm-terms{max-width:78ch;margin:40px auto 0;color:#d3cbbd;font-size:.97rem}
+.hm-genie{padding-bottom:24px;text-align:center}
+.hm-genie .hm-lead{margin-inline:auto}
+#mmFunnelWrap{z-index:2;background:#151413!important}
+.hm-community{display:grid;grid-template-columns:1fr minmax(0,480px);gap:clamp(36px,6vw,90px);align-items:center;background:#1b1a18}
+.hm-soon{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.hm-soon>span{display:inline-flex;align-items:center;gap:12px;padding:14px 18px;border:1px dashed #7c6d52;border-radius:12px}
+.hm-join{padding:clamp(22px,3vw,36px);border-radius:24px;background:#f6f1e7;color:#221f1b}
+.hm-join h2{font-size:1.7rem}
+.hm-auth-note{margin:14px 0 0;padding:12px 14px;background:#fff0cc;border-radius:10px;font-weight:600}
+
+/* The account form keeps its ids and handlers; these rules only change how it looks here. */
+#landingScreen .auth-box{opacity:1!important;transform:none!important;max-width:none;margin:20px 0 0;padding:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none;color:#221f1b}
+#landingScreen .auth-tabs{background:#e8dfcd;border:0;border-radius:99px}
+#landingScreen .auth-tab{min-height:44px;display:grid;place-items:center;color:#4b4336;border-radius:99px;font-size:.95rem}
+#landingScreen .auth-tab.active{background:#221f1b!important;color:#f6f1e7!important;box-shadow:none}
+#landingScreen .auth-field{background:#fff!important;border:1.5px solid #a89a80!important;color:#221f1b!important;min-height:50px;font-size:1rem}
+#landingScreen .auth-field::placeholder{color:#675d4c!important;opacity:1}
+#landingScreen .auth-field:focus{border-color:#8a6420!important;box-shadow:0 0 0 3px rgba(230,195,124,.5)!important}
+#landingScreen :is(.auth-submit,.google-btn){font-family:inherit}
+#landingScreen .auth-submit{min-height:52px;background:#e6c37c!important;color:#1a1408!important;font-size:1.02rem;border-radius:99px;box-shadow:none!important}
+#landingScreen .auth-submit:hover{background:#efcf8d!important}
+#landingScreen .auth-forgot{color:#4b4336;min-height:40px;font-size:.92rem}
+#landingScreen .auth-error{background:#fde7e4;color:#8d1f14;border-color:#d98a80}
+#landingScreen .auth-divider{max-width:none;color:#5d5342;font-size:.9rem}
+#landingScreen .auth-divider::before,#landingScreen .auth-divider::after{background:#cbbd9f}
+#landingScreen .google-btn{display:flex;width:100%;justify-content:center;min-height:52px;margin-top:10px;border:1.5px solid #a89a80;border-radius:99px;box-shadow:none;background:#fff;color:#221f1b}
+.hm-auth-fine{text-align:center;margin:12px 0 0;font-size:.92rem;color:#4b4336}
+
+@media(max-width:900px){
+ .hm-split-grid,.hm-agent,.hm-community{grid-template-columns:1fr}
+ .hm-free{border-radius:24px 24px 0 0}.hm-paid{border-radius:0 0 24px 24px;border:1px solid #5c4d31;border-top:0}
+ .hm-agent:nth-of-type(even) .hm-agent-art{order:0}
+ .hm-agent-art{padding:22px}.hm-agent-art svg{max-height:170px}
+ .hm-how ol{grid-template-columns:1fr 1fr;row-gap:36px}
+}
+@media(max-width:560px){
+ .hm-hero{align-content:start;padding-top:38px}
+ .hm-cta{width:100%}.hm-btn{flex:1 1 100%}
+ .hm-how ol{grid-template-columns:1fr}
+ .hm-door{padding-inline:6px}
+ .hm-motion{position:static;margin:18px 0}
+}
+
+/* The robot stays, dim enough to read the words in front of it. */
+body:not(.mm-workspace) #mmSiteSplineBg{opacity:.42}

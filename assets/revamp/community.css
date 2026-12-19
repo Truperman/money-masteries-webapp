@@ -1,0 +1,21 @@
+/* Community: indigo evening, chat bubbles. */
+.pg-community{--rv-font:"Bricolage Grotesque",system-ui,sans-serif;--rv-bg:#2a1f6b;--rv-ink:#f4f0ff;--rv-focus:#ffd1f3;--rv-radius:18px;--rv-head:#2a1f6b;--rv-head-ink:#f4f0ff;--rv-head-line:0;--rv-logo:#d7b8ff;--rv-hover:rgba(215,184,255,.2);--rv-panel:#392c8a;--rv-panel-ink:#f4f0ff;--rv-panel-line:0;--rv-btn:#d7b8ff;--rv-btn-ink:#221655;--rv-btn-radius:18px 18px 4px 18px;--rv-foot:#1d1550;--rv-foot-ink:#dcd3ff;font-size:1.1rem}
+.co-hero{padding:clamp(48px,8vw,116px) clamp(18px,8vw,130px) clamp(40px,5vw,64px);max-width:1200px}
+.co-hero h1{font-size:clamp(2.5rem,6.4vw,5.4rem);line-height:1;letter-spacing:-.035em;font-weight:700}
+.co-hero p{max-width:54ch;font-size:1.2rem;margin:24px 0}
+.co-btn{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;background:#d7b8ff;color:#221655;font-weight:700;text-decoration:none;border-radius:22px 22px 4px 22px}
+.co-btn:hover{background:#e6d2ff}
+.co-rooms{display:flex;flex-direction:column;gap:22px;padding:0 clamp(18px,8vw,130px) clamp(60px,8vw,110px);max-width:1200px}
+.co-bubble{width:min(100%,600px);padding:26px 30px;border-radius:30px;background:#392c8a}
+.co-bubble:nth-child(odd){border-bottom-left-radius:5px}
+.co-bubble:nth-child(even){align-self:flex-end;border-bottom-right-radius:5px;background:#f4f0ff;color:#221655}
+.co-bubble h2{display:inline;font-size:1.6rem;letter-spacing:-.02em;margin-right:12px}
+.co-bubble .rv-chip{vertical-align:4px}
+.co-bubble p{margin:12px 0 0}
+.co-bubble a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:inherit;font-weight:700;text-underline-offset:5px}
+.co-discord,.co-whatsapp{outline:2px dashed transparent}
+.co-rules{padding:clamp(44px,6vw,80px) clamp(18px,8vw,130px);background:#ffd1f3;color:#2a1342}
+.co-rules h2{font-size:clamp(1.7rem,3.2vw,2.6rem);letter-spacing:-.025em}
+.co-rules ul{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;font-weight:500;font-size:1.18rem;line-height:1.4}
+.co-rules li{padding-top:16px;border-top:3px solid #2a1342}
+@media(max-width:760px){.co-rules ul{grid-template-columns:1fr}.co-bubble{width:94%;padding:22px}}

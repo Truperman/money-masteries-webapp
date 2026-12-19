@@ -1,0 +1,18 @@
+/* Pricing: a quiet vault. Deep teal, so the gold card is the only bright thing. */
+.pg-pricing{--rv-font:"Outfit",system-ui,sans-serif;--rv-bg:#071a1c;--rv-ink:#e4f1ef;--rv-focus:#8fe3d4;--rv-radius:6px;--rv-head:#071a1c;--rv-head-ink:#e4f1ef;--rv-head-line:1px solid #1d3f42;--rv-logo:#8fe3d4;--rv-hover:rgba(143,227,212,.13);--rv-panel:#0d2729;--rv-panel-ink:#e4f1ef;--rv-panel-line:1px solid #2b5558;--rv-btn:#8fe3d4;--rv-btn-ink:#062022;--rv-btn-radius:6px;--rv-foot:#041214;--rv-foot-ink:#b9d3d0;--pc-bg:#0d2729;--pc-ink:#e4f1ef;--pc-line:#1f4649;--pc-line-strong:#4e8583;--pc-free:#8fe3d4;--pc-free-ink:#062022;background:radial-gradient(ellipse 80% 60% at 30% 30%,#0f3437,#071a1c 70%) no-repeat #071a1c;font-size:1.06rem}
+.pr-hero{max-width:980px;margin:0 auto;padding:clamp(40px,5vw,64px) 20px 20px;text-align:center}
+.pr-hero h1{font-size:clamp(2rem,4vw,3.3rem);font-weight:500;letter-spacing:-.025em;line-height:1.1}
+.pr-hero p{max-width:60ch;margin:18px auto 0;color:#c6dcd9}
+.pr-plans{padding:26px clamp(18px,4vw,56px) 70px}
+.pr-table,.pr-notes{max-width:1200px;margin:0 auto;padding:40px clamp(18px,4vw,56px)}
+.pr-table h2,.pr-notes h2{font-size:1.6rem;font-weight:500;letter-spacing:-.015em}
+.pr-scroll{overflow-x:auto;margin-top:20px}
+.pr-table table{width:100%;min-width:620px;border-collapse:collapse}
+.pr-table th,.pr-table td{padding:15px 14px;text-align:left;border-bottom:1px solid #1f4649;font-weight:400}
+.pr-table thead th{font-weight:600}
+.pr-table thead th:nth-child(3){color:#e6c37c}
+.pr-table td:nth-child(3){background:rgba(230,195,124,.09)}
+.pr-no{color:#9dbbb8}
+.pr-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding-bottom:96px}
+.pr-notes p{color:#c6dcd9;margin:12px 0 0}
+@media(max-width:860px){.pr-notes{grid-template-columns:1fr}}

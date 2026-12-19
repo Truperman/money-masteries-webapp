@@ -1,0 +1,7 @@
+/* Legal: plain reading page. */
+.pg-legal{--rv-font:"Public Sans",system-ui,sans-serif;--rv-bg:#f7f6f3;--rv-ink:#25241f;--rv-focus:#25241f;--rv-radius:4px;--rv-head:#fff;--rv-head-ink:#25241f;--rv-head-line:1px solid #d8d5cc;--rv-hover:#eeece5;--rv-panel:#fff;--rv-panel-ink:#25241f;--rv-panel-line:1px solid #bdb9ad;--rv-btn:#25241f;--rv-btn-ink:#fff;--rv-btn-radius:4px;--rv-foot:#e8e5dc;--rv-foot-ink:#3a382f}
+.lg{max-width:74ch;margin:0 auto;padding:60px 20px 90px;font-size:1.05rem;line-height:1.65}
+.lg h1{font-size:2.6rem;letter-spacing:-.025em}
+.lg h2{font-size:1.6rem;margin-bottom:14px}
+.lg article{margin-top:50px;padding-top:34px;border-top:1px solid #cbc7ba}
+.lg a{color:inherit}

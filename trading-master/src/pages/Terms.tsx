@@ -27,7 +27,7 @@ export function Terms() {
       </p>
       <h2>Your account stays yours</h2>
       <p>
-        The intended live product routes you to a venue you open yourself. You choose size. You can unfollow or unsubscribe. This preview does not collect API keys, passwords, or card numbers. A later version may ask for a read-only key to compute P&amp;L. It should never ask for a withdrawal permission.
+        The intended live product routes you to a venue you open yourself. You choose size. You can unfollow or unsubscribe. This preview does not send or store API keys, passwords, or card numbers. A later version may ask for a read-only key to compute P&amp;L. It should never ask for a withdrawal permission.
       </p>
       <h2>Affiliate disclosure</h2>
       <p>

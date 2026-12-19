@@ -69,7 +69,7 @@
     return crypto.randomUUID();
   }
   function navigate(route) {
-    if(route==='mastercontrol'){window.showScreen?.('dashboard');return;}
+    if(route==='mastercontrol'){window.showScreen?.('building');return;}
     if(route==='crmproshub'){if(window.mmLaunchCrm)window.mmLaunchCrm();else controlModule.then(()=>window.mmLaunchCrm()).catch(()=>notify('CRM/PROSHUB could not load.'));return;}
     if (route === "saasmaster") {
       window.mmOpenSiteClone?.();
@@ -189,7 +189,7 @@
       wrap.innerHTML = `<div class="mm-hero"><div><div class="mm-eyebrow">INCLUDED WITH ELITE</div><h1>Your business.<br><span>Your agent team.</span></h1><p>Business Automation is included in the $97/month Elite membership, alongside all three niches and 50% direct membership commissions.</p><button class="mm-btn primary" data-mm-action="navigate" data-route="plans">View Elite membership ↗</button></div><div><h2>No extra workspace fee</h2><p>Agent, AI and activated service usage are billed separately. Review rates and set a budget before starting work.</p></div></div>`;
       return;
     }
-    wrap.innerHTML = `<div class="mm-overview"><article><small>Workspace</small><strong>${state.admin ? "Platform admin" : "Active"}</strong><span>${state.connected ? "Paperclip connected" : "Connection setup needed"}</span></article><article><small>Usage this month</small><strong>${money(state.usageCents)}</strong><span>${esc(state.usageLabel || "Provider cost")}</span></article><article><small>Monthly usage budget</small><strong>${money(state.budgetCents)}</strong><span>Billed separately from membership</span></article></div>
+    wrap.innerHTML = `<div class="mm-overview"><article><small>Workspace</small><strong>${state.admin ? "Platform admin" : "Active"}</strong><span>${state.connected ? "Paperclip connected" : "Connection setup needed"}</span></article><article><small>Usage this month</small><strong>${money(state.usageCents)}</strong><span>${esc(state.usageLabel || "Your usage so far")}</span></article><article><small>Monthly usage budget</small><strong>${money(state.budgetCents)}</strong><span>Billed separately from membership</span></article></div>
       ${!state.connected ? '<div class="mm-callout">Your workspace is waiting for its Paperclip connection. You can save goals now; agents can run once the workspace is connected.</div>' : ""}
       <div class="mm-panel"><div class="mm-section-head" style="margin-top:0"><div><h2>What should your team work toward?</h2><p>Describe a useful result. Start with one focused goal.</p></div></div><form id="mmGoalForm" class="mm-form"><label class="full">Goal title<input name="title" required maxlength="140" placeholder="Build a repeatable lead follow-up process"></label><label class="full">Success looks like<textarea name="description" required maxlength="4000" placeholder="What business do you run, who do you serve, and what would a useful outcome be?"></textarea></label><label>Focus<select name="category"><option value="growth">Business growth</option><option value="marketing">Marketing & content</option><option value="operations">Operations</option><option value="research">Customer research</option>${state.admin ? '<option value="platform">Platform improvement</option>' : ""}</select></label><div class="mm-actions" style="align-self:end"><button class="mm-btn primary" type="submit">Save goal & review plan ↗</button></div></form></div>
       <div class="mm-panel"><div class="mm-section-head" style="margin-top:0"><div><h2>Goals & agent work</h2><p>Saved goals stay in draft until you choose Approve & run.</p></div><button class="mm-btn small" data-mm-action="load-work">Refresh</button></div><div id="mmWorkList" class="mm-empty">Loading your workspace…</div></div>
@@ -533,15 +533,15 @@
       }
     });
     const sb = $("#appLayout .sidebar");
-    const controlTab = sb.querySelector("#nav-dashboard");
+    const controlTab = sb.querySelector("#toolsDropdown");
     if (controlTab && !sb.querySelector("#nav-manual")) {
       const manual = document.createElement("button");
       manual.type = "button";
       manual.id = "nav-manual";
-      manual.className = "nav-item master-tool-item mm-primary-nav-item";
-      manual.innerHTML = '<span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-robot"></i></span><span class="nav-item-textcol"><span class="nav-item-label">ROBOT REPORTS</span></span>';
+      manual.className = "nav-item master-tool-item";
+      manual.innerHTML = '<span class="nav-item-icon" aria-hidden="true"><i class="fa-solid fa-robot"></i></span><span class="nav-item-textcol"><span class="nav-item-label">Robot Reports</span></span>';
       manual.onclick = () => window.showScreen("manual");
-      controlTab.after(manual);
+      controlTab.append(manual);
     }
     const close = document.createElement("button");
     close.className = "mm-sidebar-close";
@@ -550,7 +550,7 @@
     close.setAttribute("aria-label", "Close navigation");
     close.dataset.mmAction = "close-menu";
     sb.prepend(close);
-    sb.setAttribute("aria-label", "Masters and Tools");
+    sb.setAttribute("aria-label", "Workspace");
     sb.id = "mmSidebar";
     const open = document.createElement("button");
     open.className = "mm-btn mm-menu-button";
@@ -566,7 +566,7 @@
     bar.setAttribute("aria-label", "Quick navigation");
     bar.hidden = true;
     bar.innerHTML =
-      '<button data-mm-action="navigate" data-route="dashboard"><span>⌂</span>Master Control</button><button data-mm-action="menu"><span>▦</span>Menu</button><button data-mm-action="navigate" data-route="businessautomation"><span>◈</span>Automate</button><button data-mm-action="genie" aria-label="Ask Genie" aria-controls="genieFabPanel" aria-expanded="false"><span>✧</span>Genie</button><button data-mm-action="navigate" data-route="account"><span>◎</span>Account</button>';
+      '<button data-mm-action="navigate" data-route="dashboard"><span>⌂</span>Building</button><button data-mm-action="menu"><span>▦</span>Menu</button><button data-mm-action="navigate" data-route="businessautomation"><span>◈</span>Automate</button><button data-mm-action="genie" aria-label="Ask Genie" aria-controls="genieFabPanel" aria-expanded="false"><span>✧</span>Genie</button><button data-mm-action="navigate" data-route="account"><span>◎</span>Account</button>';
     document.body.append(bar);
     const original = window.toggleSidebar;
     let previousFocus = null;
@@ -612,11 +612,14 @@
         notify("This area is available to the verified administrator.");
         return;
       }
+      // "dashboard" is the six-zone view (assets/revamp/tower.js). "building" and
+      // "manual" open the member's own Master Control workspace.
       const manual = route === "manual";
-      const dashboard = manual || route === "dashboard";
+      const workspace = manual || route === "building";
+      const dashboard = workspace || route === "dashboard";
       show?.(dashboard ? "dashboard" : route);
       if (dashboard) {
-        document.body.dataset.mmDashboard = manual ? "manual" : "building";
+        document.body.dataset.mmDashboard = manual ? "manual" : workspace ? "building" : "home";
         for (const [id,selected] of [["dashboard",!manual],["manual",manual]]) {
           const tab=document.getElementById("nav-"+id);
           tab?.classList.toggle("active",selected);
@@ -626,7 +629,7 @@
         delete document.body.dataset.mmDashboard;
         for(const id of ["dashboard","manual"])document.getElementById("nav-"+id)?.removeAttribute("aria-current");
       }
-      if (dashboard && window.currentUser && !keepBuilding) {
+      if (workspace && window.currentUser && !keepBuilding) {
         controlModule.then(() => window.mmLaunchControl({manual})).catch(() => notify("Master Control could not load."));
       }
       window.scrollTo({ top: 0, behavior: "instant" });

@@ -14,6 +14,7 @@ COPY index.html /usr/share/nginx/html/index.html
 COPY shopify-privacy.html /usr/share/nginx/html/shopify-privacy.html
 COPY compensation.html /usr/share/nginx/html/compensation.html
 COPY surplus-course.html /usr/share/nginx/html/surplus-course.html
+COPY pages /usr/share/nginx/html/pages
 COPY assets /usr/share/nginx/html/assets
 COPY downloads /usr/share/nginx/html/downloads
 COPY --from=trading-master /src/dist /usr/share/nginx/html/trading-master

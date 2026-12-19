@@ -6,6 +6,7 @@ import {
   buildSteps,
   emptyJourney,
   spokenFor,
+  stageFor,
   stepProgress,
 } from "./journey";
 
@@ -28,6 +29,12 @@ describe("guided journey", () => {
     expect(home.some((step) => step.kind === "state")).toBe(true);
     expect(home.some((step) => step.kind === "setup")).toBe(true);
     expect(home.at(-1)?.kind).toBe("celebrate");
+  });
+
+  it("groups every step into setup, trading bot, then Trading Master", () => {
+    const steps = buildSteps({ ...emptyJourney(), country: "US", experience: "new", market: "crypto", budget: "2k-10k", copy: "bot" });
+    const stages = steps.map((step) => stageFor(step.kind));
+    expect(stages.filter((stage, index) => stage !== stages[index - 1])).toEqual(["setup", "bot", "master"]);
   });
 
   it("labels progress and moves one step forward", () => {

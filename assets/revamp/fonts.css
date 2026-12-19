@@ -1,0 +1,8 @@
+/* Self-hosted typefaces, all under the SIL Open Font License (see LICENSES.txt). */
+@font-face{font-family:"Outfit";font-style:normal;font-display:swap;font-weight:100 900;src:url("fonts/outfit-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Unbounded";font-style:normal;font-display:swap;font-weight:200 900;src:url("fonts/unbounded-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Figtree";font-style:normal;font-display:swap;font-weight:300 900;src:url("fonts/figtree-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Bitter";font-style:normal;font-display:swap;font-weight:100 900;src:url("fonts/bitter-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Public Sans";font-style:normal;font-display:swap;font-weight:100 900;src:url("fonts/public-sans-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;src:url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Share Tech Mono";font-style:normal;font-display:swap;font-weight:400;src:url("fonts/share-tech-mono-latin-400-normal.woff2") format("woff2")}

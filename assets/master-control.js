@@ -387,6 +387,7 @@ function createArrivalCrowd(`],
   window.mmReportMode=()=>!exterior;
   window.mmRestoreReportMode=on=>{
    exterior=!on;
+   if(parent.document.body.dataset.mmDashboard==='home')return;
    parent.document.body.dataset.mmDashboard=on?'manual':'building';
    for(const id of ['manual','dashboard']){
     const tab=parent.document.getElementById('nav-'+id);
@@ -538,6 +539,8 @@ function createArrivalCrowd(`],
    const target=member.destination();
    if(!target)return;
    if(target==='real-estate'&&typeof openDealDirectory==='function'){exterior=true;openDealDirectory();return;}
+   if(target==='manage'){exterior=false;go('floors');return;}
+   if(target.startsWith('floor:')){exterior=false;switchFloorFromPicker(target.slice(6),'floor');return;}
    if(target==='finance'&&db.finance?.project){exterior=false;active=db.finance.project;go('floor');return;}
    exterior=target!=='manual';
    if(exterior){
@@ -674,15 +677,18 @@ function createArrivalCrowd(`],
  async function openPanel({finance=false,realEstate=false,manual=false,reset=true}={}){
   let user;try{user=account();}catch{return;}
   const uid=user.uid;
-  if(finance)window.showScreen?.('dashboard',{keepBuilding:true});
+  if(finance)window.showScreen?.('building',{keepBuilding:true});
+  // The six-zone dashboard can ask for one floor, or for floor management.
+  const asked=window.mmPanelTarget;delete window.mmPanelTarget;
+  const target=asked||(realEstate?'real-estate':finance?'finance':manual?'manual':'building');
   if(memberUid===uid&&controller){
-   if(finance||reset)pendingDestination=realEstate?'real-estate':finance?'finance':manual?'manual':'building';
+   if(asked||finance||reset)pendingDestination=target;
    frame?.contentWindow?.mmMemberDestination?.();
    return;
   }
   const container=document.getElementById('master-control-portal');
   if(!container)return;
-  leave();portal=container;memberUid=uid;pendingDestination=realEstate?'real-estate':finance?'finance':manual?'manual':'building';
+  leave();portal=container;memberUid=uid;pendingDestination=target;
   controller=new AbortController();const signal=controller.signal;
   portal.innerHTML='<p class="mm-building-status" role="status">Loading your building…</p>';
   const status=portal.querySelector('[role=status]');
@@ -758,7 +764,7 @@ function createArrivalCrowd(`],
     return call(uid,op,{...data,requestId:op==='run'?data.context.runId:data.context.requestId},signal);
    };
    window.masterControlSession=Object.freeze({
-    openSurface:mode=>window.showScreen?.(mode==='manual'?'manual':'dashboard'),
+    openSurface:mode=>window.showScreen?.(mode==='manual'?'manual':'building'),
     openMemberTools:()=>window.showScreen?.('universitymaster'),
     uid,displayName:(user.displayName?.trim()||(window.currentUser?.uid===uid&&window.userData?.name?.trim())||''),
     aiAllowed:()=>aiAllowed,scheduledOnServer:()=>scheduledOnServer,backgroundRuns:()=>backgroundRuns&&aiAllowed,openCrm,
@@ -792,6 +798,8 @@ function createArrivalCrowd(`],
   }
  }
  window.mmLaunchControl=openPanel;window.mmLaunchCrm=openCrm;
+ // Reads the saved workspace for the dashboard panel. It never writes.
+ window.mmControlState=async()=>call(account().uid,'state');
  const initialize=()=>{
   const style=document.createElement('style');
   style.textContent='#master-control-portal iframe{display:block;border:0;width:100%;height:720px;background:transparent;color-scheme:dark} .mm-building-status{margin:0;color:#f4deab;text-align:center} .mm-building-status:empty{display:none} #screen-dashboard:has(#master-control-portal) #gainPlanBanner{display:none}';
@@ -802,7 +810,7 @@ function createArrivalCrowd(`],
    #mmSiteSplineBg{visibility:hidden}
    body[data-mm-dashboard="manual"]:has(#screen-dashboard.active) #mmSiteSplineBg{visibility:visible}
    #mmMasterCityAmbient{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(150deg,#38424b,#1c2832 60%,#111a22)}
-   body:has(#screen-dashboard.active):not([data-mm-dashboard="manual"]) #mmMasterCityAmbient{display:block}
+   body[data-mm-dashboard="building"]:has(#screen-dashboard.active) #mmMasterCityAmbient{display:block}
    #nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="dashboard"] span{
     color:#f7c980;background:linear-gradient(100deg,#ffe39a 0%,#ff50bd 22%,#8096ff 47%,#c58bff 70%,#ffe39a 100%);background-size:210% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
     animation:mmMasterGlimmer 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px #c86fe95e)
@@ -831,7 +839,7 @@ function createArrivalCrowd(`],
     window.showScreen?.('dashboard');
     return;
    }
-   if(document.querySelector('#screen-dashboard.active #master-control-portal'))void openPanel({reset:false,manual:document.body.dataset.mmDashboard==='manual'});
+   if(document.body.dataset.mmDashboard!=='home'&&document.querySelector('#screen-dashboard.active #master-control-portal'))void openPanel({reset:false,manual:document.body.dataset.mmDashboard==='manual'});
   };
   document.addEventListener('mm:auth',load);load();
   if(new URLSearchParams(location.search).get('tool')==='crm-proshub'){const show=()=>{if(!window.FB?.auth){setTimeout(show,350);return;}const stop=window.FB.auth.onAuthStateChanged(u=>{if(!u)return;stop();window.showScreen?.('dashboard');const b=document.querySelector('#toolsDropdown [data-route="crmproshub"]');const tools=document.getElementById('toolsDropdown');if(tools?.style.display==='none')document.getElementById('nav-tools')?.click();b?.scrollIntoView({block:'center'});b?.focus();});};show();}
