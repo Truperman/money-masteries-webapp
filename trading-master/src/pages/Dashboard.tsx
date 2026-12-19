@@ -175,7 +175,7 @@ export function Dashboard() {
                 {portfolio.label}
               </a>
               <p>{portfolio.switchHint}</p>
-              <p className="fine">Affiliate link. Money Masteries may earn a commission. This URL is a placeholder.</p>
+              <p className="fine">Affiliate link. Money Masteries may earn a commission.</p>
             </>
           ) : (
             <p>

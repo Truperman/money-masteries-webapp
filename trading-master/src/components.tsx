@@ -107,7 +107,7 @@ export function Disclosure({ compact = false }: { compact?: boolean }) {
     <aside className={compact ? "disclosure compact" : "disclosure"}>
       <strong>Affiliate disclosure</strong>
       <p>
-        Money Masteries may earn a commission if you open an account through a link here. That is a material connection. It does not change the price the venue charges you. Links in this preview are placeholders until David replaces them. Nothing on this page is financial, investment, or trading advice.
+        Money Masteries may earn a commission if you open an account through a link here. That is a material connection. It does not change the price the venue charges you. Nothing on this page is financial, investment, or trading advice.
       </p>
     </aside>
   );

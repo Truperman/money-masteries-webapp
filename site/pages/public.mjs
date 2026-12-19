@@ -76,17 +76,40 @@ const community = () => page({
 </section>
 <section class="co-rooms">
 <article class="co-bubble co-feed"><h2>${t('Member feed', 'Muro de miembros', 'Mural dos membros')}</h2>${chip('live')}<p>${t('Open now, inside your free account. Post an update or answer someone else’s question.', 'Abierto ahora, dentro de tu cuenta gratis. Publica un avance o responde la pregunta de alguien más.', 'Aberto agora, dentro da sua conta grátis. Publique uma novidade ou responda à pergunta de alguém.')}</p><a href="/?login=1&amp;view=communitymaster">${t('Open the feed', 'Abrir el muro', 'Abrir o mural')}</a></article>
-<article class="co-bubble co-discord" data-soon="discord"><h2 class="notranslate">Discord</h2>${chip('soon')}<p>${t('Channels for each subject. The invite link goes here when the server is ready.', 'Canales para cada tema. El enlace de invitación irá aquí cuando el servidor esté listo.', 'Canais para cada assunto. O link de convite ficará aqui quando o servidor estiver pronto.')}</p></article>
-<article class="co-bubble co-whatsapp" data-soon="whatsapp"><h2 class="notranslate">WhatsApp</h2>${chip('soon')}<p>${t('Quick reminders and announcements on your phone. The invite link goes here when the group is ready.', 'Recordatorios y avisos rápidos en tu teléfono. El enlace de invitación irá aquí cuando el grupo esté listo.', 'Lembretes e avisos rápidos no seu celular. O link de convite ficará aqui quando o grupo estiver pronto.')}</p></article>
+<article class="co-bubble co-discord" id="co-discord"><h2 class="notranslate">Discord</h2><span class="rv-chip rv-chip-soon co-chip-state">${t('Coming soon', 'Próximamente', 'Em breve')}</span><p class="co-bubble-desc">${t('Channels for each subject. The invite link goes here when the server is ready.', 'Canales para cada tema. El enlace de invitación irá aquí cuando el servidor esté listo.', 'Canais para cada assunto. O link de convite ficará aqui quando o servidor estiver pronto.')}</p></article>
+<article class="co-bubble co-telegram" id="co-telegram"><h2 class="notranslate">Telegram</h2><span class="rv-chip rv-chip-soon co-chip-state">${t('Coming soon', 'Próximamente', 'Em breve')}</span><p class="co-bubble-desc">${t('Updates and quick Q&A. The invite link goes here when the group is ready.', 'Actualizaciones y preguntas rápidas. El enlace de invitación irá aquí cuando el grupo esté listo.', 'Atualizações e perguntas rápidas. O link de convite ficará aqui quando o grupo estiver pronto.')}</p></article>
+<article class="co-bubble co-whatsapp" id="co-whatsapp"><h2 class="notranslate">WhatsApp</h2><span class="rv-chip rv-chip-soon co-chip-state">${t('Coming soon', 'Próximamente', 'Em breve')}</span><p class="co-bubble-desc">${t('Quick reminders and announcements on your phone. The invite link goes here when the group is ready.', 'Recordatorios y avisos rápidos en tu teléfono. El enlace de invitación irá aquí cuando el grupo esté listo.', 'Lembretes e avisos rápidos no seu celular. O link de convite ficará aqui quando o grupo estiver pronto.')}</p></article>
 <article class="co-bubble co-live"><h2>${t('Live sessions', 'Sesiones en vivo', 'Sessões ao vivo')}</h2><p>${t('Live sessions are free. Dates appear in your account when a session is scheduled. None is listed here until it is real.', 'Las sesiones en vivo son gratis. Las fechas aparecen en tu cuenta cuando hay una sesión programada. Aquí no se anuncia ninguna hasta que sea real.', 'As sessões ao vivo são grátis. As datas aparecem na sua conta quando há uma sessão marcada. Nenhuma é anunciada aqui até ser real.')}</p></article>
 </section>
 <section class="co-rules"><h2>${t('Three house rules', 'Tres reglas de la casa', 'Três regras da casa')}</h2>
 <ul><li>${t('Be kind to beginners. Everyone here was one.', 'Trata bien a quien empieza. Todos empezamos alguna vez.', 'Seja gentil com quem está começando. Todo mundo já começou um dia.')}</li>
 <li>${t('No income promises, no “guaranteed” anything.', 'Sin promesas de ingresos ni nada “garantizado”.', 'Sem promessas de renda, sem nada “garantido”.')}</li>
 <li>${t('Never share passwords, keys or wallet phrases.', 'Nunca compartas contraseñas, claves ni frases de billetera.', 'Nunca compartilhe senhas, chaves ou frases de carteira.')}</li></ul></section>`,
+  scripts: `<script src="/assets/community-links.js?v=20261219"></script>
+<script>
+(function() {
+  var PLATFORMS = [
+    { id: 'co-discord',  env: 'MM_DISCORD_INVITE',  pattern: /^https:\/\/discord\.gg\// },
+    { id: 'co-telegram', env: 'MM_TELEGRAM_INVITE',  pattern: /^https:\/\/t\.me\// },
+    { id: 'co-whatsapp', env: 'MM_WHATSAPP_INVITE',  pattern: /^https:\/\/chat\.whatsapp\.com\// },
+  ];
+  PLATFORMS.forEach(function(p) {
+    var val = String(window[p.env] || '').trim();
+    if (!p.pattern.test(val)) return;
+    var article = document.getElementById(p.id);
+    if (!article) return;
+    var chip = article.querySelector('.co-chip-state');
+    if (chip) { chip.textContent = 'Join now'; chip.classList.remove('rv-chip-soon'); chip.classList.add('rv-chip-live'); }
+    var desc = article.querySelector('.co-bubble-desc');
+    var link = document.createElement('a');
+    link.href = val; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    link.textContent = 'Open group';
+    if (desc) article.insertBefore(link, desc.nextSibling); else article.append(link);
+    article.removeAttribute('data-soon');
+  });
+}());
+</script>`,
 });
-
-/* ── Pricing: deep teal with the gold card ──────────────────────────────── */
 const pricing = () => page({
   id: 'pricing', path: '/pricing', css: 'pricing-page', theme: '#071a1c',
   title: ['Pricing | Money Masteries', 'Precios | Money Masteries', 'Preços | Money Masteries'],
