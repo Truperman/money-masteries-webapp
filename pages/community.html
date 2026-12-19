@@ -67,9 +67,9 @@
 <script>
 (function() {
   var PLATFORMS = [
-    { id: 'co-discord',  env: 'MM_DISCORD_INVITE',  pattern: /^https:\/\/discord\.gg\// },
-    { id: 'co-telegram', env: 'MM_TELEGRAM_INVITE',  pattern: /^https:\/\/t\.me\// },
-    { id: 'co-whatsapp', env: 'MM_WHATSAPP_INVITE',  pattern: /^https:\/\/chat\.whatsapp\.com\// },
+    { id: 'co-discord',  env: 'MM_DISCORD_INVITE',  pattern: /^https://discord.gg// },
+    { id: 'co-telegram', env: 'MM_TELEGRAM_INVITE',  pattern: /^https://t.me// },
+    { id: 'co-whatsapp', env: 'MM_WHATSAPP_INVITE',  pattern: /^https://chat.whatsapp.com// },
   ];
   PLATFORMS.forEach(function(p) {
     var val = String(window[p.env] || '').trim();

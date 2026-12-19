@@ -60,7 +60,7 @@ ${extra ? `<p class="rv-foot-note">${extra}</p>\n` : ''}<p>${resultsLine()}</p>
 
 export const chip = (kind = 'preview') => `<span class="rv-chip rv-chip-${kind}">${kind === 'live' ? t('Live', 'Activo', 'Ativo') : kind === 'soon' ? t('Coming soon', 'Próximamente', 'Em breve') : t('Preview', 'Vista previa', 'Prévia')}</span>`;
 
-export function page({ id, path, title, desc, theme, css, body, scheme = 'dark', foot = '' }) {
+export function page({ id, path, title, desc, theme, css, body, scheme = 'dark', foot = '', scripts = '' }) {
   const [en, es, pt] = title; record(en, es, pt);
   const [d, des, dpt] = desc; record(d, des, dpt);
   return `<!DOCTYPE html>
@@ -92,7 +92,7 @@ ${body.trim()}
 ${footer(foot)}
 <script src="/assets/revamp/i18n.js"></script>
 <script src="/assets/revamp/site.js"></script>
-</body>
+${scripts ? scripts.trim() + '\n' : ''}</body>
 </html>
 `;
 }
