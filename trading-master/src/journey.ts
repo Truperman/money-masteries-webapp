@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "./genioConfig";
 import { GOAL_DISCLAIMER } from "./format";
 import { buildPlan, checklistFor, draftReady, sourceLinks } from "./recommend";
 import type { Budget, CopySource, Experience, Goal, IntakeDraft, Market } from "./types";
@@ -174,7 +175,7 @@ export function stepProgress(journey: Journey): { index: number; total: number; 
 
 export type StageId = "setup" | "bot" | "master";
 
-/** The three-part initiation: your setup, your trading bot, your Trading Master. */
+/** The three-part initiation: your setup, your trading bot, the Master Control Center. */
 export function stageFor(kind: string): StageId {
   if (kind === "api" || kind === "tool") return "bot";
   if (kind === "offer" || kind === "celebrate") return "master";
@@ -203,7 +204,7 @@ export function signupName(label: string): string {
 export function spokenFor(kind: string, journey: Journey): string {
   if (kind === "welcome") {
     const who = journey.name.trim();
-    const hello = who ? `Welcome back, ${who}.` : "Welcome to Trading Master.";
+    const hello = who ? `Welcome back, ${who}.` : `Welcome to ${PRODUCT_NAME}.`;
     return `${hello} I'll ask one thing at a time, and every answer is a button. Our goal is to help you reach ten million dollars with copy trading and bots. That is a goal, not a promise. Trading can lose money.`;
   }
   if (kind === "change") return "What would hitting your ten million dollar goal change for you? Tap the closest chip.";
@@ -216,7 +217,7 @@ export function spokenFor(kind: string, journey: Journey): string {
   if (kind === "copy") return "How do you want to follow? David's bot, his manual book, or trade it yourself.";
   if (kind === "route") return "Here is the route the rules picked for your country. It is a setup, not a promise of profit.";
   if (kind === "setup") return "One setup step. Open the signup if there is one, then tap I did it. If you get stuck, tap I'm stuck and I'll stay on this step.";
-  if (kind === "api") return "Now your trading bot. It follows written rules, and it starts on paper. A read-only key lets the desk see a balance and trades. It cannot withdraw. This preview only pretends to connect, and it does not send the key anywhere.";
+  if (kind === "api") return "Now your trading bot. It follows written rules, and it starts on paper. Genio, the bot for CME Micro Futures, is in Demo and paper validation. A read-only key lets the desk see a balance and trades. It cannot withdraw. This preview only pretends to connect, and it does not send the key anywhere.";
   if (kind === "tool") return "Pick the chart or broker tool you'll use. TradingView is the usual charts seat.";
   if (kind === "offer") return `You pay seventeen dollars to enroll. After that you only pay thirty percent when the copy trading profits, with a seventeen dollar minimum, until our share reaches one million. ${STUDENT_AI_LINE} ${GOAL_DISCLAIMER}`;
   return "You're in. The ten million is a goal, starting at zero. The desk is the next step.";

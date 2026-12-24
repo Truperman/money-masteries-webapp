@@ -1,4 +1,4 @@
-/* Free Academy: a sunny notebook. Yellow, cream and navy ink. */
+/* Academy (/academy): a sunny notebook. Yellow, cream and navy ink. */
 .pg-academy{--rv-font:"Bricolage Grotesque",system-ui,sans-serif;--rv-bg:#fffbea;--rv-ink:#14213d;--rv-focus:#14213d;--rv-radius:10px;--rv-head:#ffd84d;--rv-head-ink:#14213d;--rv-head-line:0;--rv-hover:rgba(20,33,61,.12);--rv-panel:#fffbea;--rv-panel-ink:#14213d;--rv-panel-line:2px solid #14213d;--rv-btn:#14213d;--rv-btn-ink:#ffd84d;--rv-btn-radius:10px;--rv-foot:#14213d;--rv-foot-ink:#fff3c2;font-size:1.1rem}
 .pg-academy h1,.pg-academy h2{font-weight:800;letter-spacing:-.03em;line-height:1.04}
 .ac-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:clamp(40px,7vw,100px) clamp(18px,6vw,96px);background:#ffd84d}

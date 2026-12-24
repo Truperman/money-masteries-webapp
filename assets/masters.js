@@ -20,7 +20,7 @@
       currency: "USD",
     }).format((Number(cents) || 0) / 100);
   const ecommerceIcon = `<svg class="mm-commerce-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g class="mm-commerce-bag"><path d="M9 14h22l2 20H7l2-20Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"/><path d="M14 15v-4a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m14 25 4 4 8-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><circle class="mm-commerce-spark a" cx="33" cy="8" r="2" fill="currentColor"/><circle class="mm-commerce-spark b" cx="6" cy="8" r="1.5" fill="currentColor"/></svg>`;
-  const controlModule=import('./master-control.js?v=20261206-full-plaza');
+  const controlModule=import('./master-control.js?v=20261223-my-building');
   let authEpoch = 0;
   let state = null,
     stateUid = null,
@@ -87,7 +87,7 @@
   }
   function enhanceControls(root = document) {
     root
-      .querySelectorAll(".nav-item,.bank-tab,.dash-tab,.auth-tab,.qa-tile,.genie-fab-quick-btn,.nud-item,.nav-brand,.site-lang-btn")
+      .querySelectorAll(".nav-item,.bank-tab,.dash-tab,.auth-tab,.qa-tile,.nud-item,.nav-brand,.site-lang-btn")
       .forEach((el) => {
         if (el.tagName === "BUTTON" || el.tagName === "A") return;
         el.tabIndex = 0;
@@ -470,14 +470,12 @@
     actions.innerHTML =
       '<summary>Quick actions <span aria-hidden="true">⌄</span></summary><div class="mm-header-actions-panel"></div>';
     nav.insertBefore(actions, $(".nav-right", nav));
-    nav.insertBefore($("#genieFab"), actions);
     const actionPanel = $(".mm-header-actions-panel", actions);
     [
       ".nav-center-actions",
       "#mmTryNewBtn",
       "#mmHelpMeBtn",
       "#themeToggleBtn",
-      ".site-lang",
     ].forEach((selector) => {
       const el = $(selector, nav);
       if (el) actionPanel.append(el);
@@ -566,7 +564,7 @@
     bar.setAttribute("aria-label", "Quick navigation");
     bar.hidden = true;
     bar.innerHTML =
-      '<button data-mm-action="navigate" data-route="dashboard"><span>⌂</span>Building</button><button data-mm-action="menu"><span>▦</span>Menu</button><button data-mm-action="navigate" data-route="businessautomation"><span>◈</span>Automate</button><button data-mm-action="genie" aria-label="Ask Genie" aria-controls="genieFabPanel" aria-expanded="false"><span>✧</span>Genie</button><button data-mm-action="navigate" data-route="account"><span>◎</span>Account</button>';
+      '<button data-mm-action="navigate" data-route="mybuilding"><span>⌂</span>My Building</button><button data-mm-action="menu"><span>▦</span>Menu</button><button data-mm-action="navigate" data-route="businessautomation"><span>◈</span>Automate</button><button data-mm-action="navigate" data-route="account"><span>◎</span>Account</button>';
     document.body.append(bar);
     const original = window.toggleSidebar;
     let previousFocus = null;
@@ -612,15 +610,21 @@
         notify("This area is available to the verified administrator.");
         return;
       }
-      // "dashboard" is the six-zone view (assets/revamp/tower.js). "building" and
+      // All of these live in #screen-dashboard. "dashboard" is the signed-in home
+      // with the three niches. "mybuilding" is the six-zone building
+      // (assets/revamp/tower.js), opened only from My Building. "building" and
       // "manual" open the member's own Master Control workspace.
       const manual = route === "manual";
       const workspace = manual || route === "building";
-      const dashboard = workspace || route === "dashboard";
+      const tower = route === "mybuilding";
+      const dashboard = workspace || tower || route === "dashboard";
+      // Set the mode first: assets/revamp/router.js runs inside show() and reads it for the address.
+      if (dashboard) document.body.dataset.mmDashboard = manual ? "manual" : workspace ? "building" : tower ? "tower" : "home";
       show?.(dashboard ? "dashboard" : route);
       if (dashboard) {
-        document.body.dataset.mmDashboard = manual ? "manual" : workspace ? "building" : "home";
-        for (const [id,selected] of [["dashboard",!manual],["manual",manual]]) {
+        // My Building (#nav-dashboard) is selected for the building and the full
+        // building behind it, never for the niches home.
+        for (const [id,selected] of [["dashboard",tower || route === "building"],["manual",manual]]) {
           const tab=document.getElementById("nav-"+id);
           tab?.classList.toggle("active",selected);
           if(selected)tab?.setAttribute("aria-current","page");else tab?.removeAttribute("aria-current");
@@ -634,12 +638,13 @@
       }
       window.scrollTo({ top: 0, behavior: "instant" });
       if (innerWidth <= 920) window.toggleSidebar(false);
+      const barRoute = route === "building" ? "mybuilding" : route;
       document
         .querySelectorAll(".mm-mobile-bar button[data-route]")
         .forEach((b) =>
           {
-            b.classList.toggle("active", b.dataset.route === route);
-            if (b.dataset.route === route) b.setAttribute("aria-current","page");
+            b.classList.toggle("active", b.dataset.route === barRoute);
+            if (b.dataset.route === barRoute) b.setAttribute("aria-current","page");
             else b.removeAttribute("aria-current");
           },
         );
@@ -692,10 +697,7 @@
     });
   }
   function floatingControls() {
-    const panel = $("#genieFabPanel");
-    const fab = $("#genieFab");
     const nav = $("#mainNav");
-    if (!panel || !fab) return;
     const toast = $("#notifToast");
     if (toast) {
       toast.setAttribute("role", "status");
@@ -707,100 +709,11 @@
       dismiss.onclick = () => { toast.style.display = "none"; };
       toast.append(dismiss);
     }
-    // A body-level panel has a stable viewport, independent of tool transforms.
-    document.body.append(panel);
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Genie assistant");
-    fab.setAttribute("aria-controls", panel.id);
-    fab.setAttribute("aria-expanded", "false");
-    $("#genieFabInput").setAttribute("aria-label", "Message Genie");
-    $("#genieFabLog").setAttribute("role", "log");
-    $("#genieFabLog").setAttribute("aria-label", "Conversation with Genie");
-    panel.querySelectorAll("button[title]").forEach((button) => {
-      button.setAttribute("aria-label", button.title);
-    });
-    let previousFocus;
-    const toggle = window.toggleGenieFab;
-    const menus = [
-      ["genieFabLangMenu", "genieFabLangBtn"],
-      ["genieFabVoiceMenu", "genieFabVoicePickBtn"],
-    ].filter(([menuId, buttonId]) => $("#" + menuId) && $("#" + buttonId));
-    const closePickers = () => menus.forEach(([id]) => $("#" + id).classList.remove("open"));
-    window.toggleGenieFab = function (force) {
-      const wasOpen = panel.classList.contains("open");
-      if (!wasOpen) previousFocus = document.activeElement;
-      toggle?.(force);
-      const open = panel.classList.contains("open");
-      document.body.classList.toggle("mm-genie-open", open);
-      fab.setAttribute("aria-expanded", String(open));
-      $(".mm-mobile-bar [data-mm-action=genie]").setAttribute("aria-expanded", String(open));
-      if (open) {
-        $(".mm-header-actions").open = false;
-        window.toggleSidebar(false);
-      } else {
-        closePickers();
-        if (wasOpen && previousFocus?.isConnected) previousFocus.focus();
-      }
-      fitViewport();
-    };
-    // Eligibility updates may also close the legacy panel directly.
-    new MutationObserver(() => {
-      const open = panel.classList.contains("open");
-      document.body.classList.toggle("mm-genie-open", open);
-      fab.setAttribute("aria-expanded", String(open));
-      $(".mm-mobile-bar [data-mm-action=genie]").setAttribute("aria-expanded", String(open));
-      if (!open) document.body.classList.remove("mm-keyboard-open");
-    }).observe(panel, { attributes: true, attributeFilter: ["class"] });
-    for (const [functionName, otherId] of [
-      ["genieFabToggleLangMenu", "genieFabVoiceMenu"],
-      ["genieFabToggleVoiceMenu", "genieFabLangMenu"],
-    ]) {
-      const original = window[functionName];
-      window[functionName] = function (event) {
-        $("#" + otherId)?.classList.remove("open");
-        original?.(event);
-      };
-    }
-    menus.forEach(([menuId, buttonId]) => {
-      const menu = $("#" + menuId), button = $("#" + buttonId);
-      button.setAttribute("aria-controls", menuId);
-      button.setAttribute("aria-expanded", "false");
-      new MutationObserver(() => button.setAttribute("aria-expanded", String(menu.classList.contains("open"))))
-        .observe(menu, { attributes: true, attributeFilter: ["class"] });
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || event.defaultPrevented || !panel.classList.contains("open")) return;
-      const picker = menus.find(([id]) => $("#" + id).classList.contains("open"));
-      if (picker) {
-        closePickers();
-        $("#" + picker[1]).focus();
-      } else window.toggleGenieFab(false);
-      event.preventDefault();
-    });
-    function fitViewport() {
-      const viewport = window.visualViewport;
-      const height = viewport?.height || innerHeight;
-      const bottom = Math.max(0, innerHeight - height - (viewport?.offsetTop || 0));
-      panel.style.setProperty("--mm-viewport-height", `${height}px`);
-      panel.style.setProperty("--mm-viewport-bottom", `${bottom}px`);
-      panel.classList.toggle("mm-chat-compact", height < 600);
-      document.body.classList.toggle("mm-keyboard-open", panel.classList.contains("open") && bottom > 120);
-    }
-    window.addEventListener("resize", fitViewport);
-    window.visualViewport?.addEventListener("resize", fitViewport);
-    window.visualViewport?.addEventListener("scroll", fitViewport);
     new ResizeObserver(() => {
       if (nav.getBoundingClientRect().height) {
         document.documentElement.style.setProperty("--mm-header", `${Math.ceil(nav.getBoundingClientRect().height)}px`);
       }
     }).observe(nav);
-    document.addEventListener("mm:auth", () => {
-      if (!window.currentUser) window.toggleGenieFab(false);
-    });
-    new MutationObserver(() => {
-      if ($("#appLayout").style.display === "none") window.toggleGenieFab(false);
-    }).observe($("#appLayout"), { attributes: true, attributeFilter: ["style"] });
-    fitViewport();
   }
   function updateHome() {
     document.querySelectorAll("#navAvatar,#sidebarAvatar").forEach((img) => {
@@ -850,9 +763,13 @@
       if (!button || button.disabled) return;
       const action = button.dataset.mmAction;
       try {
-        if (action === "navigate") navigate(button.dataset.route);
+        if (action === "navigate") {
+          // Links (the niche doors) keep their address for new tabs; a plain click stays in the app.
+          if (button.tagName === "A" && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) return;
+          e.preventDefault();
+          navigate(button.dataset.route);
+        }
         else if (action === "menu") window.toggleSidebar();
-        else if (action === "genie") window.toggleGenieFab();
         else if (action === "close-menu") window.toggleSidebar(false);
         else if (action === "refresh-automation") await showAutomation();
         else if (action === "load-work") await loadWork();

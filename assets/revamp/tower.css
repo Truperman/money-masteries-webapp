@@ -1,7 +1,11 @@
-/* Member dashboard: the building and its six zones. */
-body[data-mm-dashboard="home"] #screen-dashboard>:not(#mmTower){display:none!important}
-body:is([data-mm-dashboard="building"],[data-mm-dashboard="manual"]) #mmTower{display:none}
-body[data-mm-dashboard="home"] #screen-dashboard.active{max-width:none!important;padding:0!important;margin:0!important;position:relative;background:#141a24!important;border-radius:0;overflow:hidden;min-height:calc(100dvh - 72px)}
+/* #screen-dashboard holds four views, picked by body[data-mm-dashboard]:
+   home = the three niches (#mmNiches), tower = My Building (#mmTower),
+   building / manual = the member's Master Control workspace. */
+body[data-mm-dashboard="home"] #screen-dashboard>:not(#mmNiches){display:none!important}
+body[data-mm-dashboard="tower"] #screen-dashboard>:not(#mmTower){display:none!important}
+body:not([data-mm-dashboard="home"]) #mmNiches{display:none!important}
+body:not([data-mm-dashboard="tower"]) #mmTower{display:none!important}
+body:is([data-mm-dashboard="home"],[data-mm-dashboard="tower"]) #screen-dashboard.active{max-width:none!important;padding:0!important;margin:0!important;position:relative;background:#141a24!important;border-radius:0;overflow:hidden;min-height:calc(100dvh - 72px)}
 #mmTower{position:relative;color:#f8f1e4;font-family:Figtree,system-ui,sans-serif;min-height:inherit}
 #mmTower *{box-sizing:border-box}
 #mmTower button,#mmTower select{font:inherit;cursor:pointer}
@@ -63,6 +67,8 @@ body[data-mm-dashboard="home"] #screen-dashboard.active{max-width:none!important
 
 .tw-back{display:none;position:fixed;z-index:1202;left:16px;bottom:16px;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #ffd27a;background:#161d2a;color:#ffd27a;font:700 .95rem Figtree,system-ui,sans-serif;cursor:pointer}
 body[data-mm-dashboard="building"]:has(#screen-dashboard.active) .tw-back{display:block}
+/* Phones and tablets: sit above the quick navigation bar (68px + safe area). */
+@media(max-width:920px){.tw-back{bottom:calc(84px + env(safe-area-inset-bottom))}}
 
 @media(max-width:1180px) and (min-width:761px){.tw-zone>button:first-child{padding:8px 11px}.tw-zone strong{font-size:.95rem}.tw-zone button span{font-size:.82rem}.tw-cost{font-size:.7rem;padding:1px 7px}}
 /* App menu: quiet rows, one clear selection, a color dot of identity on each agent. */
@@ -76,6 +82,8 @@ body[data-mm-dashboard="building"]:has(#screen-dashboard.active) .tw-back{displa
 #nav-trading-master .nav-item-icon{color:#6ea6ff}#nav-mystoremaster .nav-item-icon{color:#ff7fb0}#nav-reimaster .nav-item-icon{color:#8fc496}
 #appLayout .sidebar a.nav-item{text-decoration:none}
 #appLayout .sidebar #nav-dashboard:not(.active){border:1px solid transparent!important}
+/* The quick-bar Building button looks selected only while My Building shows. */
+.mm-mobile-bar [data-route="mybuilding"]:not(.active){background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none}
 #appLayout .sidebar #nav-dashboard{box-shadow:none!important;width:100%;margin:0 0 3px;animation:none!important;translate:none!important}
 /* Text has to stay readable inside the tools, so the robot and city stay on the homepage. */
 body.mm-workspace :is(#mmSiteSplineBg,#mmCityBackdrop){visibility:hidden!important;opacity:0!important}
@@ -85,7 +93,7 @@ body.mm-workspace{background:#12151c}
 
 /* Phones get a still picture and a list. */
 @media(max-width:760px){
-  body[data-mm-dashboard="home"] #screen-dashboard.active{padding-bottom:96px!important}
+  body:is([data-mm-dashboard="home"],[data-mm-dashboard="tower"]) #screen-dashboard.active{padding-bottom:96px!important}
   .tw-top{padding:14px 16px}
   .tw-tools{width:100%}
   .tw-tools{flex-wrap:wrap}

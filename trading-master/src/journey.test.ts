@@ -31,7 +31,7 @@ describe("guided journey", () => {
     expect(home.at(-1)?.kind).toBe("celebrate");
   });
 
-  it("groups every step into setup, trading bot, then Trading Master", () => {
+  it("groups every step into setup, trading bot, then Master Control Center", () => {
     const steps = buildSteps({ ...emptyJourney(), country: "US", experience: "new", market: "crypto", budget: "2k-10k", copy: "bot" });
     const stages = steps.map((step) => stageFor(step.kind));
     expect(stages.filter((stage, index) => stage !== stages[index - 1])).toEqual(["setup", "bot", "master"]);

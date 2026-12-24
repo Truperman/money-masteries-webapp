@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Mark } from "./components";
+import { CftcNotice } from "./Genio";
+import { PRODUCT_NAME } from "./genioConfig";
 import { LANGS, setLang, useLang, useT } from "./lang";
 import { useStore } from "./store";
 
@@ -50,9 +52,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="wrap desk-bar-inner">
             <Link to="/" className="desk-bar-title">
               <Mark />
-              Trading Master
+              {PRODUCT_NAME}
             </Link>
-            <nav className="desk-bar-links" aria-label="Trading Master">
+            <nav className="desk-bar-links" aria-label={PRODUCT_NAME}>
               <Link to="/#method">{t("How it works", "Cómo funciona", "Como funciona")}</Link>
               <Link to="/#pricing">{t("Trading terms", "Términos de trading", "Termos de trading")}</Link>
               <NavLink to="/dashboard">{t("Desk", "Mesa", "Mesa")}</NavLink>
@@ -74,7 +76,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <footer className="footer">
         <div className="wrap foot-top">
           <div>
-            <p className="brand-lockup">Trading Master</p>
+            <p className="brand-lockup">{PRODUCT_NAME}</p>
             <p className="fine">
               {t(
                 "A student desk from Money Masteries. This preview runs on fictional sample data in your browser.",
@@ -102,11 +104,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </p>
           <p className="disclaimer">
             {t(
-              "Trading crypto, futures, and leveraged products can wipe out everything you deposit. Nothing in Trading Master is financial, investment, legal, or trading advice, and nothing here is an offer to manage your account. Sample prices, sample students, and sample P&L are fictional. Money Masteries may earn affiliate commissions on venue links. The $10,000,000 figure is a goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results. Our share of copy-trading profit is capped at $1,000,000.",
-              "Operar cripto, futuros y productos apalancados puede hacerte perder todo lo que deposites. Nada en Trading Master es asesoría financiera, de inversión, legal ni de trading, ni una oferta para administrar tu cuenta. Los precios, estudiantes y resultados de muestra son ficticios. Money Masteries puede ganar comisiones de afiliado por los enlaces a plataformas. La cifra de $10,000,000 es una meta, no una promesa. El trading implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros. Nuestra parte de la ganancia de copy trading tiene un tope de $1,000,000.",
-              "Operar cripto, futuros e produtos alavancados pode fazer você perder tudo o que depositar. Nada no Trading Master é consultoria financeira, de investimento, jurídica ou de trading, nem uma oferta para administrar sua conta. Preços, alunos e resultados de amostra são fictícios. A Money Masteries pode ganhar comissões de afiliado pelos links das plataformas. O valor de $10,000,000 é uma meta, não uma promessa. O trading envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros. Nossa parte do lucro de copy trading tem teto de $1,000,000.",
+              "Trading crypto, futures, and leveraged products can wipe out everything you deposit. Nothing in Trading Mastery is financial, investment, legal, or trading advice, and nothing here is an offer to manage your account. Sample prices, sample students, and sample P&L are fictional. Money Masteries may earn affiliate commissions on venue links. The $10,000,000 figure is a goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results. Our share of copy-trading profit is capped at $1,000,000.",
+              "Operar cripto, futuros y productos apalancados puede hacerte perder todo lo que deposites. Nada en Trading Mastery es asesoría financiera, de inversión, legal ni de trading, ni una oferta para administrar tu cuenta. Los precios, estudiantes y resultados de muestra son ficticios. Money Masteries puede ganar comisiones de afiliado por los enlaces a plataformas. La cifra de $10,000,000 es una meta, no una promesa. El trading implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros. Nuestra parte de la ganancia de copy trading tiene un tope de $1,000,000.",
+              "Operar cripto, futuros e produtos alavancados pode fazer você perder tudo o que depositar. Nada no Trading Mastery é consultoria financeira, de investimento, jurídica ou de trading, nem uma oferta para administrar sua conta. Preços, alunos e resultados de amostra são fictícios. A Money Masteries pode ganhar comissões de afiliado pelos links das plataformas. O valor de $10,000,000 é uma meta, não uma promessa. O trading envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros. Nossa parte do lucro de copy trading tem teto de $1,000,000.",
             )}
           </p>
+          {/* The landing page already shows this notice beside the Genio section. */}
+          {location.pathname === "/" ? null : <CftcNotice />}
           <p className="fine foot-meta">© {new Date().getFullYear()} Money Masteries</p>
         </div>
       </footer>
@@ -146,17 +150,17 @@ function SiteNav() {
         <span>Money Masteries</span>
       </a>
       <nav className="nav-links" id="siteNav" aria-label={t("Main", "Principal", "Principal")}>
-        <a href="/academy">{t("Free Academy", "Academia gratis", "Academia grátis")}</a>
+        <a href="https://www.skool.com/moneymasteries" target="_blank" rel="noopener noreferrer">{t("Academy", "Academia", "Academia")}</a>
         <div className="agents">
           <button type="button" aria-expanded={agents} aria-controls="siteAgents" onClick={() => setAgents((open) => !open)}>
             {t("AI Agents", "Agentes de IA", "Agentes de IA")} <span aria-hidden="true">▾</span>
           </button>
           <div className={agents ? "agents-panel is-open" : "agents-panel"} id="siteAgents">
             <Link to="/" aria-current="page">
-              Trading Master
+              Trading Mastery
             </Link>
-            <a href="/agents/commerce">{t("Commerce Agent", "Agente de Comercio", "Agente de Comércio")}</a>
-            <a href="/agents/rei">REI Master</a>
+            <a href="/agents/commerce">{t("Ecommerce Mastery", "Ecommerce Mastery", "Ecommerce Mastery")}</a>
+            <a href="/agents/rei">REAL ESTATE MASTERY</a>
           </div>
         </div>
         <a href="/pricing">{t("Pricing", "Precios", "Preços")}</a>

@@ -6,7 +6,7 @@ export function useStageNames(): Record<StageId, string> {
   return {
     setup: t("Your setup", "Tu configuración", "Sua configuração"),
     bot: t("Your trading bot", "Tu bot de trading", "Seu robô de trading"),
-    master: t("Your Trading Master", "Tu Trading Master", "Seu Trading Master"),
+    master: t("Master Control Center", "Centro de Control Maestro", "Central de Controle Mestre"),
   };
 }
 

@@ -34,6 +34,8 @@ import {
   type ToolId,
 } from "../journey";
 import { ConfettiBurst, GoalRing } from "../motion";
+import { OutLink } from "../Genio";
+import { GENIO, PRODUCT_NAME } from "../genioConfig";
 import { StageBar } from "../Stages";
 import { buildPlan, checklistFor, draftReady } from "../recommend";
 import { useStore } from "../store";
@@ -147,7 +149,7 @@ export function Guide() {
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(journey.email.trim())) {
-      setError("Add an email so the placeholder checkout has a name on it.");
+      setError("Add an email so the sample checkout has a name on it.");
       return;
     }
     if (!draftReady(draft)) {
@@ -211,7 +213,6 @@ export function Guide() {
             <p className="kicker">Welcome</p>
             <h1>I'll walk the desk with you.</h1>
             <p className="lede">One question at a time. Buttons only, unless a step truly needs something you type.</p>
-            <ProofSlot />
             <div className="row-actions">
               <button type="button" className="btn btn-primary btn-lg" onClick={() => go({})}>
                 Start
@@ -365,7 +366,7 @@ export function Guide() {
                 </li>
               ))}
             </ol>
-            <p className="fine">Affiliate links may pay Money Masteries a commission. Placeholders until David pastes the real invites.</p>
+            <p className="fine">Affiliate links may pay Money Masteries a commission.</p>
             <div className="row-actions">
               <button type="button" className="btn btn-primary btn-lg" onClick={() => go({})}>
                 Walk me through setup
@@ -382,7 +383,7 @@ export function Guide() {
               <li>{check.detail}</li>
               <li>You open the account. The login stays yours.</li>
               <li>
-                New to this? <a href="/academy">The Academy lessons are free</a>.
+                New to this? Start with the <a href="https://www.skool.com/moneymasteries" target="_blank" rel="noopener noreferrer">Academy</a>.
               </li>
             </ul>
             <div className="row-actions">
@@ -405,10 +406,6 @@ export function Guide() {
                 <p>
                   Stay on this step. {check.detail} If the page asks for a password to send to someone else, stop. David never needs your login.
                 </p>
-                <div className="shot-placeholder">
-                  <p>Screenshot placeholder</p>
-                  <p>A real picture of this signup screen will replace this frame. Nothing here is a live capture.</p>
-                </div>
               </div>
             ) : null}
           </section>
@@ -420,6 +417,10 @@ export function Guide() {
             <h1>Let the desk see. Not move.</h1>
             <p>A read-only key lets us see your balance and trades. It cannot withdraw, transfer, or place an order. This preview simulates the test and does not send the key anywhere.</p>
             <p>Start with a paper or demo account. Real money is a later decision, and it is yours.</p>
+            <p>
+              {PRODUCT_NAME} is the CME Micro Futures (MNQ / MES) bot: an order-flow and Auction Market Theory (AMT) scalper that uses Level 2 DOM data and dynamic runners.
+            </p>
+            <p className="step-status">Demo / paper-validation mode: completing 40+ live paper/Demo trades before any live capital.</p>
             <label className="field">
               <span>API key</span>
               <input value={apiKey} onChange={(event) => setApiKey(event.target.value)} autoComplete="off" spellCheck={false} />
@@ -470,11 +471,10 @@ export function Guide() {
             </p>
             <p>{STUDENT_AI_LINE}</p>
             <p className="goal-note">{GOAL_DISCLAIMER}</p>
-            <ProofSlot />
             <div className="fake-card" aria-hidden="true">
               <div className="fake-card-top">
                 <span>Stripe</span>
-                <span>Placeholder</span>
+                <span>Sample</span>
               </div>
               <p className="fake-pan">4242 ···· ···· 4242</p>
               <div className="fake-card-foot">
@@ -517,9 +517,17 @@ export function Guide() {
               <li>The route does not move money. You still open the venue yourself.</li>
               <li>{STUDENT_AI_LINE}</li>
             </ol>
-            <Link className="btn btn-primary btn-lg" to="/dashboard">
-              Open your desk
-            </Link>
+            <p>
+              The Master Control Center is the workspace for {PRODUCT_NAME}. You set the risk per trade from 0.5% to 2.0%, and you have an instant kill switch and a Demo / Live toggle. It opens in a new tab on a separate site, which may ask you to sign in.
+            </p>
+            <div className="row-actions">
+              <Link className="btn btn-primary btn-lg" to="/dashboard">
+                Open your desk
+              </Link>
+              <OutLink className="btn btn-ghost btn-lg" href={GENIO.dashboardUrl}>
+                Open the Master Control Center
+              </OutLink>
+            </div>
           </section>
         ) : null}
       </div>
@@ -536,7 +544,7 @@ export function Guide() {
       {exitOpen ? (
         <div className="exit-sheet glass" role="dialog" aria-label="Save the next step">
           <p>Want me to text you the next step?</p>
-          <p className="fine">Placeholder. This preview does not send a text. Your place is already saved in this browser.</p>
+          <p className="fine">This preview does not send a text. Your place is already saved in this browser.</p>
           <label className="field">
             <span>Mobile number</span>
             <input value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" placeholder="Not sent" />
@@ -550,7 +558,7 @@ export function Guide() {
                 setExitSaved(true);
               }}
             >
-              Save this placeholder
+              Save
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setExitOpen(false)}>
               Keep going
@@ -570,14 +578,5 @@ function Question({ title, kicker, children }: { title: string; kicker: string; 
       <h1>{title}</h1>
       <div className="choices">{children}</div>
     </section>
-  );
-}
-
-function ProofSlot() {
-  return (
-    <aside className="proof-slot">
-      <p className="eyebrow">Placeholder · not a real review</p>
-      <p>A student note will sit here after someone actually says it. No quote, follower count, or result is invented.</p>
-    </aside>
   );
 }

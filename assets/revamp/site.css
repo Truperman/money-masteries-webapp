@@ -33,9 +33,11 @@ html:has(.rv-page){scroll-behavior:smooth}
 .rv-dd-panel small{font-size:.82rem;opacity:.82;line-height:1.4}
 .rv-dot{flex:none;width:12px;height:12px;margin-top:6px;border-radius:50%}
 .rv-dot-trading{background:#2e7bff}.rv-dot-commerce{background:#ff2e7e}.rv-dot-rei{background:#2f6b46;box-shadow:0 0 0 1.5px #e3d3b1}
-.rv-lang{display:flex;gap:2px;font-size:.8rem}
-.rv-lang .site-lang-btn{min-width:34px;min-height:44px;padding:0 5px;border:0;margin:0;background:none!important;color:inherit!important;font:inherit;font-weight:600;opacity:.72;cursor:pointer;border-radius:6px;box-shadow:none}
-.rv-lang .site-lang-btn.active{opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.rv-lang{display:flex;flex:none;gap:3px;padding:3px;border:1.5px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:12px;font-size:.9rem}
+.rv-lang .site-lang-btn{display:grid;place-items:center;min-width:42px;min-height:38px;padding:0 12px;border:0;margin:0;background:none;color:inherit;font:inherit;font-weight:700;line-height:1;cursor:pointer;border-radius:8px}
+.rv-lang .site-lang-btn:hover{background:var(--rv-hover)}
+.rv-lang .site-lang-btn.active{background:var(--rv-head-ink);color:var(--rv-head)}
+.rv-lang-short{display:none}
 .rv-join{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;font-weight:700;white-space:nowrap;background:var(--rv-btn);color:var(--rv-btn-ink)!important;border-radius:var(--rv-btn-radius);border:var(--rv-btn-line,0);transition:transform .15s}
 .rv-join:hover{transform:translateY(-1px)}
 .rv-burger{display:none;width:44px;height:44px;background:none;border:0;color:inherit;cursor:pointer;place-items:center}
@@ -51,7 +53,8 @@ html:has(.rv-page){scroll-behavior:smooth}
 .rv-foot a{display:inline-flex;align-items:center;min-height:36px;color:inherit;text-underline-offset:4px}
 .rv-copy{opacity:.8;margin:0!important}
 
-@media(max-width:900px){
+@media(max-width:1280px){.rv-lang-long{display:none}.rv-lang-short{display:inline}.rv-lang .site-lang-btn{padding:0 8px}}
+@media(max-width:1140px){
   .rv-head{gap:6px;flex-wrap:nowrap}
   .rv-burger{display:grid}
   .rv-lang{margin-left:auto}
@@ -61,6 +64,7 @@ html:has(.rv-page){scroll-behavior:smooth}
   .rv-dd-btn{display:none}
   .rv-dd-panel{position:static;width:auto;visibility:visible;opacity:1;transform:none;box-shadow:none;border:0;padding:0;background:none}
 }
+@media(max-width:340px){.rv-lang .site-lang-btn{min-width:36px;padding:0 4px}}
 @media(max-width:560px){.rv-logo span{display:none}.rv-join{padding:0 15px}.rv-head{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){html:has(.rv-page){scroll-behavior:auto}.rv-page *,.rv-head *,.hm *{animation:none!important;transition:none!important}}
 
@@ -89,3 +93,22 @@ html:has(.rv-page){scroll-behavior:smooth}
 @media(max-width:1060px){.pc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pc-aa{grid-column:1/-1}}
 @media(max-width:760px){.pc-grid{grid-template-columns:1fr;padding-top:0}.pc-aa,.pc-aa:hover,.pc-aa:focus-within{transform:none}}
 @media(prefers-reduced-motion:reduce){.pc-aa,.pc-aa:hover,.pc-aa:focus-within{transform:none;transition:none}}
+.pc-later{margin:8px 0 0;font-size:.92rem;font-weight:600;line-height:1.4}
+
+/* ── The $17 offer: timer, and the band on the agent pages ────────────── */
+:root:not([data-offer=ended]) .of-ended,:root[data-offer=ended] .of-live{display:none!important}
+.of-timer{margin:14px 0 2px}
+.of-lead{margin:0 0 10px;font-weight:700;font-size:1.02rem;line-height:1.35;min-height:1.35em}
+.of-parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px}
+.of-parts span{display:block;padding:10px 2px 8px;text-align:center;border-radius:10px;background:rgba(240,212,138,.13);border:1px solid rgba(240,212,138,.42)}
+.of-parts b{display:block;font-size:1.75rem;line-height:1.1;font-weight:750;font-variant-numeric:tabular-nums}
+.of-parts small{display:block;margin-top:3px;font-size:.8rem;line-height:1.3}
+.of-after{margin:0 0 18px;font-size:.95rem;line-height:1.5}
+.of-band{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;padding:clamp(40px,6vw,76px) clamp(16px,4vw,64px);background:var(--of-bg);color:#fffaf0}
+.rv-page .of-band h2{color:inherit}
+.of-band ul{margin:22px 0 0;padding:0 0 0 20px;display:grid;gap:12px;line-height:1.5;max-width:60ch}
+.of-band li::marker{color:var(--of-accent)}
+.of-buy .pc-price{margin-top:0}.of-buy .pc-price b{font-size:3.3rem;color:var(--of-accent)}
+.of-buy .of-after{margin-top:14px;max-width:52ch}
+.of-buy .pc-btn{max-width:420px;min-height:54px;background:var(--of-accent);color:#17120b;border:0;border-radius:var(--rv-btn-radius,10px)}
+@media(max-width:860px){.of-band{grid-template-columns:minmax(0,1fr)}}

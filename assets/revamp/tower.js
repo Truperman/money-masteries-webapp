@@ -1,15 +1,18 @@
-/* Member dashboard: one building, six labeled zones, one floor picker, one panel.
+/* My Building: one building, six labeled zones, one floor picker, one panel.
+   It opens from the My Building menu item (route "mybuilding"), not on sign-in.
    The member's own Master Control workspace still opens in full from here. */
 (() => {
   'use strict';
+  /* The Academy lives on Skool. */
+  const ACADEMY = 'https://www.skool.com/moneymasteries';
   /* Where each zone sits on the 1200×800 photo, in percent of the picture. */
   const ZONES = [
     { id: 'finance', name: 'Finance Office', what: 'Usage & Billing', top: 18.1, height: 12.2, side: 'right', go: 'plans' },
     { id: 'coach', name: 'Coach Suite', what: 'Dr. Gainz AI Coach', cost: 'free', top: 30.5, height: 11.9, side: 'left', go: 'aicoach' },
-    { id: 'land', name: 'Land Office', what: 'REI Master', cost: 'paid', top: 42.6, height: 12, side: 'right', go: 'reimaster' },
-    { id: 'studio', name: 'Studio', what: 'Commerce Agent', cost: 'paid', top: 54.5, height: 11.9, side: 'left', go: 'mystoremaster' },
-    { id: 'trading', name: 'Trading Floor', what: 'Trading Master', cost: 'paid', top: 66.6, height: 12.4, side: 'right', href: '/trading-master/' },
-    { id: 'lobby', name: 'Lobby', what: 'Free Academy & Community', cost: 'free', top: 79, height: 14.8, side: 'left', go: 'universitymaster', also: { name: 'Community', go: 'communitymaster' } },
+    { id: 'land', name: 'Land Office', what: 'REAL ESTATE MASTERY', cost: 'paid', top: 42.6, height: 12, side: 'right', go: 'reimaster' },
+    { id: 'studio', name: 'Studio', what: 'Ecommerce Mastery', cost: 'paid', top: 54.5, height: 11.9, side: 'left', go: 'mystoremaster' },
+    { id: 'trading', name: 'Trading Floor', what: 'Trading Mastery', cost: 'paid', top: 66.6, height: 12.4, side: 'right', href: '/trading-master/' },
+    { id: 'lobby', name: 'Lobby', what: 'Academy & Community', cost: 'free', top: 79, height: 14.8, side: 'left', href: ACADEMY, external: true, also: { name: 'Community', go: 'communitymaster' } },
   ];
   const COST = { free: 'FREE', paid: 'Paid tool' };
   const TABS = [
@@ -54,7 +57,7 @@
     };
   }
 
-  if (typeof module === 'object') module.exports = { ZONES, TABS, summarize };
+  if (typeof module === 'object') module.exports = { ZONES, TABS, ACADEMY, summarize };
   const root = typeof document === 'undefined' ? null : document.getElementById('mmTower');
   if (!root) return;
 
@@ -63,7 +66,11 @@
   const label = (text) => esc(tr(text));
   let uid = null, lastVisit = 0, data = summarize(null), state = 'idle', tab = 'attention', open = false;
 
-  const open_ = (zone) => { if (zone.href) location.href = zone.href; else window.showScreen?.(zone.go); };
+  const open_ = (zone) => {
+    if (zone.external) window.open(zone.href, '_blank', 'noopener,noreferrer');
+    else if (zone.href) location.href = zone.href;
+    else window.showScreen?.(zone.go);
+  };
   function workspace(target) {
     if (target) window.mmPanelTarget = target;
     window.showScreen?.('building');
@@ -168,11 +175,11 @@
   };
   for (const type of ['mouseover', 'mouseout', 'focusin', 'focusout']) root.addEventListener(type, light);
 
-  /* The full building covers the page, so it needs its own way back. */
+  /* The full building covers the page, so it needs its own way back to My Building. */
   const back = document.createElement('button');
   back.type = 'button'; back.className = 'tw-back notranslate';
-  back.onclick = () => window.showScreen?.('dashboard');
-  const nameBack = () => { back.textContent = '← ' + tr('Back to dashboard'); };
+  back.onclick = () => window.showScreen?.('mybuilding');
+  const nameBack = () => { back.textContent = '← ' + tr('Back to My Building'); };
   document.body.append(back);
 
   document.addEventListener('rv:lang', () => { nameBack(); draw(); });

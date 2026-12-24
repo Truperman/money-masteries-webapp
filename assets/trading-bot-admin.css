@@ -1,0 +1,48 @@
+/* Owner admin: Monthly Trading Bot Billing. Its own colors, so it reads the same in light and dark mode. */
+.tbb{--ink:#f3f6fb;--soft:#b9c6da;--line:#33435c;--bg:#0f1826;--field:#070d17;color:var(--ink);font-size:.94rem;line-height:1.45}
+.tbb *{box-sizing:border-box}
+.tbb-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 14px}
+.tbb-head h2{margin:0;font-size:1.45rem;line-height:1.2;color:var(--ink)}
+.tbb-preview-tag{margin:0;padding:5px 12px;border-radius:6px;background:#ffd45c;color:#1d1500;font-weight:700}
+.tbb-rules{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.tbb-rules li{padding:14px 18px}.tbb-rules li+li{border-left:1px solid var(--line)}
+.tbb-rules b{display:block;margin-bottom:2px}
+.tbb-card{margin:0 0 20px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbb-card h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:0;padding:14px 16px;font-size:1.05rem;color:var(--ink);border-bottom:1px solid var(--line)}
+.tbb-card h3 span{font-weight:400;font-size:.9rem;color:var(--soft)}
+.tbb-table{width:100%;border-collapse:collapse}
+.tbb-table th{padding:10px 12px;text-align:left;font-size:.84rem;font-weight:600;color:var(--soft);border-bottom:1px solid var(--line)}
+.tbb-table td{padding:14px 12px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere;color:var(--ink)}
+.tbb-table tbody tr:last-child td{border-bottom:0}
+.tbb-table small{display:block;color:var(--soft);font-size:.86rem}
+#tbbMembers td:last-child{width:34%}
+.tbb-stack{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.tbb-badge{display:inline-block;padding:3px 9px;border-radius:6px;font-size:.84rem;font-weight:700;line-height:1.4;overflow-wrap:normal}
+.tbb-ok{background:#12382a;color:#8ff0bf}.tbb-wait{background:#3d3110;color:#ffdc80}.tbb-stop{background:#471d22;color:#ffb9bd}.tbb-ready{background:#8ff0bf;color:#062416}.tbb-done{background:#17386b;color:#c3dbff}
+.tbb-form{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px 10px;width:100%;max-width:none;margin:0}
+.tbb-form label{display:block;margin:0;font-size:.84rem;color:var(--soft)}
+.tbb-form label span{display:block;margin-bottom:3px}
+.tbb-form input{display:block;width:100%;min-height:42px;margin:0;padding:8px 10px;font:inherit;font-size:.95rem;color:var(--ink);background:var(--field);border:1px solid #6b7f9e;border-radius:7px}
+.tbb-form input::placeholder{color:#8fa0ba}
+.tbb-form button,.tbb-message button{min-height:42px;padding:8px 16px;font:inherit;font-weight:700;color:#062416;background:#8ff0bf;border:0;border-radius:7px;cursor:pointer}
+.tbb-form button{grid-column:1/-1}
+.tbb-form button:hover:not(:disabled){background:#b4f7d5}
+.tbb-form :focus-visible,.tbb-message button:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.tbb-form input:disabled{color:var(--soft);background:#17212f;border-color:var(--line);cursor:not-allowed;opacity:1}
+.tbb-form button:disabled{color:#c2cddd;background:#2b394d;cursor:not-allowed;opacity:1}
+.tbb-note{grid-column:1/-1;margin:0;font-size:.86rem;color:var(--soft)}.tbb-note:empty{display:none}.tbb-note.is-error{color:#ffb9bd;font-weight:600}
+.tbb-message{padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.tbb-alone #screen-admin>:not(#admpanel-trading-bot-billing){display:none!important}
+
+@media(max-width:1180px){
+  /* Every cell shows its own label here. */
+  .tbb-table thead{display:none}
+  .tbb-table,.tbb-table tbody,.tbb-table tr{display:block;width:100%}
+  .tbb-table tr{padding:8px 0;border-bottom:1px solid var(--line)}.tbb-table tbody tr:last-child{border-bottom:0}
+  .tbb-table td,#tbbMembers td:last-child{display:grid;grid-template-columns:minmax(96px,30%) minmax(0,1fr);gap:12px;width:100%;padding:8px 16px;border:0}
+  .tbb-table td::before{content:attr(data-label);color:var(--soft);font-size:.86rem}
+  .tbb-table td[colspan]{display:block}.tbb-table td[colspan]::before{content:none}
+  .tbb-table td>*{justify-self:start}
+  #tbbMembers td:last-child{display:block}#tbbMembers td:last-child::before{content:none}
+}
+@media(max-width:620px){.tbb-rules{grid-template-columns:1fr}.tbb-rules li+li{border-left:0;border-top:1px solid var(--line)}.tbb-form{grid-template-columns:1fr}}

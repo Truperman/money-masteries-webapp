@@ -11,7 +11,7 @@ export function Terms() {
       </header>
       <h2>Not financial advice</h2>
       <p>
-        Trading Master is a student desk from Money Masteries. It is education and software around a setup process. It is not financial advice, investment advice, trading advice, a solicitation, or an offer to buy or sell any instrument. David is not, on the strength of this preview, your advisor, your broker, or the manager of your account.
+        Trading Mastery is a student desk from Money Masteries. It is education and software around a setup process. It is not financial advice, investment advice, trading advice, a solicitation, or an offer to buy or sell any instrument. David is not, on the strength of this preview, your advisor, your broker, or the manager of your account.
       </p>
       <h2>You can lose the money</h2>
       <p>
@@ -23,7 +23,7 @@ export function Terms() {
       </p>
       <h2>What you pay</h2>
       <p>
-        Enrollment is $17, once, and it does not count toward our share. Each month the program payment is the higher of $17 and 30% of that month&apos;s profit from the copy trading. A month with no profit, or a loss, still bills the $17 floor unless our cap is already reached. Our total share is capped at $1,000,000. After that you keep 100%. Prepay is allowed and counts toward the cap. AI usage is billed separately based on what you use. It does not count toward the cap. This preview does not charge any of these amounts.
+        Membership is $17 a month: the same All-Access membership that opens all three niches. It is not a second or one-time fee. Each month the program payment is the higher of $17 and 30% of that month&apos;s profit from the copy trading. A month with no profit, or a loss, still bills the $17 floor unless our cap is already reached. Our total share is capped at $1,000,000. After that you keep 100%. Prepay is allowed and counts toward the cap. AI usage is billed separately based on what you use. It does not count toward the cap. This preview does not charge any of these amounts.
       </p>
       <h2>Your account stays yours</h2>
       <p>
@@ -31,7 +31,7 @@ export function Terms() {
       </p>
       <h2>Affiliate disclosure</h2>
       <p>
-        Links to exchanges, brokers, software, and prop firms may be affiliate or invite links. Money Masteries may earn a commission if you open an account or buy a plan through them, at no extra charge to you. That is a material connection and it is shown next to the links, not only here.
+        Links to exchanges, brokers, software, and prop firms may be affiliate or invite links. Money Masteries may earn a commission if you open an account or buy a plan through them, at no extra charge to you. That is a material connection and it is shown next to the links, not only here. Venue links in this preview are samples and do not open a real exchange, broker, or prop firm.
       </p>
       <h2>Prop firms are a different track</h2>
       <p>
@@ -45,8 +45,12 @@ export function Terms() {
       <p>
         Names, emails, profits, and share figures for Maya Chen, Andre Silva, and the other desks are fictional. They exist so the interface can be reviewed. Emails end in sample.tradingmaster.test. Nothing is a real customer record.
       </p>
+      <h2>Voice</h2>
       <p>
-        <Link to="/">Back to Trading Master</Link>
+        The orb in the intake is a visual element. It does not record audio.
+      </p>
+      <p>
+        <Link to="/">Back to Trading Mastery</Link>
       </p>
     </div>
   );

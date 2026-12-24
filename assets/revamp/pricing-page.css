@@ -13,6 +13,7 @@
 .pr-table thead th:nth-child(3){color:#e6c37c}
 .pr-table td:nth-child(3){background:rgba(230,195,124,.09)}
 .pr-no{color:#9dbbb8}
-.pr-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding-bottom:96px}
+.pr-notes{display:grid;grid-template-columns:repeat(6,1fr);gap:40px;padding-bottom:96px}
+.pr-notes>div{grid-column:span 2}.pr-notes>div:nth-child(-n+2){grid-column:span 3}
 .pr-notes p{color:#c6dcd9;margin:12px 0 0}
-@media(max-width:860px){.pr-notes{grid-template-columns:1fr}}
+@media(max-width:860px){.pr-notes{grid-template-columns:1fr}.pr-notes>div:nth-child(n){grid-column:auto}}

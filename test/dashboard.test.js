@@ -1,21 +1,23 @@
-/* The building dashboard's data rules. Layout and clicks are in browser.cjs. */
+/* The signed-in home and My Building: data rules and wiring. Layout and clicks are in browser.cjs and login-nav.cjs. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { root } = require('./static.cjs');
-const { ZONES, TABS, summarize } = require('../assets/revamp/tower.js');
+const { ZONES, TABS, ACADEMY, summarize } = require('../assets/revamp/tower.js');
 const { path: address } = require('../assets/revamp/router.js');
 
 test('the building has the six zones from the spec', () => {
   assert.deepEqual(ZONES.map((z) => [z.name, z.what, z.cost, z.href || z.go]), [
     ['Finance Office', 'Usage & Billing', undefined, 'plans'],
     ['Coach Suite', 'Dr. Gainz AI Coach', 'free', 'aicoach'],
-    ['Land Office', 'REI Master', 'paid', 'reimaster'],
-    ['Studio', 'Commerce Agent', 'paid', 'mystoremaster'],
-    ['Trading Floor', 'Trading Master', 'paid', '/trading-master/'],
-    ['Lobby', 'Free Academy & Community', 'free', 'universitymaster'],
+    ['Land Office', 'REAL ESTATE MASTERY', 'paid', 'reimaster'],
+    ['Studio', 'Ecommerce Mastery', 'paid', 'mystoremaster'],
+    ['Trading Floor', 'Trading Mastery', 'paid', '/trading-master/'],
+    ['Lobby', 'Academy & Community', 'free', 'https://www.skool.com/moneymasteries'],
   ]);
+  assert.equal(ACADEMY, 'https://www.skool.com/moneymasteries');
+  assert.equal(ZONES.find((z) => z.id === 'lobby').external, true, 'Skool opens in a new tab');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   for (const zone of ZONES) for (const screen of [zone.go, zone.also?.go]) if (screen) assert.ok(html.includes(`id="screen-${screen}"`), screen);
 });
@@ -65,6 +67,7 @@ test('an empty or broken workspace gives empty lists, not an error', () => {
 
 test('member screens have stable addresses', () => {
   assert.equal(address('dashboard'), '/dashboard');
+  assert.equal(address('mybuilding'), '/dashboard?view=mybuilding');
   assert.equal(address('plans'), '/billing');
   assert.equal(address('aicoach'), '/dashboard?view=aicoach');
   assert.equal(address('a&b'), '/dashboard?view=a%26b');
@@ -82,4 +85,24 @@ test('the Master Control connection and the building/manual switch are intact', 
   assert.match(control, /openSurface:mode=>window\.showScreen\?\.\(mode==='manual'\?'manual':'building'\)/);
   assert.match(control, /window\.mmControlState/);
   assert.match(masters, /mmLaunchControl\(\{\s*manual\s*\}\)/);
+});
+
+test('sign-in lands on the three niches; the building waits behind My Building', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const masters = fs.readFileSync(path.join(root, 'assets/masters.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'assets/revamp/tower.css'), 'utf8');
+  const niches = html.match(/<!-- revamp:member-home -->([\s\S]*?)<!-- \/revamp:member-home -->/)[1];
+  assert.deepEqual([...niches.matchAll(/class="hm-door hm-door-(\w+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]),
+    [['trading', '/trading-master/'], ['commerce', '/dashboard?view=mystoremaster'], ['rei', '/dashboard?view=reimaster']]);
+  assert.match(html, /id="nav-dashboard" onclick="showScreen\('mybuilding'\)">/, 'My Building opens the building');
+  assert.doesNotMatch(html.match(/<button[^>]*id="nav-dashboard"[^>]*>/)[0], /\bactive\b/, 'My Building is not selected before it is clicked');
+  assert.match(masters, /data-route="mybuilding"><span>⌂<\/span>My Building<\/button>/, 'the quick bar opens My Building');
+  assert.match(masters, /tower \? "tower" : "home"/);
+  assert.match(css, /body\[data-mm-dashboard="home"\] #screen-dashboard>:not\(#mmNiches\)\{display:none!important\}/);
+  assert.match(css, /body:not\(\[data-mm-dashboard="tower"\]\) #mmTower\{display:none!important\}/);
+});
+
+test('nothing opens the setup guide or the agent chat on its own after sign-in', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function mmMaybePromptGainPlan\(\)\{\}/);
 });

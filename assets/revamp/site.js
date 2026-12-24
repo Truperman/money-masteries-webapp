@@ -43,7 +43,7 @@
       $$('.site-lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.l === lang));
     }
     translateAttributes();
-    $$('.rv-lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === lang)));
+    $$('.site-lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === lang)));
     document.dispatchEvent(new CustomEvent('rv:lang', { detail: { lang } }));
   }
   document.addEventListener('click', (event) => {
@@ -70,7 +70,7 @@
       else if (head.classList.contains('is-open')) { setMenu(false); burger.focus(); }
     });
     head.addEventListener('click', (event) => { if (event.target.closest('.rv-nav a')) setMenu(false); });
-    matchMedia('(min-width:901px)').addEventListener('change', () => setMenu(false));
+    matchMedia('(min-width:1141px)').addEventListener('change', () => setMenu(false));
   }
 
   /* ── Homepage: join, log in and checkout stay on the page ─────────────── */
