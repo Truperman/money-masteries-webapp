@@ -36,6 +36,12 @@
 .hm a.hm-door-rei{background:#f1e8d6;color:#1f4a31;--g:143,196,150;font-family:"Bitter",serif;animation-delay:-4s}
 .hm-door{box-shadow:0 -4px 44px rgba(var(--g),.5),inset 0 0 0 2px rgba(var(--g),.75)}
 .hm-door-commerce .hm-door-name{font-size:clamp(.74rem,1.2vw,.95rem)}
+/* Door names: "Trading Mastery", "Ecommerce Mastery", "REAL ESTATE MASTERY". Each part
+   stays whole, so a narrow door wraps onto two balanced lines and every name sits on the
+   same bottom line. The wide fonts (Unbounded, uppercase Bitter) get a smaller size. */
+.hm-door-name{line-height:1.18;text-wrap:balance;overflow-wrap:normal;hyphens:none}
+.hm-door-name>span{display:inline-block;white-space:nowrap}
+.hm-door-rei .hm-door-name{font-size:clamp(.78rem,1.3vw,1.02rem);letter-spacing:.02em}
 @keyframes hmGlow{to{box-shadow:0 -6px 72px rgba(var(--g),.78),inset 0 0 0 2px rgba(var(--g),1)}}
 .hm-motion{position:absolute;top:calc(100svh - 136px);left:20px}
 .hm-motion .mm-motion-toggle{position:static}
@@ -129,3 +135,18 @@
 
 /* The robot stays, dim enough to read the words in front of it. */
 body:not(.mm-workspace) #mmSiteSplineBg{opacity:.42}
+
+/* Signed-in home (#mmNiches in the member app): the homepage hero and its three doors,
+   on a still charcoal-and-gold backdrop instead of the city footage. */
+.mm-niches{--rv-font:"Outfit",system-ui,sans-serif;font-family:var(--rv-font);color:#f6f1e7;min-height:inherit;background:radial-gradient(120% 70% at 50% 0%,#3a2f1d 0%,#1d1915 46%,#11100f 100%)}
+.mm-niches .mm-niches-hero{min-height:calc(100dvh - 72px);padding-bottom:clamp(32px,6vh,72px);background:none}
+.mm-niches .hm-hero h1{font-size:clamp(2.2rem,5vw,4.3rem)}
+.mm-niches .hm-doors{max-width:900px}
+@media(max-width:760px){.mm-niches .mm-niches-hero{min-height:0;padding-top:32px}}
+/* Three equal doors, names on one baseline, even when a name wraps. */
+.mm-niches .hm-doors{align-items:stretch}
+.mm-niches .hm-door-name{margin-top:auto;padding-top:10px}
+@media(max-width:420px){.hm-doors,.mm-niches .hm-doors{gap:8px}.hm-door,.mm-niches .hm-door{padding-inline:6px}
+ .hm-door-name,.mm-niches .hm-door-name{font-size:.8rem;min-height:2.36em;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;column-gap:.3em}
+ .hm-door-commerce .hm-door-name,.mm-niches .hm-door-commerce .hm-door-name{font-size:.68rem;min-height:2.78em}
+ .hm-door-rei .hm-door-name,.mm-niches .hm-door-rei .hm-door-name{font-size:.76rem;min-height:2.48em;letter-spacing:0}}

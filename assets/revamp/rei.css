@@ -1,5 +1,5 @@
-/* REI Master: a site plan on paper. Forest, warm sand and blueprint blue. */
-.pg-rei{--rv-font:"Public Sans",system-ui,sans-serif;--rv-bg:#f1e8d6;--rv-ink:#23362a;--rv-focus:#2c5f8a;--rv-radius:2px;--rv-head:#1f4a31;--rv-head-ink:#f7f0e0;--rv-head-line:0;--rv-logo:#e3c98f;--rv-hover:rgba(160,140,90,.25);--rv-panel:#f7f0e0;--rv-panel-ink:#23362a;--rv-panel-line:1px solid #1f4a31;--rv-btn:#f1e8d6;--rv-btn-ink:#1f4a31;--rv-btn-radius:2px;--rv-foot:#1f4a31;--rv-foot-ink:#f1e8d6;--blue:#2c5f8a;
+/* REAL ESTATE MASTERY: a site plan on paper. Forest, warm sand and blueprint blue. */
+.pg-rei{--of-bg:#1f4a31;--of-accent:#e3c98f;--rv-font:"Public Sans",system-ui,sans-serif;--rv-bg:#f1e8d6;--rv-ink:#23362a;--rv-focus:#2c5f8a;--rv-radius:2px;--rv-head:#1f4a31;--rv-head-ink:#f7f0e0;--rv-head-line:0;--rv-logo:#e3c98f;--rv-hover:rgba(160,140,90,.25);--rv-panel:#f7f0e0;--rv-panel-ink:#23362a;--rv-panel-line:1px solid #1f4a31;--rv-btn:#f1e8d6;--rv-btn-ink:#1f4a31;--rv-btn-radius:2px;--rv-foot:#1f4a31;--rv-foot-ink:#f1e8d6;--blue:#2c5f8a;
  background-color:#f1e8d6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .26 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
 .pg-rei h1,.pg-rei h2{font-family:"Bitter",Georgia,serif;font-weight:700;color:#1f4a31;line-height:1.14;letter-spacing:-.015em}
 .pg-rei h2{font-size:clamp(1.6rem,3vw,2.5rem)}
@@ -54,4 +54,142 @@
  .re-detail{min-height:150px}
  .re-sheets{grid-template-columns:1fr}.re-sheets>.re-planned{border-left:0;border-top:1.5px dashed #1f4a31}
  .re-cols{grid-template-columns:1fr}.re-col{min-height:0;border-left:0;border-top:1.5px solid var(--blue)}.re-col:first-child{border-top:0}
+}
+
+/* Initiation funnel: a survey line across the sheet, a schedule, then a blueprint. */
+.re-text-link,.re-funnel .fn-link{display:inline-flex;align-items:center;min-height:52px;padding:0;background:none;border:0;font:inherit;font-weight:700;color:#1d4769;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.re-text-link:hover,.re-funnel .fn-link:hover{color:#8c3b12}
+.re-funnel{padding:clamp(52px,7vw,96px) clamp(16px,4vw,64px);border-bottom:1px solid #1f4a31;background:linear-gradient(rgba(44,95,138,.09) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,rgba(44,95,138,.09) 1px,transparent 1px) 0 0/28px 100%}
+.re-funnel [hidden]{display:none!important}
+.re-funnel h4,.re-funnel h5,.re-funnel dl,.re-funnel dd,.re-funnel .fn-desk p{margin:0}
+.re-funnel ul,.re-funnel ol{list-style:none;margin:0;padding:0}
+.re-funnel button{font:inherit;color:inherit;cursor:pointer}
+.re-funnel .re-btn{font-weight:700;color:#f7f0e0;line-height:1.2}.re-funnel .re-btn-2{color:#1f4a31}.re-funnel .re-btn-2:hover{color:#f7f0e0}
+.re-funnel .fn-head p{max-width:66ch;margin:12px 0 0;font-size:1.06rem}
+.re-funnel .fn-bar{display:grid;grid-template-columns:repeat(3,1fr);margin:40px 0 44px}
+.re-funnel .fn-bar li{position:relative}
+.re-funnel .fn-bar li:not(:last-child)::before{content:"";position:absolute;top:21px;left:44px;right:0;border-top:2px dashed var(--blue)}
+.re-funnel .fn-bar li.done:not(:last-child)::before{border-top-style:solid}
+.re-funnel .fn-bar button{position:relative;display:grid;justify-items:start;gap:8px;width:100%;min-height:76px;padding:0 10px 0 0;border:0;background:none;text-align:left;font-weight:600;line-height:1.25}
+.re-funnel .fn-bar b{display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--blue);background:#f1e8d6;color:#1d4769;font:400 1.25rem "Share Tech Mono",ui-monospace,monospace}
+.re-funnel .fn-bar .now b{background:#1d4769;color:#f7f0e0}
+.re-funnel .fn-bar .done b{background:#2f6b46;border-color:#2f6b46;color:#f7f0e0}
+.re-funnel .fn-bar .now span{font-weight:800;color:#1f4a31}
+.re-funnel .fn-bar button:hover span{text-decoration:underline;text-underline-offset:4px}
+.re-funnel .fn-stage{animation:reDraw .4s ease-out}
+@keyframes reDraw{from{opacity:0}}
+.re-funnel h3{font-family:"Bitter",Georgia,serif;font-weight:700;font-size:clamp(1.35rem,2.3vw,1.9rem);color:#1f4a31;line-height:1.2}
+.re-funnel h3:focus{outline:none}
+.re-funnel .fn-questions{margin-top:22px;border:1.5px solid #1f4a31;background:#fbf6ea}
+.re-funnel .fn-q{display:grid;grid-template-columns:minmax(190px,.32fr) 1fr;align-items:center}
+.re-funnel .fn-q+.fn-q{border-top:1.5px solid #1f4a31}
+.re-funnel .fn-q-title{margin:0;padding:16px 22px;font-weight:700}
+.re-funnel .fn-opts{display:flex;align-self:stretch;border-left:1.5px solid #1f4a31}
+.re-funnel .fn-opt{flex:1;min-height:76px;padding:12px 18px;border:0;border-left:1px solid rgba(44,95,138,.5);background:none;text-align:left;line-height:1.3}
+.re-funnel .fn-opt:first-child{border-left:0}
+.re-funnel .fn-opt b,.re-funnel .fn-opt small{display:block}
+.re-funnel .fn-opt small{margin-top:3px;font-size:.92rem}
+.re-funnel .fn-opt:hover{background:rgba(44,95,138,.12)}
+.re-funnel .fn-opt[aria-pressed=true]{background:#1d4769;color:#f7f0e0}
+.re-funnel .fn-opt:focus-visible,.re-funnel .fn-tabs button:focus-visible,.re-funnel .fn-pane:focus-visible{outline-color:#b3531f;outline-offset:-4px}
+.re-funnel .fn-q-place>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;align-self:stretch;padding:14px 18px;border-left:1.5px solid #1f4a31}
+.re-funnel .fn-q-place p{margin:0;font-size:.95rem}
+.fn-place{width:min(100%,300px);min-height:48px;padding:0 14px;border:1.5px solid var(--blue);border-radius:0;background:#fff;color:#23362a;font:inherit}
+.re-funnel .fn-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:28px 0 0}
+.re-funnel .fn-setup{display:flex;flex-wrap:wrap;margin-top:18px;border:1.5px solid var(--blue);width:fit-content;max-width:100%;background:#fbf6ea}
+.re-funnel .fn-setup>div{padding:9px 18px}
+.re-funnel .fn-setup>div+div{border-left:1.5px solid var(--blue)}
+.re-funnel .fn-setup dt{font-family:"Share Tech Mono",ui-monospace,monospace;font-size:.92rem;color:#1d4769}
+.re-funnel .fn-setup dd{font-weight:700;overflow-wrap:anywhere}
+.re-funnel .fn-setup em{font-style:normal}.re-funnel .fn-setup em::before{content:": "}
+.re-funnel .fn-intro{margin:20px 0 26px}.re-funnel .fn-intro p{max-width:74ch;margin:0}
+.re-funnel .fn-caps{border:1.5px solid #1f4a31;background:#fbf6ea}
+.re-funnel .fn-cap{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;gap:0 clamp(20px,3vw,44px);padding:26px clamp(18px,2.4vw,32px)}
+.re-funnel .fn-cap+.fn-cap{border-top:1.5px solid #1f4a31}
+.re-funnel .fn-cap>*{grid-column:1}
+.re-funnel .fn-cap h4{font-family:"Bitter",serif;font-size:1.26rem;color:#1f4a31;line-height:1.25}
+.re-funnel .fn-cap-text{margin:8px 0 0}
+.re-funnel .fn-cap ul{grid-column:2;grid-row:1/4;display:grid;align-content:center;gap:8px}
+.re-funnel .fn-cap li{padding-left:20px;position:relative;line-height:1.4}
+.re-funnel .fn-cap li::before{content:"";position:absolute;left:0;top:.45em;width:9px;height:9px;border:1.5px solid var(--blue)}
+.re-funnel .fn-cap dl{grid-column:3;grid-row:1/4;align-self:center;display:grid;gap:12px;font-size:.97rem;line-height:1.4}
+.re-funnel dd,.re-funnel li{text-wrap:pretty}
+.re-funnel .fn-cap dt{font-family:"Share Tech Mono",ui-monospace,monospace;color:#1f5a38}
+.re-funnel .fn-cap .fn-next dt{color:#8c3b12}
+.fn-first{display:none}
+.re-funnel .fn-cap:first-child{background:#e2e8cf}
+.re-funnel .fn-cap:first-child .fn-first{display:block;justify-self:start;margin:0 0 12px;padding:3px 10px;border:2px solid #2f6b46;color:#1f5a38;font:400 .98rem "Share Tech Mono",ui-monospace,monospace}
+
+.re-funnel .fn-desk{margin-top:24px;color:#f4ecda;background:linear-gradient(rgba(244,236,218,.07) 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,rgba(244,236,218,.07) 1px,transparent 1px) 0 0/22px 100%,#1d4769;border:6px solid #1d4769;outline:1.5px solid #1d4769;outline-offset:4px}
+.re-funnel .fn-desk-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 18px;border:1.5px solid #b9d0e2;border-bottom:0}
+.re-funnel .fn-sim{padding:3px 11px;border:2px solid #f0c987;color:#f0c987;font:400 1.02rem "Share Tech Mono",ui-monospace,monospace}
+.re-funnel .fn-tabs{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid #b9d0e2}
+.re-funnel .fn-tabs button{min-height:54px;padding:8px 16px;border:0;border-left:1.5px solid #b9d0e2;background:none;text-align:left;font-weight:700;line-height:1.2}
+.re-funnel .fn-tabs button:first-child{border-left:0}
+.re-funnel .fn-tabs button:hover{background:rgba(244,236,218,.14)}
+.re-funnel .fn-tabs button[aria-selected=true]{background:#f4ecda;color:#1d4769}
+.re-funnel .fn-pane{padding:clamp(20px,3vw,38px);border:1.5px solid #b9d0e2;border-top:0}
+.re-funnel h5{font-family:"Bitter",serif;font-size:1.2rem;line-height:1.3;text-wrap:balance}
+.re-funnel .fn-note{margin-top:16px!important;font-size:.96rem}
+.re-funnel .fn-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(22px,4vw,56px);align-items:center}
+.re-funnel .fn-screen svg{width:100%;height:auto;fill:none;stroke:#f4ecda;stroke-width:1.6}
+.re-funnel .fn-road{stroke:#b9d0e2;stroke-width:15;opacity:.35}
+.re-funnel .fn-plot{stroke-width:3;fill:rgba(244,236,218,.08)}
+.re-funnel .fn-dash{stroke-dasharray:7 5;stroke:#b9d0e2}.re-funnel .fn-dim{stroke:#f0c987}
+.re-funnel .fn-checks{margin-top:14px}
+.re-funnel .fn-checks li{display:grid;grid-template-columns:120px 1fr auto;gap:4px 14px;align-items:center;padding:11px 0;border-top:1px solid rgba(185,208,226,.5)}
+.re-funnel .fn-checks em{font:400 .95rem "Share Tech Mono",ui-monospace,monospace;padding:2px 8px;border:1.5px solid #a9d6b5;color:#c4e8cd}
+.re-funnel .fn-checks .fn-check-ask em{border-color:#f0c987;color:#f0c987}
+.re-funnel .fn-price{display:grid;grid-template-columns:1fr auto;gap:2px 16px;max-width:620px;font-weight:700}
+.re-funnel .fn-price output{font-family:"Share Tech Mono",ui-monospace,monospace;font-weight:400;font-size:1.3rem}
+.re-funnel .fn-price input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:#f0c987;cursor:pointer}
+.re-funnel table{width:100%;margin-top:16px;border-collapse:collapse}
+.re-funnel th,.re-funnel td{padding:10px 12px;border-bottom:1px solid rgba(185,208,226,.5);text-align:right;font-weight:600;line-height:1.3}
+.re-funnel th:first-child{padding-left:0;text-align:left}
+.re-funnel td{font-family:"Share Tech Mono",ui-monospace,monospace;font-weight:400;font-size:1.1rem;white-space:nowrap}
+.re-funnel tr[data-row=left]>*{border-bottom:0;border-top:2px solid #f4ecda;font-weight:700}
+.re-funnel tr[data-row=left] td{font-size:1.3rem;color:#c4e8cd}
+.re-funnel tr[data-row=left] td.is-loss{color:#ffc3a3}
+.re-funnel .fn-verdict{margin-top:14px!important;font-weight:700;min-height:1.6em}
+.re-funnel .fn-brief,.re-funnel .fn-outreach{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,4vw,60px);align-items:start}
+.re-funnel .fn-brief dl{display:grid;gap:18px}
+.re-funnel .fn-brief dt{font-family:"Share Tech Mono",ui-monospace,monospace;color:#f0c987}
+.re-funnel .fn-brief dd{font-size:1.06rem}
+.re-funnel .fn-fit li{display:grid;padding:12px 0;border-bottom:1px solid rgba(185,208,226,.5)}
+.re-funnel .fn-letter{padding:24px 26px;background:#fbf6ea;color:#23362a}
+.re-funnel .fn-letter>p{padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--blue)}
+.re-funnel .fn-letter div p{margin-top:12px}
+.re-funnel .fn-hold{display:grid;gap:12px}
+.re-funnel .fn-approve{display:grid;gap:10px;justify-items:start;margin-bottom:14px}
+.re-funnel .fn-approve button{min-height:50px;padding:6px 20px;border:1.5px solid #f4ecda;background:#f4ecda;color:#1d4769;font-weight:700}
+.re-funnel .fn-approve button:hover{background:#fff}
+.re-funnel .fn-approve button[aria-pressed=true]{background:none;color:#f4ecda}
+.re-funnel .fn-approve p{font-weight:700;color:#f0c987}
+.re-funnel .fn-unlock{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(24px,4vw,56px);align-items:center;margin-top:34px}
+.re-funnel .fn-unlock h4{font-family:"Bitter",serif;font-size:1.36rem;color:#1f4a31;line-height:1.25;text-wrap:balance}
+.re-funnel .fn-unlock p{margin:8px 0 0;max-width:60ch}
+.re-funnel .fn-unlock-cta{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:1000px){
+ .re-funnel .fn-q{grid-template-columns:1fr}
+ .re-funnel .fn-q-title{padding:16px 18px 10px}
+ .re-funnel .fn-opts,.re-funnel .fn-q-place>div{border-left:0}
+ .re-funnel .fn-opts{border-top:1px solid rgba(44,95,138,.5)}
+ .re-funnel .fn-q-place>div{padding-top:0}
+ .re-funnel .fn-cap{display:block}.re-funnel .fn-cap ul{margin:14px 0 18px}
+ .re-funnel .fn-cap:first-child .fn-first{display:inline-block}
+ .re-funnel .fn-screen,.re-funnel .fn-brief,.re-funnel .fn-outreach,.re-funnel .fn-unlock{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .re-funnel .fn-opts{display:grid}
+ .re-funnel .fn-opt{min-height:54px;border-left:0}.re-funnel .fn-opt+.fn-opt{border-top:1px solid rgba(44,95,138,.5)}
+ .re-funnel .fn-bar{margin:30px 0 32px}.re-funnel .fn-bar button{font-size:.95rem}
+ .re-funnel .fn-setup{width:100%;display:grid}.re-funnel .fn-setup>div{display:grid;grid-template-columns:104px 1fr;align-items:baseline}
+ .re-funnel .fn-setup>div+div{border-left:0;border-top:1px solid var(--blue)}
+ .re-funnel .fn-tabs{grid-template-columns:1fr 1fr}
+ .re-funnel .fn-tabs button:nth-child(3){border-left:0}.re-funnel .fn-tabs button:nth-child(n+3){border-top:1.5px solid #b9d0e2}
+ .re-funnel .fn-pane{padding:20px 14px}
+ .re-funnel .fn-checks li{grid-template-columns:1fr auto}.re-funnel .fn-checks span{grid-column:1/-1;grid-row:2}
+ .re-funnel table{table-layout:fixed}.re-funnel th:first-child{width:34%;overflow-wrap:break-word}
+ .re-funnel th,.re-funnel td{padding:9px 3px;font-size:.92rem}.re-funnel td{font-size:1rem}.re-funnel tr[data-row=left] td{font-size:1.05rem}
+ .re-funnel .fn-actions .re-btn,.re-funnel .fn-unlock-cta .re-btn{width:100%;justify-content:center;text-align:center;padding:0 14px}
 }

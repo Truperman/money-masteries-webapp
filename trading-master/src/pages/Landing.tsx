@@ -5,6 +5,8 @@ import { seedStudents } from "../data";
 import { Earth } from "../Earth";
 import { FloorEnergy } from "../floor";
 import { equityCurve, hashString, money, programPaid } from "../format";
+import { GenioSection, OutLink } from "../Genio";
+import { GENIO, PRODUCT_NAME } from "../genioConfig";
 import { useT } from "../lang";
 import { LiveCandles } from "../liveCandles";
 import { useStageNames } from "../Stages";
@@ -13,7 +15,7 @@ import { useTitle } from "../useTitle";
 const maya = seedStudents().find((student) => student.id === "maya")!;
 
 export function Landing() {
-  useTitle("Trading Master");
+  useTitle(PRODUCT_NAME);
   const t = useT();
   const stages = useStageNames();
   const series = equityCurve(hashString(maya.id), maya.pnl);
@@ -65,21 +67,25 @@ export function Landing() {
               <span>{t("Stage 1", "Etapa 1", "Etapa 1")}</span>
               <h3>{stages.setup}</h3>
               <p>{t("Your country, your experience, what you trade and your budget. Then you open your own account at the venue that fits, with “I did it” and “I'm stuck” buttons on every step.", "Tu país, tu experiencia, qué operas y tu presupuesto. Luego abres tu propia cuenta en la plataforma que te corresponde, con botones de “Listo” y “Me atoré” en cada paso.", "Seu país, sua experiência, o que você opera e seu orçamento. Depois você abre sua própria conta na plataforma certa, com botões de “Pronto” e “Travei” em cada passo.")}</p>
-              <a className="text-link" href="/academy">{t("Learn the basics free", "Aprende lo básico gratis", "Aprenda o básico grátis")}</a>
+              <a className="text-link" href="https://www.skool.com/moneymasteries" target="_blank" rel="noopener noreferrer">{t("Learn the basics in the Academy", "Aprende lo básico en la Academia", "Aprenda o básico na Academia")}</a>
             </li>
             <li>
               <StepIcon name="enroll" />
               <span>{t("Stage 2", "Etapa 2", "Etapa 2")}</span>
               <h3>{stages.bot}</h3>
-              <p>{t("A trading bot is a program that follows written rules. You connect it with a key that cannot withdraw money, and you start on paper.", "Un bot de trading es un programa que sigue reglas escritas. Lo conectas con una clave que no puede retirar dinero y empiezas en modo práctica.", "Um robô de trading é um programa que segue regras escritas. Você conecta com uma chave que não pode sacar dinheiro e começa no simulado.")}</p>
+              <p>{t("Trading Mastery v.1.0 (Genio) is an order-flow and Auction Market Theory (AMT) scalper for CME Micro Futures (MNQ / MES). It uses Level 2 DOM data and dynamic runners. You connect with a key that cannot withdraw money, and you start on paper.", "Trading Mastery v.1.0 (Genio) es un scalper de flujo de órdenes y teoría de subasta del mercado (AMT) para CME Micro Futures (MNQ / MES). Usa datos de Level 2 DOM y runners dinámicos. Te conectas con una clave que no puede retirar dinero y empiezas en modo práctica.", "Trading Mastery v.1.0 (Genio) é um scalper de fluxo de ordens e teoria do leilão de mercado (AMT) para CME Micro Futures (MNQ / MES). Usa dados de Level 2 DOM e runners dinâmicos. Você conecta com uma chave que não pode sacar dinheiro e começa no simulado.")}</p>
+              <p className="step-status">{t("Demo / paper-validation mode: completing 40+ live paper/Demo trades before any live capital.", "Modo Demo / validación en simulado: completando más de 40 operaciones en vivo en simulado/Demo antes de usar capital real.", "Modo Demo / validação em simulado: completando mais de 40 operações ao vivo em simulado/Demo antes de usar capital real.")}</p>
               <p className="fine">{t("Connecting is simulated in this preview.", "La conexión es simulada en esta vista previa.", "A conexão é simulada nesta prévia.")}</p>
+              <OutLink className="text-link" href={GENIO.funnelUrl}>{t("Start the onboarding funnel", "Empezar el proceso de inicio", "Começar o processo de entrada")}</OutLink>
             </li>
             <li>
               <StepIcon name="desk" />
               <span>{t("Stage 3", "Etapa 3", "Etapa 3")}</span>
               <h3>{stages.master}</h3>
-              <p>{t("Your desk shows the book David assigns you, his bot or his manual trades. It also has your checklist, your journal and a $10,000,000 goal gauge that starts at zero.", "Tu mesa muestra el libro que David te asigna, su bot o sus operaciones manuales. También tiene tu lista de pasos, tu diario y un medidor de la meta de $10,000,000 que empieza en cero.", "Sua mesa mostra o livro que David define para você, o robô dele ou as operações manuais. Também tem sua lista de passos, seu diário e um medidor da meta de $10,000,000 que começa em zero.")}</p>
+              <p>{t("This is the member workspace for Genio. You set the risk per trade from 0.5% to 2.0%, stop it with an instant kill switch, and choose Demo or Live. Your desk on this site keeps the book David assigns you, your checklist, your journal and a $10,000,000 goal gauge that starts at zero.", "Es el espacio de miembro para Genio. Ajustas el riesgo por operación del 0.5% al 2.0%, lo detienes con un botón de apagado instantáneo y eliges entre Demo y Real. Tu mesa en este sitio guarda el libro que David te asigna, tu lista de pasos, tu diario y un medidor de la meta de $10,000,000 que empieza en cero.", "É o espaço de membro do Genio. Você ajusta o risco por operação de 0.5% a 2.0%, para tudo com um botão de desligamento instantâneo e escolhe entre Demo e Real. Sua mesa neste site guarda o livro que David define para você, sua lista de passos, seu diário e um medidor da meta de $10,000,000 que começa em zero.")}</p>
+              <p className="step-status">{t("Genio is in Demo / paper-validation mode today.", "Genio está hoy en modo Demo / validación en simulado.", "O Genio está hoje em modo Demo / validação em simulado.")}</p>
               <p className="fine">{t("The journal is still being built.", "El diario todavía está en construcción.", "O diário ainda está em construção.")}</p>
+              <OutLink className="text-link" href={GENIO.dashboardUrl}>{t("Open the Master Control Center", "Abrir el Centro de Control Maestro", "Abrir a Central de Controle Mestre")}</OutLink>
             </li>
           </ol>
           <p className="flow-note">
@@ -88,10 +94,12 @@ export function Landing() {
         </div>
       </section>
 
+      <GenioSection />
+
       <section className="section" id="meet">
         <div className="wrap">
           <div className="section-head">
-            <h2>{t("Meet your Trading Master", "Conoce a tu Trading Master", "Conheça seu Trading Master")}</h2>
+            <h2>{t("What Genio does, and what is still planned", "Qué hace Genio y qué falta por construir", "O que o Genio faz e o que ainda está planejado")}</h2>
             <p className="lede">{t("It watches the tape, follows written rules and stops when you say stop. The engine is being tested on demo accounts and has not been proven.", "Observa el mercado, sigue reglas escritas y se detiene cuando tú lo dices. El motor se está probando en cuentas demo y todavía no está comprobado.", "Ele observa o mercado, segue regras escritas e para quando você manda. O motor está em testes em contas demo e ainda não foi comprovado.")}</p>
           </div>
           <div className="caps">
@@ -135,7 +143,7 @@ export function Landing() {
       <section className="section" id="control">
         <div className="wrap">
           <div className="section-head">
-            <h2>Master Control Center</h2>
+            <h2>{stages.master}</h2>
             <p className="lede">{t("Chart, bot, journal and broker on one screen. Expand any pane.", "Gráfico, bot, diario y bróker en una sola pantalla. Amplía cualquier panel.", "Gráfico, robô, diário e corretora em uma só tela. Amplie qualquer painel.")}</p>
           </div>
           <ControlCenter />
@@ -186,12 +194,12 @@ export function Landing() {
           </div>
           <div className="price-grid">
             <article className="price-card glass lift">
-              <p className="eyebrow">{t("Enrollment", "Inscripción", "Inscrição")}</p>
+              <p className="eyebrow">{t("Membership", "Membresía", "Assinatura")}</p>
               <p className="price-figure">$17</p>
-              <p className="price-unit">{t("once", "una vez", "uma vez")}</p>
+              <p className="price-unit">{t("a month, plus usage", "al mes, más uso", "por mês, mais uso")}</p>
               <ul>
                 <li>{t("Opens the intake and your desk", "Abre la configuración y tu mesa", "Abre a configuração e a sua mesa")}</li>
-                <li>{t("Separate from the monthly share", "Aparte de la parte mensual", "Separada da parte mensal")}</li>
+                <li>{t("The same All-Access membership that opens Real Estate, Ecommerce and Trading", "La misma membresía All-Access que abre Bienes Raíces, Ecommerce y Trading", "A mesma assinatura All-Access que abre Imóveis, E-commerce e Trading")}</li>
                 <li>{t("In this preview, the button records you and charges $0", "En esta vista previa, el botón te registra y cobra $0", "Nesta prévia, o botão registra você e cobra $0")}</li>
               </ul>
             </article>
@@ -220,7 +228,7 @@ export function Landing() {
           <aside className="cross-link">
             <div>
               <h3>All-Access · $17{t("/mo + usage", "/mes + uso", "/mês + uso")}</h3>
-              <p>{t("Opens every Money Masteries agent and tool, including the Trading Master workspace. Copy trading keeps the terms above.", "Abre todos los agentes y herramientas de Money Masteries, incluido el espacio de Trading Master. El copy trading mantiene los términos de arriba.", "Abre todos os agentes e ferramentas da Money Masteries, incluindo o espaço do Trading Master. O copy trading mantém os termos acima.")}</p>
+              <p>{t("Opens every Money Masteries agent and tool, including the Trading Mastery workspace. Copy trading keeps the terms above.", "Abre todos los agentes y herramientas de Money Masteries, incluido el espacio de Trading Mastery. El copy trading mantiene los términos de arriba.", "Abre todos os agentes e ferramentas da Money Masteries, incluindo o espaço do Trading Mastery. O copy trading mantém os termos acima.")}</p>
             </div>
             <a className="btn btn-ghost" href="/pricing">{t("See All-Access", "Ver All-Access", "Ver All-Access")}</a>
           </aside>
@@ -232,25 +240,6 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="section tight">
-        <div className="wrap">
-          <div className="section-head">
-            <h2>{t("Student stories will land here.", "Aquí irán las historias de estudiantes.", "As histórias dos alunos ficarão aqui.")}</h2>
-            <p className="lede narrow">{t("These frames are empty on purpose. This preview does not invent quotes, followers, or results.", "Estos espacios están vacíos a propósito. Esta vista previa no inventa citas, seguidores ni resultados.", "Estes espaços estão vazios de propósito. Esta prévia não inventa citações, seguidores nem resultados.")}</p>
-          </div>
-          <div className="slot-grid">
-            {["01", "02", "03"].map((slot) => (
-              <article className="slot" key={slot}>
-                <p className="eyebrow">{t("Story slot", "Espacio", "Espaço")} {slot}</p>
-                <p className="slot-mark" aria-hidden="true">
-                  “ ”
-                </p>
-                <p>{t("A real note from a student can replace this frame. It is not a testimonial today.", "Una nota real de un estudiante puede ocupar este espacio. Hoy no es un testimonio.", "Uma nota real de um aluno pode ocupar este espaço. Hoje não é um depoimento.")}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

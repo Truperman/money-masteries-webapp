@@ -19,6 +19,8 @@ const BANNED = [
   'paid membership platform', 'credential revalidation', 'havenhomesdesignbuild', '#1 way', 'loved by members',
   'real commissions paid out', 'get paid while you learn', 'proven income', 'zero experience needed', 'while you sleep',
   'founding member pricing ends', '$1,000/month', 'unlock every course', 'make money from home',
+  // The Academy is just "Academy" now, and it lives on Skool.
+  'free academy', 'academia gratis', 'academia grátis',
   // The same claims in Spanish and Portuguese.
   'plataforma de membresía de pago', 'plataforma de assinatura paga', 'mientras duermes', 'enquanto você dorme',
   'gana dinero mientras aprendes', 'ganhe enquanto aprende', 'ingresos comprobados', 'renda comprovada',
@@ -75,10 +77,12 @@ test('the header has the same six places on every page', () => {
   const nav = (html) => html.match(/<nav class="rv-nav"[\s\S]*?<\/nav>/)[0].replace(/ aria-current="page"/g, '');
   const home = nav(read('index.html'));
   assert.deepEqual([...home.matchAll(/href="([^"]+)"/g)].map((m) => m[1]),
-    ['/academy', '/trading-master/', '/agents/commerce', '/agents/rei', '/pricing', '/community', '/?login=1']);
+    ['https://www.skool.com/moneymasteries', '/trading-master/', '/agents/commerce', '/agents/rei', '/pricing', '/community', '/?login=1']);
+  assert.match(home, /<a class="rv-link" href="https:\/\/www\.skool\.com\/moneymasteries" target="_blank" rel="noopener noreferrer">Academy<\/a>/);
   for (const name of Object.keys(PAGES)) assert.equal(nav(page(name)), home, name);
   const shell = read('trading-master/src/Shell.tsx');
-  for (const address of ['/academy', '/agents/commerce', '/agents/rei', '/pricing', '/community', '/?login=1', '/?join=1']) assert.ok(shell.includes(`href="${address}"`), 'trading header: ' + address);
+  assert.ok(shell.includes('href="https://www.skool.com/moneymasteries" target="_blank" rel="noopener noreferrer">{t("Academy", "Academia", "Academia")}'), 'trading header: Academy on Skool');
+  for (const address of ['/agents/commerce', '/agents/rei', '/pricing', '/community', '/?login=1', '/?join=1']) assert.ok(shell.includes(`href="${address}"`), 'trading header: ' + address);
 });
 
 test('links on the public pages go somewhere', () => {
@@ -99,18 +103,42 @@ test('links on the public pages go somewhere', () => {
   }
 });
 
-test('Discord and WhatsApp say coming soon until real invite links exist', () => {
+test('the community channels say coming soon until real invite links exist', () => {
   for (const html of [page('community'), read('index.html').match(/<!-- revamp:home-top -->[\s\S]*?<!-- \/revamp:home-bottom -->/)[0]]) {
     for (const name of ['Discord', 'WhatsApp']) assert.ok(html.includes(name), name);
     assert.match(html, /Coming soon/);
-    assert.doesNotMatch(html, /href="https:\/\/(chat\.whatsapp|discord)/);
+    assert.doesNotMatch(html, /href="https:\/\/(chat\.whatsapp|discord|t\.me)/);
+  }
+  assert.ok(page('community').includes('Telegram'));
+  for (const id of ['discord', 'telegram', 'whatsapp']) {
+    assert.match(page('community'), new RegExp(`id="${id}" data-soon="${id}"`));
+    assert.ok(read('index.html').includes(`href="/community#${id}" id="nav-${id}"`), 'sidebar: ' + id);
+    assert.match(page('community'), new RegExp(`<article [^>]*data-soon="${id}"><h2[^>]*>\\w+</h2><span class="rv-chip rv-chip-soon">Coming soon</span>`));
+  }
+  for (const id of ['discord', 'telegram', 'whatsapp']) {
+    assert.match(read('index.html'), new RegExp(`class="comm-join-card" data-soon="${id}"`));
   }
 });
 
-test('prices and terms are unchanged, in both places that show them', () => {
+test('the live invite driver still reads MM_DISCORD_INVITE, MM_TELEGRAM_INVITE and MM_WHATSAPP_INVITE', () => {
+  const src = (html) => html.match(/<script src="(\/assets\/community-links\.js\?v=\w+)"><\/script>/)?.[1];
+  const links = read('assets/community-links.js');
+  assert.ok(src(read('index.html')));
+  assert.equal(src(page('community')), src(read('index.html')));
+  assert.ok(page('community').indexOf('/assets/community-links.js') < page('community').indexOf('/assets/revamp/site.js'));
+  assert.match(links, /window\.MM_DISCORD_INVITE/);
+  assert.match(links, /window\.MM_TELEGRAM_INVITE/);
+  assert.match(links, /window\.MM_WHATSAPP_INVITE/);
+  assert.ok(links.includes('https:\\/\\/discord\\.gg\\/'));
+  assert.ok(links.includes('https:\\/\\/t\\.me\\/'));
+  assert.ok(links.includes('https:\\/\\/chat\\.whatsapp\\.com\\/'));
+  assert.doesNotMatch(links, /MM_COMMUNITY_LINKS/);
+});
+
+test('prices and terms match, in both places that show them', () => {
   const plans = (html) => Object.fromEntries([...html.matchAll(/data-plan="(\w+)"[\s\S]*?<b class="notranslate">(\$\d+)<\/b>/g)].map((m) => [m[1], m[2]]));
   for (const html of [page('pricing'), read('index.html')]) {
-    assert.deepEqual(plans(html), { allaccess: '$17', free: '$0', pro: '$50', elite: '$97' });
+    assert.deepEqual(plans(html), { allaccess: '$17', free: '$0', pro: '$50', elite: '$100' });
     assert.match(html, /class="pc-limited">Limited time only</);
     assert.match(html, />Always free</);
     assert.match(html, /\+ usage/);
@@ -124,11 +152,33 @@ test('prices and terms are unchanged, in both places that show them', () => {
   assert.match(landing, /href="\/pricing"/);
 });
 
+test('the $17 offer and its live timer are on every page that sells it', () => {
+  const offer = require('../assets/revamp/offer-timer.js');
+  const home = read('index.html').match(/<!-- revamp:home-top -->[\s\S]*?<!-- \/revamp:home-bottom -->/)[0];
+  for (const [name, html] of [['home', home], ['pricing', page('pricing')], ['rei', page('rei')], ['commerce', page('commerce')]]) {
+    assert.equal(html.match(/data-offer-timer/g)?.length, 1, name);
+    for (const unit of offer.UNITS) assert.ok(html.includes(`data-offer-value="${unit}">--</b>`), `${name}: ${unit} is filled in by the browser`);
+    assert.ok(html.includes(`>$${offer.ALL_ACCESS_PRICE_USD}</b>`), name);
+    assert.match(html, /Unlocks all three niches and their tools: Real Estate, Ecommerce and Trading/, name);
+    assert.match(html, /After February 28, 2027, new memberships return to \$50\/month and \$100\/month\. Existing \$17\/month members keep their \$17\/month rate\./, name);
+    assert.match(html, /usage in every niche is billed separately and live/, name);
+    assert.match(html, /Trading Bot: billed for usage only during the first 30 days\. Starting 30 days after activation, an additional monthly custom charge applies/, name);
+  }
+  for (const html of [read('index.html'), page('pricing'), page('rei'), page('commerce')]) {
+    assert.ok(html.indexOf('/assets/revamp/offer-timer.js') > 0 && html.indexOf('/assets/revamp/offer-timer.js') < html.indexOf('/assets/revamp/site.js'));
+  }
+});
+
+test('$17 is always the monthly membership, never a one-time fee or a prepaid pack', () => {
+  const files = ['index.html', ...walk('pages'), ...walk('site'), ...walk('assets').filter((n) => /\.js$/.test(n)), ...walk('trading-master/src')];
+  for (const name of files) assert.doesNotMatch(read(name), /\$17,? (once|one-time)|one-time \$17|separate \$17|prepaid pack|paquete prepago|pacote pré-pago/i, name);
+});
+
 test('members never see the usage multiplier', () => {
   const visible = (html) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
   for (const name of Object.keys(PAGES)) assert.doesNotMatch(visible(page(name)), /mark-?up|multiplier|\b[25]\s?[x×]\b/i, name);
   assert.match(page('pricing'), /AI usage is billed separately based on what you use/);
-  for (const name of ['all-access.js', 'membership-options.js', 'member-access.js', 'creative/studio.js', 'surplus-finder/workspace.js']) assert.ok(!/mark-?up\b|multiplier|× ?\d|\b\d+x (the )?(cost|provider)/i.test(read('assets/' + name)), name + ' mentions the multiplier');
+  for (const name of ['revamp/offer-timer.js', 'trading-bot-admin.js', 'trading-bot-admin.css', 'all-access.js', 'membership-options.js', 'member-access.js', 'creative/studio.js', 'surplus-finder/workspace.js']) assert.ok(!/mark-?up\b|multiplier|× ?\d|\b\d+x (the )?(cost|provider)/i.test(read('assets/' + name)), name + ' mentions the multiplier');
   assert.match(read('trading-master/src/App.tsx'), /import\.meta\.env\.DEV \|\| import\.meta\.env\.VITE_TM_ADMIN === "1"/);
   assert.doesNotMatch(read('trading-master/src/Shell.tsx'), /"\/admin/);
   for (const name of walk('trading-master/dist').filter((n) => n.endsWith('.js'))) assert.doesNotMatch(read(name), /markup multiplier|times your markup/i, name);
@@ -152,6 +202,53 @@ test('agent pages separate today from planned work and carry their disclaimer', 
   const control = read('trading-master/src/ControlCenter.tsx');
   assert.match(control, /Preview — simulated data/);
   assert.match(read('trading-master/src/floor.tsx'), /Sample session\. Not a live market\./);
+});
+
+test('each agent page has its three-stage funnel, right after the hero', () => {
+  const expected = {
+    commerce: { names: ['Your store', 'Your Ecommerce Mastery', 'Your workspace'], options: { store: 3, channel: 3, goal: 4 }, caps: ['find', 'store', 'content', 'time'], after: 'class="cm-pipe"' },
+    rei: { names: ['Your focus', 'Your REAL ESTATE MASTERY', 'Your workspace'], options: { strategy: 4, level: 3, market: 3 }, caps: ['screen', 'numbers', 'pitch', 'outreach'], after: 'class="re-board"' },
+  };
+  for (const [name, want] of Object.entries(expected)) {
+    const html = page(name), from = html.indexOf(`data-funnel="${name}"`), to = html.indexOf(want.after);
+    assert.ok(from > html.indexOf('<h1') && to > from, name + ' order');
+    const funnel = html.slice(from, to);
+    const bar = funnel.match(/<ol class="fn-bar"[\s\S]*?<\/ol>/)[0];
+    assert.deepEqual([...bar.matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]), want.names);
+    assert.equal(bar.match(/aria-current="step"/g).length, 1);
+    assert.deepEqual([...funnel.matchAll(/data-stage="(\d)"/g)].map((m) => m[1]), ['1', '2', '3']);
+    for (const [key, count] of Object.entries(want.options)) {
+      const buttons = [...funnel.matchAll(new RegExp(`class="fn-opt" data-key="${key}" data-value="\\w+" aria-pressed="(\\w+)"`, 'g'))].map((m) => m[1]);
+      assert.equal(buttons.length, count, key);
+      assert.equal(buttons.filter((b) => b === 'true').length, 1, key + ' has one default');
+    }
+    assert.deepEqual([...funnel.matchAll(/data-cap="(\w+)"/g)].map((m) => m[1]), want.caps);
+    assert.equal(funnel.match(/<dt>Planned, not live yet<\/dt>/g).length, 4, name + ' says what is planned');
+    const last = funnel.slice(funnel.indexOf('data-stage="3"'));
+    assert.match(last, /class="fn-sim">Preview — simulated</);
+    assert.match(last, /href="https:\/\/www\.skool\.com\/moneymasteries" target="_blank" rel="noopener noreferrer">Open the Academy</);
+    assert.match(last, /href="\/pricing">See All-Access, \$17\/mo \+ usage</);
+    assert.match(last, /href="\/\?join=1"/);
+    assert.ok(html.indexOf('/assets/revamp/agent-funnels.js') < html.indexOf('/assets/revamp/site.js'), 'it listens before the first rv:lang');
+  }
+  assert.match(page('commerce'), /It is not connected to any sales channel today/);
+  assert.match(page('rei'), /It never sends by itself/);
+});
+
+test('funnel text that a script writes is translated, and typed text is never HTML', () => {
+  const window = {};
+  new Function('window', read('assets/revamp/i18n.js'))(window);
+  const { es, pt } = window.MM_REVAMP_I18N;
+  for (const name of ['commerce', 'rei']) {
+    const written = [...page(name).matchAll(/ data-(?:on|off|bad|thin|ok)="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(written.length >= 4, name);
+    for (const text of written) assert.ok(es[text] && pt[text], text);
+  }
+  assert.doesNotMatch(read('assets/revamp/agent-funnels.js'), /innerHTML|insertAdjacentHTML|outerHTML|fetch\(|localStorage|cookie/);
+});
+
+test('funnels carry no filler, hype or invented proof', () => {
+  for (const name of ['commerce', 'rei']) assert.doesNotMatch(page(name), /lorem|TODO|placeholder|guaranteed (income|profit|sales|returns)|passive income|testimonial|\d[\d,]* (members|students|users)/i, name);
 });
 
 test('each flagship page has its own stylesheet and theme color', () => {

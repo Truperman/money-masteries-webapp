@@ -56,7 +56,7 @@ export function Recommend() {
                       </a>
                     ))}
                   </div>
-                  <p className="fine">Affiliate link. Money Masteries may earn a commission. Placeholder until David pastes his own URL in the admin preview.</p>
+                  <p className="fine">Affiliate link. Money Masteries may earn a commission.</p>
                 </>
               ) : null}
             </article>

@@ -1,14 +1,17 @@
-/* Gives signed-in screens an address: /dashboard, /billing and /dashboard?view=<screen>.
+/* Gives signed-in screens an address: /dashboard (the three niches), /billing and
+   /dashboard?view=<screen>, including /dashboard?view=mybuilding for My Building.
    Loaded last, so it sees every other change to showScreen. */
 (() => {
   'use strict';
   const HOME = 'dashboard';
+  /* Views that share #screen-dashboard with the home. */
+  const VIEWS = ['mybuilding', 'building', 'manual'];
   const path = (screen) => (screen === HOME ? '/dashboard' : screen === 'plans' ? '/billing' : '/dashboard?view=' + encodeURIComponent(screen));
   /* Only these parameters belong to the router. Payment returns, referral links and
      setup links carry others; their address stays as it is until their own code is done. */
   const OURS = ['view', 'join', 'login', 'checkout'];
   const foreign = () => [...new URLSearchParams(location.search).keys()].some((key) => !OURS.includes(key));
-  const exists = (screen) => /^[a-z0-9-]+$/i.test(screen) && (['manual', 'building'].includes(screen) || !!document.getElementById('screen-' + screen));
+  const exists = (screen) => /^[a-z0-9-]+$/i.test(screen) && (VIEWS.includes(screen) || !!document.getElementById('screen-' + screen));
   function wanted() {
     const params = new URLSearchParams(location.search);
     const view = params.get('view');
@@ -22,8 +25,9 @@
   function shown(screen) {
     const id = document.querySelector('#appLayout .screen.active')?.id.slice('screen-'.length) || screen;
     if (id !== HOME) return id;
+    if (VIEWS.includes(screen)) return screen;
     const mode = document.body.dataset.mmDashboard;
-    return mode === 'manual' || mode === 'building' ? mode : HOME;
+    return { manual: 'manual', building: 'building', tower: 'mybuilding' }[mode] || HOME;
   }
   const note = (text) => window.rvTranslate?.(text) ?? text;
   let restoring = false, settled = null;
@@ -52,9 +56,14 @@
       // Runs after the other sign-in listeners, which open the dashboard.
       setTimeout(() => {
         if (window.currentUser?.uid !== user.uid) return;
-        if (target !== HOME) go(target);
+        // The first login shows the dashboard without calling showScreen, so open the
+        // home (the three niches) here too; otherwise no view mode is set and it stays blank.
+        go(target);
         history.replaceState({ screen: target }, '', path(target));
         settled = user.uid;
+        // The signed-out page may still be smooth-scrolling to the login box; let it finish
+        // at the top, so "Choose your niche." is not left under the header.
+        if (target === HOME) for (const wait of [50, 400, 900]) setTimeout(() => { if (window.currentUser?.uid === user.uid && document.body.dataset.mmDashboard === 'home' && scrollY && scrollY < innerHeight) scrollTo({ top: 0, behavior: 'instant' }); }, wait);
       }, 0);
     } else settled = user.uid;
   });

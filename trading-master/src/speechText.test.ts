@@ -6,4 +6,8 @@ describe("speech text", () => {
     expect(speechText("**Hello** [desk](https://example.com) `route`")).toBe("Hello desk route");
     expect(speechText("# Welcome\n\nA goal, not a promise.")).toBe("Welcome A goal, not a promise.");
   });
+
+  it("reads a version number as words", () => {
+    expect(speechText("Trading Mastery v.1.0 (Genio)")).toBe("Trading Mastery version 1.0 (Genio)");
+  });
 });

@@ -26,6 +26,11 @@ const strings = [
   ['Thin. One return could wipe out several sales.', 'Justo. Una devolución podría borrar varias ventas.', 'Apertado. Uma devolução pode anular várias vendas.'],
   ['Room to test. Order samples before buying stock.', 'Hay margen para probar. Pide muestras antes de comprar inventario.', 'Há margem para testar. Peça amostras antes de comprar estoque.'],
 
+  /* community invites, assets/community-links.js */
+  ['Join on Discord', 'Unirse en Discord', 'Entrar no Discord'],
+  ['Join on Telegram', 'Unirse en Telegram', 'Entrar no Telegram'],
+  ['Join on WhatsApp', 'Unirse en WhatsApp', 'Entrar no WhatsApp'],
+
   /* dashboard */
   ['My Building', 'Mi edificio', 'Meu prédio'],
   ['Go to', 'Ir a', 'Ir para'],
@@ -44,7 +49,7 @@ const strings = [
   ['Studio', 'Estudio', 'Estúdio'],
   ['Trading Floor', 'Piso de Trading', 'Andar de Trading'],
   ['Lobby', 'Vestíbulo', 'Saguão'],
-  ['Free Academy & Community', 'Academia gratis y comunidad', 'Academia grátis e comunidade'],
+  ['Academy & Community', 'Academia y comunidad', 'Academia e comunidade'],
   ['FREE', 'GRATIS', 'GRÁTIS'],
   ['Paid tool', 'De pago', 'Pago'],
   ['Agent status', 'Estado de los agentes', 'Status dos agentes'],
@@ -70,7 +75,9 @@ const strings = [
   ['Try again', 'Intentar de nuevo', 'Tentar de novo'],
   ['Close', 'Cerrar', 'Fechar'],
   ['Open Robot Reports', 'Abrir Robot Reports', 'Abrir Robot Reports'],
-  ['Back to dashboard', 'Volver al panel', 'Voltar ao painel'],
+  ['Back to My Building', 'Volver a Mi edificio', 'Voltar ao Meu prédio'],
+  /* app menu: the Academy opens on Skool */
+  ['On Skool', 'En Skool', 'No Skool'],
   /* page title, membership chooser, billing */
   ['Money Masteries | Learn for free. Let AI agents do the work.', 'Money Masteries | Aprende gratis. Deja que los agentes de IA hagan el trabajo.', 'Money Masteries | Aprenda de graça. Deixe os agentes de IA fazerem o trabalho.'],
   ['Free lessons, community and coaching. Paid AI agents for trading, commerce and real estate when you want help with the work. Results are not guaranteed.', 'Lecciones, comunidad y asesoría gratis. Agentes de IA de pago para trading, comercio y bienes raíces cuando quieras ayuda con el trabajo. Los resultados no están garantizados.', 'Aulas, comunidade e orientação grátis. Agentes de IA pagos para trading, comércio e imóveis quando você quiser ajuda com o trabalho. Os resultados não são garantidos.'],
@@ -82,7 +89,6 @@ const strings = [
   ['· tools for all 3 niches + Business Automation + 50% direct commissions; usage separate', '· herramientas para los 3 nichos + Business Automation + 50% de comisión directa; el uso va aparte', '· ferramentas para os 3 nichos + Business Automation + 50% de comissão direta; uso à parte'],
   ['Stay free — $0', 'Seguir gratis — $0', 'Continuar grátis — $0'],
   ['See memberships', 'Ver membresías', 'Ver assinaturas'],
-  ['$17 a month is the floor. AI usage is billed separately based on what you use', '$17 al mes es el mínimo. El uso de IA se cobra aparte según lo que uses', '$17 por mês é o mínimo. O uso de IA é cobrado à parte conforme o que você usar'],
   ['Tools for one niche · 30% direct membership commissions', 'Herramientas para un nicho · 30% de comisión directa por membresías', 'Ferramentas para um nicho · 30% de comissão direta por assinaturas'],
   ['Choose the Real Estate, Trading or Ecommerce tools', 'Elige las herramientas de Bienes Raíces, Trading o Ecommerce', 'Escolha as ferramentas de Imóveis, Trading ou E-commerce'],
   ['Tools for all three niches · Automation · websites & ecommerce · 50% direct commissions', 'Herramientas para los tres nichos · Automatización · sitios web y ecommerce · 50% de comisión directa', 'Ferramentas para os três nichos · Automação · sites e e-commerce · 50% de comissão direta'],
@@ -114,9 +120,9 @@ const strings = [
   ['No card needed. Nothing paid runs without your approval.', 'No necesitas tarjeta. Nada de pago se ejecuta sin tu aprobación.', 'Não precisa de cartão. Nada pago roda sem a sua aprovação.'],
   ['Your account, every lesson, the community, the coaching, and me.', 'Tu cuenta, todas las lecciones, la comunidad, la asesoría y yo.', 'Sua conta, todas as aulas, a comunidade, a orientação e eu.'],
   ['$17 a month', '$17 al mes', '$17 por mês'],
-  ['All-Access opens every AI agent and tool. AI usage is billed separately based on what you use.', 'All-Access abre todos los agentes de IA y herramientas. El uso de IA se cobra aparte según lo que uses.', 'O All-Access abre todos os agentes de IA e ferramentas. O uso de IA é cobrado à parte conforme o que você usar.'],
-  ['$50 or $97', '$50 o $97', '$50 ou $97'],
-  ['Pro covers the tools for one niche. Elite covers all three. Usage is separate.', 'Pro cubre las herramientas de un nicho. Elite cubre los tres. El uso va aparte.', 'Pro cobre as ferramentas de um nicho. Elite cobre os três. O uso é à parte.'],
+  ['All-Access opens all three niches and their tools. AI usage is billed separately based on what you use. The offer ends February 28, 2027.', 'All-Access abre los tres nichos y sus herramientas. El uso de IA se cobra aparte según lo que uses. La oferta termina el 28 de febrero de 2027.', 'O All-Access abre os três nichos e suas ferramentas. O uso de IA é cobrado à parte conforme o que você usar. A oferta termina em 28 de fevereiro de 2027.'],
+  ['$50 or $100', '$50 o $100', '$50 ou $100'],
+  ['After February 28, 2027, new memberships are Pro at $50 a month for one niche or Elite at $100 a month for all three. Usage is separate.', 'Después del 28 de febrero de 2027, las membresías nuevas son Pro a $50 al mes para un nicho o Elite a $100 al mes para los tres. El uso va aparte.', 'Depois de 28 de fevereiro de 2027, as novas assinaturas são Pro por $50 ao mês para um nicho ou Elite por $100 ao mês para os três. O uso é à parte.'],
   ['Do I need a card to join?', '¿Necesito tarjeta para unirme?', 'Preciso de cartão para entrar?'],
 
   /* app menu and screens */
@@ -177,4 +183,4 @@ const strings = [
   ["Payouts are sent manually, not automatically — once a sale is verified, it's added to your Pending Payout balance above. When you're ready to get paid, request it below and it'll be reviewed and sent.", 'Los pagos se envían a mano, no de forma automática. Cuando una venta se verifica, se suma a tu saldo pendiente de arriba. Cuando quieras cobrar, solicítalo abajo; lo revisamos y lo enviamos.', 'Os pagamentos são enviados manualmente, não de forma automática. Quando uma venda é verificada, ela entra no seu saldo pendente acima. Quando quiser receber, solicite abaixo; nós revisamos e enviamos.'],
   ['Founder of Money Masteries', 'Fundador de Money Masteries', 'Fundador da Money Masteries'],
 ];
-for (const row of [...strings, ...same('Discord', 'WhatsApp')]) record(...row);
+for (const row of [...strings, ...same('Discord', 'Telegram', 'WhatsApp')]) record(...row);

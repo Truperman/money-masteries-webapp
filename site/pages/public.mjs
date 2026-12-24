@@ -1,8 +1,8 @@
-import { t, chip, page, pricingCards, copyTradingTerms, CONTACT } from '../lib.mjs';
+import { t, chip, page, pricingCards, offerTerms, copyTradingTerms, CONTACT, OFFER_SCRIPT } from '../lib.mjs';
 
 const join = () => t('Join Free', 'Únete gratis', 'Entrar grátis');
 
-/* ── Free Academy: notebook, yellow and ink ─────────────────────────────── */
+/* ── Academy (/academy): notebook, yellow and ink ─────────────────────────────── */
 const courses = [
   { key: 'stocks', tone: 'a', name: () => t('Day Trading', 'Day Trading', 'Day Trading'), chapters: [
     ['Why Day Trading Works', 'Por Qué Funciona el Day Trading', 'Por Que o Day Trading Funciona'],
@@ -40,7 +40,7 @@ const courses = [
 
 const academy = () => page({
   id: 'academy', path: '/academy', css: 'academy', theme: '#ffd84d', scheme: 'light',
-  title: ['Free Academy | Money Masteries', 'Academia gratis | Money Masteries', 'Academia grátis | Money Masteries'],
+  title: ['Academy | Money Masteries', 'Academia | Money Masteries', 'Academia | Money Masteries'],
   desc: ['Every Money Masteries course is free: day trading, real estate wholesaling, e-commerce and the Affiliate Fast Track.', 'Todos los cursos de Money Masteries son gratis: day trading, wholesaling de bienes raíces, e-commerce y la Ruta Rápida de Afiliados.', 'Todos os cursos da Money Masteries são grátis: day trading, wholesaling de imóveis, e-commerce e a Trilha Rápida de Afiliados.'],
   body: `<section class="ac-hero"><div>
 <h1>${t('Every lesson is free. All of them.', 'Todas las lecciones son gratis. Todas.', 'Todas as aulas são grátis. Todas.')}</h1>
@@ -65,8 +65,10 @@ ${courses.map((c, i) => `<details class="ac-course ac-${c.tone}"${i === 0 ? ' op
 });
 
 /* ── Community: indigo and chat bubbles ─────────────────────────────────── */
-const community = () => page({
-  id: 'community', path: '/community', css: 'community', theme: '#2a1f6b',
+/* community-links.js reads the live MM_*_INVITE values and opens a channel once its invite is set.
+   It loads before site.js, which then translates the rest of the page. */
+const community = (linksScript) => page({
+  id: 'community', path: '/community', css: 'community', theme: '#2a1f6b', scripts: [linksScript],
   title: ['Community | Money Masteries', 'Comunidad | Money Masteries', 'Comunidade | Money Masteries'],
   desc: ['The Money Masteries community and live sessions are free. Ask questions, share progress and learn with other members.', 'La comunidad y las sesiones en vivo de Money Masteries son gratis. Haz preguntas, comparte tu avance y aprende con otros miembros.', 'A comunidade e as sessões ao vivo da Money Masteries são grátis. Faça perguntas, compartilhe seu progresso e aprenda com outros membros.'],
   body: `<section class="co-hero">
@@ -76,44 +78,22 @@ const community = () => page({
 </section>
 <section class="co-rooms">
 <article class="co-bubble co-feed"><h2>${t('Member feed', 'Muro de miembros', 'Mural dos membros')}</h2>${chip('live')}<p>${t('Open now, inside your free account. Post an update or answer someone else’s question.', 'Abierto ahora, dentro de tu cuenta gratis. Publica un avance o responde la pregunta de alguien más.', 'Aberto agora, dentro da sua conta grátis. Publique uma novidade ou responda à pergunta de alguém.')}</p><a href="/?login=1&amp;view=communitymaster">${t('Open the feed', 'Abrir el muro', 'Abrir o mural')}</a></article>
-<article class="co-bubble co-discord" id="co-discord"><h2 class="notranslate">Discord</h2><span class="rv-chip rv-chip-soon co-chip-state">${t('Coming soon', 'Próximamente', 'Em breve')}</span><p class="co-bubble-desc">${t('Channels for each subject. The invite link goes here when the server is ready.', 'Canales para cada tema. El enlace de invitación irá aquí cuando el servidor esté listo.', 'Canais para cada assunto. O link de convite ficará aqui quando o servidor estiver pronto.')}</p></article>
-<article class="co-bubble co-telegram" id="co-telegram"><h2 class="notranslate">Telegram</h2><span class="rv-chip rv-chip-soon co-chip-state">${t('Coming soon', 'Próximamente', 'Em breve')}</span><p class="co-bubble-desc">${t('Updates and quick Q&A. The invite link goes here when the group is ready.', 'Actualizaciones y preguntas rápidas. El enlace de invitación irá aquí cuando el grupo esté listo.', 'Atualizações e perguntas rápidas. O link de convite ficará aqui quando o grupo estiver pronto.')}</p></article>
-<article class="co-bubble co-whatsapp" id="co-whatsapp"><h2 class="notranslate">WhatsApp</h2><span class="rv-chip rv-chip-soon co-chip-state">${t('Coming soon', 'Próximamente', 'Em breve')}</span><p class="co-bubble-desc">${t('Quick reminders and announcements on your phone. The invite link goes here when the group is ready.', 'Recordatorios y avisos rápidos en tu teléfono. El enlace de invitación irá aquí cuando el grupo esté listo.', 'Lembretes e avisos rápidos no seu celular. O link de convite ficará aqui quando o grupo estiver pronto.')}</p></article>
+<article class="co-bubble co-discord" id="discord" data-soon="discord"><h2 class="notranslate">Discord</h2>${chip('soon')}<p>${t('Channels for each subject.', 'Canales para cada tema.', 'Canais para cada assunto.')} <span data-soon-note>${t('The invite link goes here when the server is ready.', 'El enlace de invitación irá aquí cuando el servidor esté listo.', 'O link de convite ficará aqui quando o servidor estiver pronto.')}</span></p></article>
+<article class="co-bubble co-telegram" id="telegram" data-soon="telegram"><h2 class="notranslate">Telegram</h2>${chip('soon')}<p>${t('Group chat and news from the team.', 'Chat en grupo y novedades del equipo.', 'Conversa em grupo e novidades da equipe.')} <span data-soon-note>${t('The invite link goes here when the group is ready.', 'El enlace de invitación irá aquí cuando el grupo esté listo.', 'O link de convite ficará aqui quando o grupo estiver pronto.')}</span></p></article>
+<article class="co-bubble co-whatsapp" id="whatsapp" data-soon="whatsapp"><h2 class="notranslate">WhatsApp</h2>${chip('soon')}<p>${t('Quick reminders and announcements on your phone.', 'Recordatorios y avisos rápidos en tu teléfono.', 'Lembretes e avisos rápidos no seu celular.')} <span data-soon-note>${t('The invite link goes here when the group is ready.', 'El enlace de invitación irá aquí cuando el grupo esté listo.', 'O link de convite ficará aqui quando o grupo estiver pronto.')}</span></p></article>
 <article class="co-bubble co-live"><h2>${t('Live sessions', 'Sesiones en vivo', 'Sessões ao vivo')}</h2><p>${t('Live sessions are free. Dates appear in your account when a session is scheduled. None is listed here until it is real.', 'Las sesiones en vivo son gratis. Las fechas aparecen en tu cuenta cuando hay una sesión programada. Aquí no se anuncia ninguna hasta que sea real.', 'As sessões ao vivo são grátis. As datas aparecem na sua conta quando há uma sessão marcada. Nenhuma é anunciada aqui até ser real.')}</p></article>
 </section>
 <section class="co-rules"><h2>${t('Three house rules', 'Tres reglas de la casa', 'Três regras da casa')}</h2>
 <ul><li>${t('Be kind to beginners. Everyone here was one.', 'Trata bien a quien empieza. Todos empezamos alguna vez.', 'Seja gentil com quem está começando. Todo mundo já começou um dia.')}</li>
 <li>${t('No income promises, no “guaranteed” anything.', 'Sin promesas de ingresos ni nada “garantizado”.', 'Sem promessas de renda, sem nada “garantido”.')}</li>
 <li>${t('Never share passwords, keys or wallet phrases.', 'Nunca compartas contraseñas, claves ni frases de billetera.', 'Nunca compartilhe senhas, chaves ou frases de carteira.')}</li></ul></section>`,
-  scripts: `<script src="/assets/community-links.js?v=20261219"></script>
-<script>
-(function() {
-  var PLATFORMS = [
-    { id: 'co-discord',  env: 'MM_DISCORD_INVITE',  pattern: /^https:\/\/discord\.gg\// },
-    { id: 'co-telegram', env: 'MM_TELEGRAM_INVITE',  pattern: /^https:\/\/t\.me\// },
-    { id: 'co-whatsapp', env: 'MM_WHATSAPP_INVITE',  pattern: /^https:\/\/chat\.whatsapp\.com\// },
-  ];
-  PLATFORMS.forEach(function(p) {
-    var val = String(window[p.env] || '').trim();
-    if (!p.pattern.test(val)) return;
-    var article = document.getElementById(p.id);
-    if (!article) return;
-    var chip = article.querySelector('.co-chip-state');
-    if (chip) { chip.textContent = 'Join now'; chip.classList.remove('rv-chip-soon'); chip.classList.add('rv-chip-live'); }
-    var desc = article.querySelector('.co-bubble-desc');
-    var link = document.createElement('a');
-    link.href = val; link.target = '_blank'; link.rel = 'noopener noreferrer';
-    link.textContent = 'Open group';
-    if (desc) article.insertBefore(link, desc.nextSibling); else article.append(link);
-    article.removeAttribute('data-soon');
-  });
-}());
-</script>`,
 });
+
+/* ── Pricing: deep teal with the gold card ──────────────────────────────── */
 const pricing = () => page({
-  id: 'pricing', path: '/pricing', css: 'pricing-page', theme: '#071a1c',
+  id: 'pricing', path: '/pricing', css: 'pricing-page', scripts: [OFFER_SCRIPT], theme: '#071a1c',
   title: ['Pricing | Money Masteries', 'Precios | Money Masteries', 'Preços | Money Masteries'],
-  desc: ['Every course is free. Memberships unlock the AI agents: All-Access $17 a month plus usage, Pro $50, Elite $97.', 'Todos los cursos son gratis. Las membresías desbloquean los agentes de IA: All-Access $17 al mes más uso, Pro $50, Elite $97.', 'Todos os cursos são grátis. As assinaturas liberam os agentes de IA: All-Access $17 por mês mais uso, Pro $50, Elite $97.'],
+  desc: ['Every course is free. All-Access opens all three niches for $17 a month plus usage. After February 28, 2027, new memberships are $50 and $100 a month.', 'Todos los cursos son gratis. All-Access abre los tres nichos por $17 al mes más uso. Después del 28 de febrero de 2027, las membresías nuevas cuestan $50 y $100 al mes.', 'Todos os cursos são grátis. O All-Access abre os três nichos por $17 por mês mais uso. Depois de 28 de fevereiro de 2027, as novas assinaturas custam $50 e $100 por mês.'],
   body: `<section class="pr-hero"><h1>${t('Every course is free. Memberships unlock the AI agents.', 'Todos los cursos son gratis. Las membresías desbloquean los agentes de IA.', 'Todos os cursos são grátis. As assinaturas liberam os agentes de IA.')}</h1>
 <p>${t('You never pay for education, community or coaching here. You pay when you want an agent or a tool to help with the work.', 'Aquí nunca pagas por educación, comunidad ni asesoría. Pagas cuando quieres que un agente o una herramienta te ayude con el trabajo.', 'Aqui você nunca paga por educação, comunidade ou orientação. Você paga quando quer que um agente ou uma ferramenta ajude no trabalho.')}</p></section>
 <section class="pr-plans">${pricingCards()}</section>
@@ -129,6 +109,8 @@ ${[
   ].map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map((c) => `<td>${c === 1 ? t('Yes', 'Sí', 'Sim') : c === 3 ? t('All three', 'Los tres', 'Os três') : c === 'one' ? t('One niche', 'Un nicho', 'Um nicho') : `<span class="pr-no">${t('No', 'No', 'Não')}</span>`}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table></div></section>
 <section class="pr-notes">
+<div><h2>${t('When the $17 offer ends', 'Cuando termine la oferta de $17', 'Quando a oferta de $17 terminar')}</h2><p>${t('You can join at $17 a month until 11:59 PM Mountain Time on February 28, 2027.', 'Puedes unirte por $17 al mes hasta las 11:59 PM, hora de la Montaña (EE. UU.), del 28 de febrero de 2027.', 'Você pode entrar por $17 por mês até 23h59, horário das Montanhas (EUA), de 28 de fevereiro de 2027.')} <span>${offerTerms.after()}</span></p></div>
+<div><h2>${t('Trading Bot billing', 'Cobro del bot de trading', 'Cobrança do robô de trading')}</h2><p>${t('For the first 30 days after you activate the Trading Bot, you pay for usage only. Starting 30 days after activation, an additional monthly custom charge applies. The amount follows the terms agreed with you, and it is charged at most once a month.', 'Durante los primeros 30 días después de activar el bot de trading, solo pagas el uso. A partir de los 30 días de la activación, se suma un cargo mensual personalizado. El monto sigue los términos acordados contigo y se cobra como máximo una vez al mes.', 'Nos primeiros 30 dias após ativar o robô de trading, você paga só o uso. A partir de 30 dias após a ativação, soma-se uma cobrança mensal personalizada. O valor segue os termos combinados com você e é cobrado no máximo uma vez por mês.')}</p></div>
 <div><h2>${t('How usage works', 'Cómo funciona el uso', 'Como funciona o uso')}</h2><p>${t('AI usage is billed separately based on what you use. Lessons, calculators and course playback are never metered.', 'El uso de IA se cobra aparte según lo que uses. Las lecciones, calculadoras y videos de los cursos nunca se miden.', 'O uso de IA é cobrado à parte conforme o que você usar. Aulas, calculadoras e vídeos dos cursos nunca são medidos.')}</p></div>
 <div><h2>${t('Copy trading', 'Copy trading', 'Copy trading')}</h2>${copyTradingTerms()}</div>
 <div><h2>${t('Cancelling', 'Cancelar', 'Cancelamento')}</h2><p>${t('Cancel any time to stop future billing. You keep paid access until the end of the month you paid for, and free access after that.', 'Cancela cuando quieras para detener cobros futuros. Conservas el acceso de pago hasta el final del mes pagado, y después el acceso gratis.', 'Cancele quando quiser para parar cobranças futuras. Você mantém o acesso pago até o fim do mês pago e o acesso grátis depois disso.')}</p></div>

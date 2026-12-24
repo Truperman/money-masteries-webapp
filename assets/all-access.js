@@ -3,7 +3,12 @@
    window.MM_ALL_ACCESS_STRIPE_PAYMENT_LINK  — https://buy.stripe.com/...
    window.MM_ALL_ACCESS_STRIPE_PRICE_ID      — price_...
    window.MM_ALL_ACCESS_STRIPE_PRODUCT_ID    — prod_... (also read server-side)
-   An empty payment link uses sample checkout and charges nothing. */
+   An empty payment link uses sample checkout and charges nothing.
+   KEEP LIVE CHECKOUT OFF until the Firebase membership functions have
+   MM_ALL_ACCESS_STRIPE_PRODUCT_ID=prod_VqBO3JOMqZm6lk and
+   MM_ALL_ACCESS_STRIPE_PRICE_ID=price_1UoV1cCSkEeAdrbrn6C7nnJA, and the webhook is
+   confirmed to sync memberEntitlements for allaccess.
+   Steps: docs/ALL-ACCESS-STRIPE-ACTIVATION.md */
 (()=>{ 'use strict';
   window.MM_ALL_ACCESS_STRIPE_PAYMENT_LINK = window.MM_ALL_ACCESS_STRIPE_PAYMENT_LINK || '';
   window.MM_ALL_ACCESS_STRIPE_PRICE_ID = window.MM_ALL_ACCESS_STRIPE_PRICE_ID || '';
@@ -85,6 +90,12 @@
     if (!dialog.open) dialog.showModal();
   }
   window.startAllAccessCheckout = function(){
+    // New sign-ups only. Members already paying $17 never come back through checkout.
+    if (window.MMOffer && !window.MMOffer.isAllAccessOfferActive()) {
+      const say = window.rvTranslate || (text => text);
+      window.showNotifToast?.('All-Access', say('The $17 offer has ended. Existing $17/month members keep their rate.'));
+      return;
+    }
     const link = paymentLink();
     if (link && window.currentUser && window.currentUser.uid && window.currentUser.uid !== 'sample-allaccess') {
       const params = new URLSearchParams();

@@ -1,86 +1,71 @@
-# All-Access Stripe Activation
+# All-Access: switching on live Stripe checkout
 
-All-Access ($17/month + usage) ships in **sample mode** until three Stripe variables
-are set.  In sample mode the checkout button opens a dialog that grants All-Access
-only in that browser session and charges nothing.  No code change is needed to go live
-— supply the variables and redeploy.
+Status: **off**. All-Access checkout runs in sample mode and charges nothing.
+Do not add the live values to `assets/all-access.js` until the server steps below are done.
 
----
+## Why it is off
 
-## 1. Prerequisites
+Access comes from verified server records, not from `users/{uid}.plan`.
+The authority is `memberEntitlements/{uid}`, written and read by
+`server/membership-policy/membership-access.js` and returned by `mmMembershipStatus`.
 
-- A Stripe account in live mode (or test mode for staging).
-- A recurring price created in the Stripe Dashboard:
-  - Amount: **$17.00 USD / month**
-  - Billing period: monthly
-  - Note the **Price ID** (`price_…`) and **Product ID** (`prod_…`).
-- A **Payment Link** pointing at that price (`https://buy.stripe.com/…`).
+That code recognizes All-Access only through environment variables:
 
----
+- The product maps to `allaccess` only if `MM_ALL_ACCESS_STRIPE_PRODUCT_ID` is set.
+- `syncStripe` matches the price only if `MM_ALL_ACCESS_STRIPE_PRICE_ID` is set.
+- It does not look at `metadata.membership_tier`.
 
-## 2. Variables to set
+Without those variables, `syncStripe` rejects the subscription as "not a Money Masteries
+membership". A member could pay $17 and get no access.
 
-| Variable | Where it goes | Example |
-|---|---|---|
-| `MM_ALL_ACCESS_STRIPE_PAYMENT_LINK` | Railway env var (served as `window.*`) | `https://buy.stripe.com/test_abc123` |
-| `MM_ALL_ACCESS_STRIPE_PRICE_ID` | Railway env var + Firebase Secret | `price_1Abc…` |
-| `MM_ALL_ACCESS_STRIPE_PRODUCT_ID` | Railway env var + Firebase Secret | `prod_1Abc…` |
+The copy of `membershipCheckoutWebhook` in the GitHub repo `Truperman/money-masteries-webhook`
+(`functions/index.js`) sets `users/{uid}.plan` from `session.metadata.membership_tier`.
+It predates the November 24 membership policy, so it does not show what the deployed webhook does.
+Whether the two variables are set on the deployed functions has not been confirmed either.
 
-### Client side (Railway → nginx → `index.html`)
+## Live Stripe values
 
-The static `index.html` reads these from `window.*`.  Set them as Railway
-environment variables and inject them via a small inline `<script>` block near
-the top of `index.html`, **before** `assets/all-access.js` loads:
+| What | Value |
+| --- | --- |
+| Payment link | `https://buy.stripe.com/fZueVcgZN40O8dtfKB4Rq0t` |
+| Price | `price_1UoV1cCSkEeAdrbrn6C7nnJA` |
+| Product | `prod_VqBO3JOMqZm6lk` |
 
-```html
-<script>
-  window.MM_ALL_ACCESS_STRIPE_PAYMENT_LINK = "https://buy.stripe.com/XXXX";
-  window.MM_ALL_ACCESS_STRIPE_PRICE_ID     = "price_XXXX";
-  window.MM_ALL_ACCESS_STRIPE_PRODUCT_ID   = "prod_XXXX";
-</script>
-```
+## Step 1: server, first
 
-> **Why not `process.env`?**  The front-end bundle is static HTML/JS served by
-> nginx.  There is no Node.js runtime on the client path.  The injection block
-> above must be committed (or generated at build time) for the values to reach
-> the browser.  Keep the payment link out of git; use a Railway build command or
-> a pre-build script that writes the block from the Railway env vars.
+1. Set these on every Firebase function that loads `membership-access.js`, including
+   `mmMembershipStatus` and `membershipCheckoutWebhook`, then redeploy those functions:
 
-### Server side (Firebase Functions)
+   ```
+   MM_ALL_ACCESS_STRIPE_PRODUCT_ID=prod_VqBO3JOMqZm6lk
+   MM_ALL_ACCESS_STRIPE_PRICE_ID=price_1UoV1cCSkEeAdrbrn6C7nnJA
+   ```
 
-`server/membership-policy/membership-access.js` reads
-`process.env.MM_ALL_ACCESS_STRIPE_PRODUCT_ID` and
-`process.env.MM_ALL_ACCESS_STRIPE_PRICE_ID` to map Stripe subscriptions to the
-`allaccess` plan tier.  Set both in Firebase Secret Manager (or your Functions
-environment) so subscription verification works after a member completes checkout.
+2. Read the deployed `membershipCheckoutWebhook` source. Confirm that it calls `syncStripe` for
+   All-Access purchases. If it still skips sessions without `metadata.membership_tier`, set
+   `membership_tier=allaccess` on the payment link or change the webhook.
+3. Test one All-Access subscription from start to finish. Check that:
+   - `memberEntitlements/{uid}` has `plan: "allaccess"`, `status: "active"` and a future `expiresAt`
+   - `membershipAccess/{uid}` shows the same plan and all three niches
+   - canceling the subscription removes access
 
----
+   The email used at checkout must match the member's account email, or `syncStripe` refuses it.
 
-## 3. What changes when the variables are set
+## Step 2: site, only after step 1 passes
 
-| Behaviour | Sample mode (default) | Live mode |
-|---|---|---|
-| "Get All-Access" button | Opens sample dialog, charges $0 | Redirects to Stripe Payment Link |
-| Session after "purchase" | In-browser only, no Firestore write | Firestore membership record created |
-| `userData.stripeSubscriptionId` | absent | Stripe subscription ID |
-| Member panel label | "Sample mode." | "Your $17 monthly membership is active." |
-| Server-side plan verification | n/a (no Stripe call) | `syncStripe()` validates subscription |
+1. In `assets/all-access.js`, replace the empty defaults:
 
----
+   ```js
+   window.MM_ALL_ACCESS_STRIPE_PAYMENT_LINK = window.MM_ALL_ACCESS_STRIPE_PAYMENT_LINK || 'https://buy.stripe.com/fZueVcgZN40O8dtfKB4Rq0t';
+   window.MM_ALL_ACCESS_STRIPE_PRICE_ID = window.MM_ALL_ACCESS_STRIPE_PRICE_ID || 'price_1UoV1cCSkEeAdrbrn6C7nnJA';
+   window.MM_ALL_ACCESS_STRIPE_PRODUCT_ID = window.MM_ALL_ACCESS_STRIPE_PRODUCT_ID || 'prod_VqBO3JOMqZm6lk';
+   ```
 
-## 4. Verification checklist
+2. In `index.html`, bump the version in `/assets/all-access.js?v=...` so browsers load the new file.
+3. Run `npm test` and `npm run test:site:ui`, then deploy.
+4. Sign in as a member, choose All-Access, and confirm that the Stripe page shows $17 a month.
 
-1. Set all three variables in Railway and redeploy the Docker image.
-2. Open `/pricing` (or the Plans screen in the app).
-3. Click **Get All-Access** — the button should redirect to the Stripe Payment Link, not open the sample dialog.
-4. Complete a Stripe test-mode checkout and confirm the membership record appears in Firestore (`memberships/<uid>`).
-5. Confirm the member panel in the Plans screen shows the live label (not "Sample mode.").
-6. Confirm `server/membership-policy/membership-access.js` resolves the subscription to `plan: 'allaccess'` by checking the Firestore record.
+## Switching it off again
 
----
-
-## 5. Reverting to sample mode
-
-Remove or blank `MM_ALL_ACCESS_STRIPE_PAYMENT_LINK` (the product and price IDs can
-stay).  `all-access.js` checks for a valid `https://buy.stripe.com/` prefix; any
-other value falls back to the sample checkout automatically.
+Set the payment link back to `''` and bump the version. Checkout returns to sample mode.
+Existing subscriptions keep running in Stripe.

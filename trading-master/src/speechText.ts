@@ -7,6 +7,7 @@ export function speechText(input: string): string {
     .replace(/\[([^\]]+)]\([^)]*\)/g, "$1")
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/[*_~>]/g, "")
+    .replace(/\bv\.(?=\d)/g, "version ")
     .replace(/\s+/g, " ")
     .trim();
 }

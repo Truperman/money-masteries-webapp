@@ -387,7 +387,7 @@ function createArrivalCrowd(`],
   window.mmReportMode=()=>!exterior;
   window.mmRestoreReportMode=on=>{
    exterior=!on;
-   if(parent.document.body.dataset.mmDashboard==='home')return;
+   if(['home','tower'].includes(parent.document.body.dataset.mmDashboard))return;
    parent.document.body.dataset.mmDashboard=on?'manual':'building';
    for(const id of ['manual','dashboard']){
     const tab=parent.document.getElementById('nav-'+id);
@@ -811,20 +811,20 @@ function createArrivalCrowd(`],
    body[data-mm-dashboard="manual"]:has(#screen-dashboard.active) #mmSiteSplineBg{visibility:visible}
    #mmMasterCityAmbient{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(150deg,#38424b,#1c2832 60%,#111a22)}
    body[data-mm-dashboard="building"]:has(#screen-dashboard.active) #mmMasterCityAmbient{display:block}
-   #nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="dashboard"] span{
+   #nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="mybuilding"] span{
     color:#f7c980;background:linear-gradient(100deg,#ffe39a 0%,#ff50bd 22%,#8096ff 47%,#c58bff 70%,#ffe39a 100%);background-size:210% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
     animation:mmMasterGlimmer 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px #c86fe95e)
    }
-   #nav-dashboard,.mm-mobile-bar [data-route="dashboard"]{
+   #nav-dashboard,.mm-mobile-bar [data-route="mybuilding"]{
     border:1px solid #b6a7da8c;border-top-color:#e6cba8ba;
     background:linear-gradient(135deg,#f6fdff38,#d8edff18 53%,#f6e7fe2b);backdrop-filter:blur(14px) saturate(130%);
     box-shadow:inset 0 1px #ffffff85,0 5px 17px -9px #1028457a;
    }
    #nav-dashboard[aria-current="page"]{border-color:#d5c1e0}
-   #nav-dashboard:focus-visible,.mm-mobile-bar [data-route="dashboard"]:focus-visible{outline:2px solid #ffda96;outline-offset:2px}
-   @media(hover:hover) and (prefers-reduced-motion:no-preference){#nav-dashboard:hover,.mm-mobile-bar [data-route="dashboard"]:hover{translate:0 -2px}}
+   #nav-dashboard:focus-visible,.mm-mobile-bar [data-route="mybuilding"]:focus-visible{outline:2px solid #ffda96;outline-offset:2px}
+   @media(hover:hover) and (prefers-reduced-motion:no-preference){#nav-dashboard:hover,.mm-mobile-bar [data-route="mybuilding"]:hover{translate:0 -2px}}
    @keyframes mmMasterGlimmer{from{background-position:0% 50%}to{background-position:100% 50%}}
-   @media(prefers-reduced-motion:reduce){#nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="dashboard"] span{animation:none}}
+   @media(prefers-reduced-motion:reduce){#nav-dashboard .nav-item-label,.mm-mobile-bar [data-route="mybuilding"] span{animation:none}}
   `;
   document.head.append(style);
   const city=document.createElement('div');city.id='mmMasterCityAmbient';city.setAttribute('aria-hidden','true');
@@ -839,7 +839,7 @@ function createArrivalCrowd(`],
     window.showScreen?.('dashboard');
     return;
    }
-   if(document.body.dataset.mmDashboard!=='home'&&document.querySelector('#screen-dashboard.active #master-control-portal'))void openPanel({reset:false,manual:document.body.dataset.mmDashboard==='manual'});
+   if(!['home','tower'].includes(document.body.dataset.mmDashboard)&&document.querySelector('#screen-dashboard.active #master-control-portal'))void openPanel({reset:false,manual:document.body.dataset.mmDashboard==='manual'});
   };
   document.addEventListener('mm:auth',load);load();
   if(new URLSearchParams(location.search).get('tool')==='crm-proshub'){const show=()=>{if(!window.FB?.auth){setTimeout(show,350);return;}const stop=window.FB.auth.onAuthStateChanged(u=>{if(!u)return;stop();window.showScreen?.('dashboard');const b=document.querySelector('#toolsDropdown [data-route="crmproshub"]');const tools=document.getElementById('toolsDropdown');if(tools?.style.display==='none')document.getElementById('nav-tools')?.click();b?.scrollIntoView({block:'center'});b?.focus();});};show();}

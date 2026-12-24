@@ -107,7 +107,7 @@ export function Dashboard() {
         <p className="eyebrow">This month's program payment</p>
         <p className="desk-num">{money(due)}</p>
         <p>{programBillCopy(student.monthlyProfit, summary.left, student.sample)}</p>
-        <p className="fine">Enrollment is a separate $17 and does not count toward the $1,000,000 share cap. AI usage is billed on its own line.</p>
+        <p className="fine">The $17 is your monthly All-Access membership, not a second fee. AI usage is billed on its own line.</p>
         <button type="button" className="btn btn-primary" onClick={applyMonth}>
           Record {money(due)} program payment
         </button>

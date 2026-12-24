@@ -95,6 +95,46 @@
     navItem.insertAdjacentElement('afterend', row);
   }
 
+  /* Draft sidebar items stay pointed at /community#channel until a live invite is set. */
+  function renderDraftSidebarLinks() {
+    for (const p of LINKS) {
+      const url = href(p);
+      if (!url) continue;
+      for (const item of document.querySelectorAll(`[data-community-link="${p.key}"]`)) {
+        item.href = url;
+        item.target = '_blank';
+        item.rel = 'noopener noreferrer';
+      }
+    }
+  }
+
+  /* /community bubbles: live markup used #co-discord; the draft uses #discord. */
+  function renderCommunityPage() {
+    for (const p of LINKS) {
+      const url = href(p);
+      if (!url) continue;
+      const article = document.getElementById('co-' + p.key) || document.getElementById(p.key);
+      if (!article) continue;
+      const chip = article.querySelector('.co-chip-state') || article.querySelector('.rv-chip-soon');
+      if (chip) {
+        chip.textContent = 'Join now';
+        chip.classList.remove('rv-chip-soon');
+        chip.classList.add('rv-chip-live');
+      }
+      if (!article.querySelector('a[data-community-open]')) {
+        const desc = article.querySelector('.co-bubble-desc') || article.querySelector('p');
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.dataset.communityOpen = p.key;
+        link.textContent = 'Open group';
+        if (desc) article.insertBefore(link, desc.nextSibling); else article.append(link);
+      }
+      article.removeAttribute('data-soon');
+    }
+  }
+
   /* ── Minimal styles ── */
   const style = document.createElement('style');
   style.textContent = [
@@ -109,6 +149,8 @@
   function init() {
     renderCommJoin();
     renderSidebarLinks();
+    renderDraftSidebarLinks();
+    renderCommunityPage();
   }
 
   if (document.readyState === 'loading') {

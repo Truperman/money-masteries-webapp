@@ -1,10 +1,12 @@
-import { t, chip, page } from '../lib.mjs';
+import { t, chip, page, offerBand, OFFER_SCRIPT } from '../lib.mjs';
+import { commerceFunnel, reiFunnel } from './funnels.mjs';
 
 const today = () => t('Works today', 'Funciona hoy', 'Funciona hoje');
 const planned = () => t('Planned, not live yet', 'Planeado, aún no disponible', 'Planejado, ainda não disponível');
+const scripts = [OFFER_SCRIPT, '/assets/revamp/agent-funnels.js'];
 const free = () => t('Start free', 'Empieza gratis', 'Comece grátis');
 
-/* ── Commerce Agent: bright studio, light theme ─────────────────────────── */
+/* ── Ecommerce Mastery: bright studio, light theme ─────────────────────────── */
 const steps = [
   ['Discover', 'Descubrir', 'Descobrir', 'Spot products people are already buying.', 'Detecta productos que la gente ya compra.', 'Encontra produtos que as pessoas já compram.'],
   ['Validate economics', 'Validar los números', 'Validar os números', 'Check margin after every cost.', 'Revisa el margen después de cada costo.', 'Confere a margem depois de cada custo.'],
@@ -26,16 +28,20 @@ const product = {
 const slider = (id, label, min, max, value, step, unit) => `<label class="cm-slider"><span>${label}</span><output class="notranslate" data-for="${id}" data-unit="${unit}"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
 
 export const commerce = () => page({
-  id: 'commerce', path: '/agents/commerce', css: 'commerce', theme: '#fffaf3', scheme: 'light',
-  title: ['Commerce Agent | Money Masteries', 'Agente de Comercio | Money Masteries', 'Agente de Comércio | Money Masteries'],
+  id: 'commerce', path: '/agents/commerce', css: 'commerce', scripts, theme: '#fffaf3', scheme: 'light',
+  title: ['Ecommerce Mastery | Money Masteries', 'Ecommerce Mastery | Money Masteries', 'Ecommerce Mastery | Money Masteries'],
   desc: ['An AI agent in preview that helps you find products, check margins and draft listings and videos. You approve what gets published.', 'Un agente de IA en vista previa que te ayuda a encontrar productos, revisar márgenes y preparar publicaciones y videos. Tú apruebas lo que se publica.', 'Um agente de IA em prévia que ajuda a encontrar produtos, conferir margens e preparar anúncios e vídeos. Você aprova o que é publicado.'],
   foot: t('Sales are not guaranteed. Product data may include estimates, which are labeled. Platform rules and fees change.', 'Las ventas no están garantizadas. Los datos de productos pueden incluir estimaciones, que se indican. Las reglas y tarifas de las plataformas cambian.', 'As vendas não são garantidas. Os dados de produtos podem incluir estimativas, que são indicadas. As regras e taxas das plataformas mudam.'),
   body: `<section class="cm-hero"><div class="cm-hero-copy">${chip('preview')}
-<h1>${t('Your Commerce Agent finds products, checks the numbers, and drafts the content.', 'Tu Agente de Comercio encuentra productos, revisa los números y prepara el contenido.', 'Seu Agente de Comércio encontra produtos, confere os números e prepara o conteúdo.')}</h1>
-<p class="cm-cta"><a class="cm-btn" href="/?join=1">${free()}</a><a class="cm-btn cm-btn-2" href="/pricing">${t('Unlock the Commerce Agent', 'Desbloquear el Agente de Comercio', 'Liberar o Agente de Comércio')}</a></p></div>
+<h1>${t('Ecommerce Mastery finds products, checks the numbers, and drafts the content.', 'Ecommerce Mastery encuentra productos, revisa los números y prepara el contenido.', 'Ecommerce Mastery encontra produtos, confere os números e prepara o conteúdo.')}</h1>
+<p class="cm-cta"><a class="cm-btn" href="#start">${t('Set up your agent', 'Configura tu agente', 'Configure seu agente')}</a><a class="cm-btn cm-btn-2" href="/?join=1">${free()}</a><a class="cm-text-link" href="/pricing">${t('Unlock Ecommerce Mastery', 'Desbloquear Ecommerce Mastery', 'Liberar Ecommerce Mastery')}</a></p></div>
 <div class="cm-reel" aria-label="${t('Example video plan', 'Ejemplo de plan de video', 'Exemplo de plano de vídeo')}" role="group">
 ${frames.map(([k, a, b, c, d, e, f]) => `<figure class="cm-frame cm-frame-${k}">${product[k]}<figcaption><b>${t(a, b, c)}</b><span>${t(d, e, f)}</span></figcaption></figure>`).join('\n')}
 <p class="cm-reel-note">${t('Example storyboard, not a published video', 'Guion de ejemplo, no es un video publicado', 'Roteiro de exemplo, não é um vídeo publicado')}</p></div></section>
+
+${commerceFunnel()}
+
+${offerBand()}
 
 <section class="cm-pipe" aria-labelledby="cmPipe"><h2 id="cmPipe">${t('One product, six steps', 'Un producto, seis pasos', 'Um produto, seis passos')}</h2>
 <ol>${steps.map(([a, b, c, d, e, f], i) => `<li${i === 4 ? ' class="cm-approve"' : ''}><b>${t(a, b, c)}</b><span>${t(d, e, f)}</span>${i === 4 ? `<em>${t('You approve', 'Tú apruebas', 'Você aprova')}</em>` : ''}</li>`).join('')}</ol></section>
@@ -69,11 +75,11 @@ ${slider('cmAds', t('Ads or creator commission', 'Anuncios o comisión de creado
 <p>${t('These are the channels we are designing for. None is a live integration today.', 'Estos son los canales para los que diseñamos. Ninguno es una integración activa hoy.', 'Estes são os canais para os quais estamos projetando. Nenhum é uma integração ativa hoje.')}</p></section>`,
 });
 
-/* ── REI Master: site plan on paper ─────────────────────────────────────── */
+/* ── REAL ESTATE MASTERY: site plan on paper ─────────────────────────────────────── */
 const streams = [
   { id: 'surplus', points: '60,70 250,40 285,170 95,205', at: [172, 122],
     name: () => t('Surplus funds & overages', 'Fondos excedentes', 'Fundos excedentes'),
-    text: () => t('Money left after a tax or foreclosure sale may belong to the former owner. REI Master finds the official program and tracks each case.', 'El dinero que sobra de una venta por impuestos o ejecución puede pertenecer al dueño anterior. REI Master encuentra el programa oficial y da seguimiento a cada caso.', 'O dinheiro que sobra de um leilão por impostos ou execução pode pertencer ao antigo dono. O REI Master encontra o programa oficial e acompanha cada caso.') },
+    text: () => t('Money left after a tax or foreclosure sale may belong to the former owner. REAL ESTATE MASTERY finds the official program and tracks each case.', 'El dinero que sobra de una venta por impuestos o ejecución puede pertenecer al dueño anterior. REAL ESTATE MASTERY encuentra el programa oficial y da seguimiento a cada caso.', 'O dinheiro que sobra de um leilão por impostos ou execução pode pertencer ao antigo dono. O REAL ESTATE MASTERY encontra o programa oficial e acompanha cada caso.') },
   { id: 'motivated', points: '285,170 250,40 470,20 500,150', at: [378, 96],
     name: () => t('Pre-foreclosures & motivated sellers', 'Preejecuciones y vendedores motivados', 'Pré-execuções e vendedores motivados'),
     text: () => t('Owners who may want to sell soon. Review each lead, run the numbers and write a fair offer.', 'Dueños que quizá quieran vender pronto. Revisa cada contacto, calcula los números y escribe una oferta justa.', 'Donos que talvez queiram vender logo. Revise cada contato, calcule os números e escreva uma oferta justa.') },
@@ -94,14 +100,14 @@ const board = [
 ];
 
 export const rei = () => page({
-  id: 'rei', path: '/agents/rei', css: 'rei', theme: '#f1e8d6', scheme: 'light',
-  title: ['REI Master | Money Masteries', 'REI Master | Money Masteries', 'REI Master | Money Masteries'],
+  id: 'rei', path: '/agents/rei', css: 'rei', scripts, theme: '#f1e8d6', scheme: 'light',
+  title: ['REAL ESTATE MASTERY | Money Masteries', 'REAL ESTATE MASTERY | Money Masteries', 'REAL ESTATE MASTERY | Money Masteries'],
   desc: ['An AI agent in preview for real estate: deal numbers, public records, surplus programs and investor-ready project packages for your review.', 'Un agente de IA en vista previa para bienes raíces: números del negocio, registros públicos, programas de excedentes y paquetes de proyecto para tu revisión.', 'Um agente de IA em prévia para imóveis: números do negócio, registros públicos, programas de excedentes e pacotes de projeto para a sua revisão.'],
   foot: t('Estimates, not appraisals. Not legal, tax or investment advice. Verify records with the county. Money Masteries does not raise or manage investor funds.', 'Son estimaciones, no avalúos. No es asesoría legal, fiscal ni de inversión. Verifica los registros con el condado. Money Masteries no recauda ni administra fondos de inversionistas.', 'São estimativas, não avaliações oficiais. Não é consultoria jurídica, fiscal ou de investimento. Verifique os registros com o condado. A Money Masteries não capta nem administra fundos de investidores.'),
   body: `<section class="re-hero">
-<div class="re-title">${chip('preview')}<h1>${t('Your REI Master finds opportunities, runs the numbers, and prepares the pitch.', 'Tu REI Master encuentra oportunidades, calcula los números y prepara la presentación.', 'Seu REI Master encontra oportunidades, calcula os números e prepara a apresentação.')}</h1>
+<div class="re-title">${chip('preview')}<h1>${t('REAL ESTATE MASTERY finds opportunities, runs the numbers, and prepares the pitch.', 'REAL ESTATE MASTERY encuentra oportunidades, calcula los números y prepara la presentación.', 'REAL ESTATE MASTERY encontra oportunidades, calcula os números e prepara a apresentação.')}</h1>
 <p>${t('Some of its tools already work inside the app. The rest is still being built.', 'Algunas de sus herramientas ya funcionan dentro de la app. El resto sigue en construcción.', 'Algumas das ferramentas já funcionam dentro do app. O resto ainda está em construção.')}</p>
-<p class="re-cta"><a class="re-btn" href="/?join=1">${free()}</a><a class="re-btn re-btn-2" href="/pricing">${t('Unlock the REI Master', 'Desbloquear REI Master', 'Liberar o REI Master')}</a></p></div>
+<p class="re-cta"><a class="re-btn" href="#start">${t('Set up your agent', 'Configura tu agente', 'Configure seu agente')}</a><a class="re-btn re-btn-2" href="/?join=1">${free()}</a><a class="re-text-link" href="/pricing">${t('Unlock REAL ESTATE MASTERY', 'Desbloquear REAL ESTATE MASTERY', 'Liberar o REAL ESTATE MASTERY')}</a></p></div>
 <div class="re-map">
 <svg viewBox="0 0 700 410" role="group" aria-label="${t('Illustrated parcel map with four deal types', 'Mapa ilustrado de parcelas con cuatro tipos de negocio', 'Mapa ilustrado de lotes com quatro tipos de negócio')}">
 <defs><pattern id="reGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" fill="none" stroke="#2c5f8a" stroke-opacity=".16" stroke-width="1"/></pattern></defs>
@@ -116,6 +122,10 @@ ${streams.map((s, i) => `<g class="re-parcel" data-stream="${s.id}" tabindex="0"
 <div class="re-legend">${streams.map((s, i) => `<button type="button" class="re-key" data-stream="${s.id}" aria-pressed="${i === 3}"><b class="notranslate">${['A', 'B', 'C', 'D'][i]}</b><span>${s.name()}</span></button>`).join('')}</div>
 <div class="re-detail" aria-live="polite">${streams.map((s, i) => `<p data-stream="${s.id}"${i === 3 ? '' : ' hidden'}>${s.text()}</p>`).join('')}</div>
 <p class="re-map-note">${t('Illustration, not a real property', 'Ilustración, no es una propiedad real', 'Ilustração, não é um imóvel real')}</p></div></section>
+
+${reiFunnel()}
+
+${offerBand()}
 
 <section class="re-board" aria-labelledby="reBoard"><h2 id="reBoard">${t('How a deal moves across the desk', 'Cómo avanza un negocio por la mesa', 'Como um negócio avança na mesa')}</h2>
 <div class="re-cols" tabindex="0" role="region" aria-labelledby="reBoard">${board.map(([a, b, c, cards], i) => `<section class="re-col${i === 4 ? ' re-hold' : ''}"><h3>${t(a, b, c)}</h3>${cards.map((x) => `<div class="re-task">${t(...x)}</div>`).join('')}${i === 4 ? `<p class="re-stamp">${t('Held for your approval', 'En espera de tu aprobación', 'Aguardando a sua aprovação')}</p>` : ''}</section>`).join('')}</div></section>

@@ -21,6 +21,13 @@ export function readLegal(index) {
   return new Function(index.slice(start, end + 3) + ';return LEGAL;')();
 }
 
+/* /community loads the same community-links.js?v= as index.html, so there is one version to bump. */
+function communityLinksScript(index) {
+  const src = index.match(/<script src="(\/assets\/community-links\.js\?v=\w+)"/)?.[1];
+  if (!src) throw new Error('community-links.js?v= was not found in index.html');
+  return src;
+}
+
 function fill(index, name, html) {
   const open = `<!-- revamp:${name} -->`, close = `<!-- /revamp:${name} -->`;
   const a = index.indexOf(open), b = index.indexOf(close);
@@ -33,10 +40,11 @@ export function build() {
   const auth = fs.readFileSync(path.join(root, 'site/auth-box.html'), 'utf8').trim();
   let nextIndex = fill(index, 'home-top', home.top());
   nextIndex = fill(nextIndex, 'home-bottom', home.bottom(auth));
+  nextIndex = fill(nextIndex, 'member-home', home.member());
   const files = {
     'index.html': nextIndex,
     'pages/academy.html': publicPages.academy(),
-    'pages/community.html': publicPages.community(),
+    'pages/community.html': publicPages.community(communityLinksScript(index)),
     'pages/pricing.html': publicPages.pricing(),
     'pages/legal.html': publicPages.legal(readLegal(index)),
     'pages/commerce.html': commerce(),
