@@ -1,7 +1,7 @@
 {
   "id": "surplus-foundations-v1",
   "version": "3-legal-refunds",
-  "title": "LEGAL REFUNDS",
+  "title": "REEMBOLSOS LEGALES",
   "subtitle": "Comprende el proceso, verifica las fuentes y organiza un expediente autorizado.",
   "presenter": "Dr. Gainz",
   "presenterDisclosure": "Presentador educativo ficticio de IA. Contenido educativo, no representación profesional.",
@@ -959,39 +959,39 @@
   ],
   "sources": {
     "nc": {
-      "title": "North Carolina Legislature: distribution of sale proceeds",
+      "title": "Legislatura de Carolina del Norte: distribución del producto de la venta (en inglés)",
       "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_45/GS_45-21.31.html"
     },
     "fl": {
-      "title": "Florida Legislature: foreclosure surplus procedures",
+      "title": "Legislatura de Florida: procedimientos de excedentes de ejecuciones hipotecarias (en inglés)",
       "url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0045/Sections/0045.032.html"
     },
     "assign": {
-      "title": "Florida Legislature: assignment of surplus rights",
+      "title": "Legislatura de Florida: cesión de derechos sobre excedentes (en inglés)",
       "url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0045/Sections/0045.033.html"
     },
     "king": {
-      "title": "King County: auction surplus and record-use restrictions",
+      "title": "Condado de King: excedentes de subasta y restricciones de uso de registros (en inglés)",
       "url": "https://kingcounty.gov/en/dept/executive-services/buildings-property/treasury-operations/tax-foreclosures/excess-auction-money"
     },
     "sc": {
-      "title": "South Carolina Legislature: personal information and solicitation",
+      "title": "Legislatura de Carolina del Sur: información personal y solicitación comercial (en inglés)",
       "url": "https://www.scstatehouse.gov/code/t30c002"
     },
     "jeffco": {
-      "title": "Jefferson County: overbid funds and finder-fee warning",
+      "title": "Condado de Jefferson: fondos de sobrepuja y advertencia sobre comisiones de localizadores (en inglés)",
       "url": "https://www.jeffco.us/4675/Overbid-Funds"
     },
     "denver": {
-      "title": "Denver Public Trustee: foreclosure process and owner resources",
+      "title": "Fiduciario Público de Denver: proceso de ejecución hipotecaria y recursos para propietarios (en inglés)",
       "url": "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-Clerk-and-Recorder/Recording-Division/Denver-Public-Trustee"
     },
     "pinellas": {
-      "title": "Pinellas Clerk: owner claim for mortgage foreclosure surplus",
+      "title": "Secretaría del Condado de Pinellas: reclamación del propietario sobre excedentes de ejecución hipotecaria (en inglés)",
       "url": "https://www.mypinellasclerk.gov/Portals/0/Civil%20Court/OwnersClaimforSurplus.pdf"
     },
     "ftc": {
-      "title": "FTC: substantiation of money-making opportunity claims",
+      "title": "FTC: respaldo de las afirmaciones sobre oportunidades para ganar dinero (en inglés)",
       "url": "https://www.ftc.gov/enforcement/notices-penalty-offenses/penalty-offenses-concerning-money-making-opportunities"
     }
   },

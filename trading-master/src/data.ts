@@ -1,5 +1,6 @@
 import { PROGRAM_TOTAL, SAMPLE_VOICE_USD_PER_MINUTE, programBill } from "./billing";
 import { hashString } from "./format";
+import { localeFor, translator, type Lang } from "./lang";
 import type { IntakeDraft, LinkField, Payment, Student, UsageEvent } from "./types";
 
 /**
@@ -65,9 +66,38 @@ export const COUNTRIES: { code: string; name: string }[] = [
   .map(([code, name]) => ({ code, name }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
-export function countryName(code: string | null | undefined): string {
-  if (!code) return "your country";
-  return COUNTRIES.find((country) => country.code === code)?.name ?? code;
+const regionNames = new Map<Lang, Intl.DisplayNames | null>();
+
+function localRegionName(code: string, lang: Lang): string | null {
+  if (!regionNames.has(lang)) {
+    try {
+      regionNames.set(lang, new Intl.DisplayNames([localeFor(lang)], { type: "region" }));
+    } catch {
+      regionNames.set(lang, null);
+    }
+  }
+  try {
+    const name = regionNames.get(lang)?.of(code);
+    return name && name !== code ? name : null;
+  } catch {
+    return null;
+  }
+}
+
+export function countryName(code: string | null | undefined, lang: Lang = "en"): string {
+  if (!code) return translator(lang)("your country", "tu país", "seu país");
+  const english = COUNTRIES.find((country) => country.code === code)?.name ?? code;
+  if (lang === "en") return english;
+  return localRegionName(code, lang) ?? english;
+}
+
+/** COUNTRIES with names in the given language, sorted in that language. */
+export function countriesFor(lang: Lang = "en"): { code: string; name: string }[] {
+  if (lang === "en") return COUNTRIES;
+  const locale = localeFor(lang);
+  return COUNTRIES.map((country) => ({ code: country.code, name: countryName(country.code, lang) })).sort((a, b) =>
+    a.name.localeCompare(b.name, locale),
+  );
 }
 
 export const DEFAULT_LINKS: Record<string, string> = {
@@ -85,20 +115,78 @@ export const DEFAULT_LINKS: Record<string, string> = {
   takeprofittrader: "",
 };
 
-export const LINK_FIELDS: LinkField[] = [
-  { key: "bitgetBot", label: "Bitget private portfolio · David's bot", group: "International crypto" },
-  { key: "bitgetManual", label: "Bitget private portfolio · David manual", group: "International crypto" },
-  { key: "bybit", label: "Bybit private mode (alternate)", group: "International crypto" },
-  { key: "bingx", label: "BingX private copy (alternate)", group: "International crypto" },
-  { key: "coinbase", label: "Coinbase", group: "US crypto" },
-  { key: "traderspostBot", label: "TradersPost strategy · David's bot", group: "US crypto" },
-  { key: "traderspostManual", label: "TradersPost strategy · David manual", group: "US crypto" },
-  { key: "tradingview", label: "TradingView", group: "Futures" },
-  { key: "apex", label: "Apex Trader Funding", group: "Prop firms · independent only" },
-  { key: "topstep", label: "Topstep", group: "Prop firms · independent only" },
-  { key: "myfundedfutures", label: "MyFundedFutures", group: "Prop firms · independent only" },
-  { key: "takeprofittrader", label: "Take Profit Trader", group: "Prop firms · independent only" },
-];
+export function linkFieldsFor(lang: Lang = "en"): LinkField[] {
+  const t = translator(lang);
+  const intl = t("International crypto", "Cripto internacional", "Cripto internacional");
+  const us = t("US crypto", "Cripto en EE. UU.", "Cripto nos EUA");
+  const futures = t("Futures", "Futuros", "Futuros");
+  const prop = t("Prop firms · independent only", "Firmas de fondeo · solo independiente", "Mesas proprietárias · só independente");
+  const bot = t("David's bot", "bot de David", "robô do David");
+  const manual = t("David manual", "David manual", "David manual");
+  const portfolio = t("Bitget private portfolio", "Portafolio privado de Bitget", "Portfólio privado da Bitget");
+  const strategy = t("TradersPost strategy", "Estrategia de TradersPost", "Estratégia da TradersPost");
+  return [
+    { key: "bitgetBot", label: `${portfolio} · ${bot}`, group: intl },
+    { key: "bitgetManual", label: `${portfolio} · ${manual}`, group: intl },
+    { key: "bybit", label: t("Bybit private mode (alternate)", "Modo privado de Bybit (alternativa)", "Modo privado da Bybit (alternativa)"), group: intl },
+    { key: "bingx", label: t("BingX private copy (alternate)", "Copia privada de BingX (alternativa)", "Cópia privada da BingX (alternativa)"), group: intl },
+    { key: "coinbase", label: "Coinbase", group: us },
+    { key: "traderspostBot", label: `${strategy} · ${bot}`, group: us },
+    { key: "traderspostManual", label: `${strategy} · ${manual}`, group: us },
+    { key: "tradingview", label: "TradingView", group: futures },
+    { key: "apex", label: "Apex Trader Funding", group: prop },
+    { key: "topstep", label: "Topstep", group: prop },
+    { key: "myfundedfutures", label: "MyFundedFutures", group: prop },
+    { key: "takeprofittrader", label: "Take Profit Trader", group: prop },
+  ];
+}
+
+export const LINK_FIELDS: LinkField[] = linkFieldsFor("en");
+
+function monthName(iso: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(localeFor(lang), { month: "long", timeZone: "UTC" }).format(new Date(iso));
+}
+
+/** Payment notes are stored in English. This shows them in the reader's language. */
+export function paymentNoteFor(payment: Payment, lang: Lang = "en"): string {
+  const note = payment.note;
+  if (lang === "en") return note;
+  const t = translator(lang);
+  const preview = / · preview/.test(note);
+  if (/^Enrollment · preview, no charge$/.test(note)) return t(note, "Inscripción · vista previa, sin cargo", "Inscrição · prévia, sem cobrança");
+  if (/^Enrollment$/.test(note)) return t(note, "Inscripción", "Inscrição");
+  if (/^Extra prepay( · preview)?$/.test(note)) {
+    const base = t("Extra prepay", "Prepago extra", "Pré-pagamento extra");
+    return preview ? `${base} · ${t("preview", "vista previa", "prévia")}` : base;
+  }
+  if (/^Program month · preview$/.test(note)) return t(note, "Mes del programa · vista previa", "Mês do programa · prévia");
+  if (/^\w+ program bill$/.test(note)) {
+    const month = monthName(payment.at, lang);
+    return t(note, `Cargo del programa de ${month}`, `Cobrança do programa de ${month}`);
+  }
+  if (/^\w+ minimum$/.test(note)) {
+    const month = monthName(payment.at, lang);
+    return t(note, `Mínimo de ${month}`, `Mínimo de ${month}`);
+  }
+  return note;
+}
+
+/** Usage details are stored in English. This shows them in the reader's language. */
+export function usageDetailFor(event: UsageEvent, lang: Lang = "en"): string {
+  const detail = event.detail;
+  if (lang === "en") return detail;
+  const t = translator(lang);
+  const voice = detail.match(/^Voice · (\d+(?:\.\d+)?) min · sample (\$[\d.]+)\/min$/);
+  if (voice) return t(detail, `Voz · ${voice[1]} min · muestra ${voice[2]}/min`, `Voz · ${voice[1]} min · amostra ${voice[2]}/min`);
+  if (detail === "Chat · sample token cost") return t(detail, "Chat · costo de tokens de muestra", "Chat · custo de tokens de amostra");
+  if (detail === "Metered tool · sample") return t(detail, "Herramienta medida · muestra", "Ferramenta medida · amostra");
+  return detail
+    .replace(/^Voice\b/, t("Voice", "Voz", "Voz"))
+    .replace(/^Chat\b/, "Chat")
+    .replace(/^Metered tool\b/, t("Metered tool", "Herramienta medida", "Ferramenta medida"))
+    .replace(/\bsample\b/g, t("sample", "muestra", "amostra"))
+    .replace(/\bpreview\b/g, t("preview", "vista previa", "prévia"));
+}
 
 function pay(id: string, at: string, amount: number, kind: Payment["kind"], note: string): Payment {
   return { id, at, amount, kind, note };
@@ -330,31 +418,48 @@ export function seedStudents(): Student[] {
   return rawStudents().map(presentStudent);
 }
 
-export const EXPERIENCE_OPTIONS = [
-  { id: "new" as const, title: "I'm new", detail: "I have not traded seriously yet." },
-  { id: "some" as const, title: "Some trades", detail: "I have placed trades and I know the vocabulary." },
-  { id: "active" as const, title: "I trade actively", detail: "I already run a process on crypto, futures, or both." },
-];
+export function experienceOptions(lang: Lang = "en") {
+  const t = translator(lang);
+  return [
+    { id: "new" as const, title: t("I'm new", "Soy principiante", "Sou iniciante"), detail: t("I have not traded seriously yet.", "Todavía no he operado en serio.", "Ainda não operei de verdade.") },
+    { id: "some" as const, title: t("Some trades", "Algunas operaciones", "Algumas operações"), detail: t("I have placed trades and I know the vocabulary.", "Ya hice operaciones y conozco el vocabulario.", "Já fiz operações e conheço o vocabulário.") },
+    { id: "active" as const, title: t("I trade actively", "Opero activamente", "Opero ativamente"), detail: t("I already run a process on crypto, futures, or both.", "Ya sigo un proceso en cripto, futuros o ambos.", "Já sigo um processo em cripto, futuros ou ambos.") },
+  ];
+}
 
-export const MARKET_OPTIONS = [
-  { id: "crypto" as const, title: "Crypto", detail: "Spot, and copy portfolios where your country allows them." },
-  { id: "futures" as const, title: "Futures", detail: "ES, NQ, gold, and the broker path that goes with them." },
-  { id: "both" as const, title: "Both", detail: "A crypto route and a separate futures stack." },
-];
+export function marketOptions(lang: Lang = "en") {
+  const t = translator(lang);
+  return [
+    { id: "crypto" as const, title: t("Crypto", "Cripto", "Cripto"), detail: t("Spot, and copy portfolios where your country allows them.", "Spot y portafolios de copia donde tu país los permita.", "Spot e portfólios de cópia onde o seu país permitir.") },
+    { id: "futures" as const, title: t("Futures", "Futuros", "Futuros"), detail: t("ES, NQ, gold, and the broker path that goes with them.", "ES, NQ, oro y la ruta de bróker que los acompaña.", "ES, NQ, ouro e o caminho de corretora que acompanha.") },
+    { id: "both" as const, title: t("Both", "Ambos", "Ambos"), detail: t("A crypto route and a separate futures stack.", "Una ruta de cripto y un conjunto aparte para futuros.", "Uma rota de cripto e uma estrutura separada para futuros.") },
+  ];
+}
 
-export const BUDGET_OPTIONS = [
-  { id: "under-500" as const, title: "Under $500", detail: "Learning size. Tool minimums may not fit yet." },
-  { id: "500-2k" as const, title: "$500 – $2,000", detail: "Enough to open most cash venues. Automation add-ons may wait." },
-  { id: "2k-10k" as const, title: "$2,000 – $10,000", detail: "Room for a funded futures account and a live connector." },
-  { id: "10k-plus" as const, title: "$10,000 or more", detail: "Size is your choice. The route does not change because of it." },
-];
+export function budgetOptions(lang: Lang = "en") {
+  const t = translator(lang);
+  return [
+    { id: "under-500" as const, title: t("Under $500", "Menos de $500", "Menos de $500"), detail: t("Learning size. Tool minimums may not fit yet.", "Tamaño para aprender. Puede que aún no alcances los mínimos de las herramientas.", "Tamanho para aprender. Os mínimos das ferramentas talvez ainda não caibam.") },
+    { id: "500-2k" as const, title: "$500 – $2,000", detail: t("Enough to open most cash venues. Automation add-ons may wait.", "Suficiente para abrir la mayoría de las plataformas de contado. Los complementos de automatización pueden esperar.", "Suficiente para abrir a maioria das plataformas à vista. Os complementos de automação podem esperar.") },
+    { id: "2k-10k" as const, title: "$2,000 – $10,000", detail: t("Room for a funded futures account and a live connector.", "Alcanza para una cuenta de futuros fondeada y un conector en vivo.", "Dá para uma conta de futuros com saldo e um conector ao vivo.") },
+    { id: "10k-plus" as const, title: t("$10,000 or more", "$10,000 o más", "$10,000 ou mais"), detail: t("Size is your choice. The route does not change because of it.", "El tamaño lo eliges tú. La ruta no cambia por eso.", "O tamanho é escolha sua. A rota não muda por causa disso.") },
+  ];
+}
 
-export const GOAL_OPTIONS = [
-  { id: "learn" as const, title: "Learn the process", detail: "I want the setup and the rules before I size up." },
-  { id: "copy" as const, title: "Copy David's trades", detail: "I want the bot or the manual book on my own account." },
-  { id: "independent" as const, title: "Trade on my own", detail: "Include the prop-firm track. No copy feed on that account." },
-  { id: "mix" as const, title: "A mix", detail: "Copy on one account. Independent trading on another." },
-];
+export function goalOptions(lang: Lang = "en") {
+  const t = translator(lang);
+  return [
+    { id: "learn" as const, title: t("Learn the process", "Aprender el proceso", "Aprender o processo"), detail: t("I want the setup and the rules before I size up.", "Quiero la configuración y las reglas antes de subir el tamaño.", "Quero a configuração e as regras antes de aumentar o tamanho.") },
+    { id: "copy" as const, title: t("Copy David's trades", "Copiar las operaciones de David", "Copiar as operações do David"), detail: t("I want the bot or the manual book on my own account.", "Quiero el bot o el libro manual en mi propia cuenta.", "Quero o robô ou o livro manual na minha própria conta.") },
+    { id: "independent" as const, title: t("Trade on my own", "Operar por mi cuenta", "Operar por conta própria"), detail: t("Include the prop-firm track. No copy feed on that account.", "Incluye la ruta de firmas de fondeo. Sin señal de copia en esa cuenta.", "Inclui a trilha das mesas proprietárias. Sem sinal de cópia nessa conta.") },
+    { id: "mix" as const, title: t("A mix", "Una mezcla", "Um pouco de cada"), detail: t("Copy on one account. Independent trading on another.", "Copia en una cuenta. Comercio bursátil independiente en otra.", "Cópia em uma conta. Comércio no mercado independente em outra.") },
+  ];
+}
+
+export const EXPERIENCE_OPTIONS = experienceOptions("en");
+export const MARKET_OPTIONS = marketOptions("en");
+export const BUDGET_OPTIONS = budgetOptions("en");
+export const GOAL_OPTIONS = goalOptions("en");
 
 export const QUOTES: [string, string, string][] = [
   ["ES", "6,012.50", "+0.34%"],

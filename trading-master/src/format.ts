@@ -1,9 +1,17 @@
 import { MONTHLY_FLOOR, SHARE_CAP, programBillParts } from "./billing";
+import { localeFor, translator, type Lang } from "./lang";
 
 export { DEFAULT_AI_MARKUP, ENROLL_FEE, MONTHLY_FLOOR, PROFIT_GOAL, PROFIT_SHARE, PROGRAM_TOTAL, SHARE_CAP } from "./billing";
 
-export const GOAL_DISCLAIMER =
-  "A goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results.";
+export function goalDisclaimer(lang: Lang = "en"): string {
+  return translator(lang)(
+    "A goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results.",
+    "Una meta, no una promesa. El trading implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros.",
+    "Uma meta, não uma promessa. O trading envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros.",
+  );
+}
+
+export const GOAL_DISCLAIMER = goalDisclaimer("en");
 
 export function money(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -29,8 +37,8 @@ export function signedMoney(amount: number): string {
   return body;
 }
 
-export function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", {
+export function formatDate(iso: string, lang: Lang = "en"): string {
+  return new Intl.DateTimeFormat(localeFor(lang), {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -48,29 +56,62 @@ export function remainingOf(payments: { amount: number; kind: string }[]): numbe
   return Math.max(0, SHARE_CAP - programPaid(payments));
 }
 
-export function programBillCopy(monthlyProfit: number, remaining: number, sample: boolean): string {
+export function programBillCopy(monthlyProfit: number, remaining: number, sample: boolean, lang: Lang = "en"): string {
+  const t = translator(lang);
   const parts = programBillParts(monthlyProfit, remaining);
-  const source = sample ? "sample copy trading" : "copy trading";
+  const source = sample
+    ? t("sample copy trading", "copia de operaciones de muestra", "cópia de operações de amostra")
+    : t("copy trading", "copia de operaciones", "cópia de operações");
   if (remaining <= 0) {
-    return "Our $1,000,000 share cap is already reached, so there is no program payment this month. You keep 100%.";
+    return t(
+      "Our $1,000,000 share cap is already reached, so there is no program payment this month. You keep 100%.",
+      "Ya se alcanzó nuestro tope de $1,000,000, así que este mes no hay pago del programa. Te quedas con el 100%.",
+      "Nosso teto de $1,000,000 já foi atingido, então não há pagamento do programa este mês. Você fica com 100%.",
+    );
   }
   const after = Math.max(0, Math.round(remaining) - parts.billed);
+  const floor = money(MONTHLY_FLOOR);
   if (parts.cappedByCap) {
-    return `The higher of ${money(MONTHLY_FLOOR)} and 30% of this month's ${source} profit is ${money(parts.uncapped)}. ${money(remaining)} is all that remains under the $1,000,000 cap, so this payment is ${money(parts.billed)} and reaches the cap. After that you keep 100%.`;
+    return t(
+      `The higher of ${floor} and 30% of this month's ${source} profit is ${money(parts.uncapped)}. ${money(remaining)} is all that remains under the $1,000,000 cap, so this payment is ${money(parts.billed)} and reaches the cap. After that you keep 100%.`,
+      `Lo mayor entre ${floor} y el 30% de la ganancia de ${source} de este mes es ${money(parts.uncapped)}. Bajo el tope de $1,000,000 solo quedan ${money(remaining)}, así que este pago es de ${money(parts.billed)} y alcanza el tope. Después te quedas con el 100%.`,
+      `O maior valor entre ${floor} e 30% do lucro de ${source} deste mês é ${money(parts.uncapped)}. Só restam ${money(remaining)} abaixo do teto de $1,000,000, então este pagamento é de ${money(parts.billed)} e atinge o teto. Depois disso você fica com 100%.`,
+    );
   }
+  const capLine = t(
+    `${money(parts.billed)} counts toward the $1,000,000 cap. ${money(after)} of cap room would remain after it.`,
+    `${money(parts.billed)} cuenta para el tope de $1,000,000. Después quedarían ${money(after)} de margen bajo el tope.`,
+    `${money(parts.billed)} conta para o teto de $1,000,000. Depois sobrariam ${money(after)} de margem até o teto.`,
+  );
   if (monthlyProfit < 0) {
-    return `This month the ${source} is down ${money(Math.abs(monthlyProfit))}. There is no profit, so the program payment is the ${money(MONTHLY_FLOOR)} floor. ${money(parts.billed)} counts toward the $1,000,000 cap. ${money(after)} of cap room would remain after it.`;
+    return t(
+      `This month the ${source} is down ${money(Math.abs(monthlyProfit))}. There is no profit, so the program payment is the ${floor} floor. ${capLine}`,
+      `Este mes el ${source} va abajo ${money(Math.abs(monthlyProfit))}. No hay ganancia, así que el pago del programa es el mínimo de ${floor}. ${capLine}`,
+      `Este mês o ${source} está ${money(Math.abs(monthlyProfit))} abaixo. Não há lucro, então o pagamento do programa é o mínimo de ${floor}. ${capLine}`,
+    );
   }
   if (monthlyProfit === 0) {
-    return `No ${source} profit is on file this month. The program payment is the ${money(MONTHLY_FLOOR)} floor. ${money(parts.billed)} counts toward the $1,000,000 cap. ${money(after)} of cap room would remain after it.`;
+    return t(
+      `No ${source} profit is on file this month. The program payment is the ${floor} floor. ${capLine}`,
+      `Este mes no hay ganancia de ${source} registrada. El pago del programa es el mínimo de ${floor}. ${capLine}`,
+      `Não há lucro de ${source} registrado este mês. O pagamento do programa é o mínimo de ${floor}. ${capLine}`,
+    );
   }
   const relation =
     parts.share > MONTHLY_FLOOR
-      ? `above the ${money(MONTHLY_FLOOR)} floor`
+      ? t(`above the ${floor} floor`, `por encima del mínimo de ${floor}`, `acima do mínimo de ${floor}`)
       : parts.share === MONTHLY_FLOOR
-        ? `the same as the ${money(MONTHLY_FLOOR)} floor`
-        : `under the ${money(MONTHLY_FLOOR)} floor, so the floor is the bill`;
-  return `This month the ${source} made ${money(monthlyProfit)}. 30% of that is ${money(parts.share)}, ${relation}. The program payment is ${money(parts.billed)}, counted toward the $1,000,000 cap. ${money(after)} of cap room would remain after it. Prepay is allowed and also counts toward the cap.`;
+        ? t(`the same as the ${floor} floor`, `igual al mínimo de ${floor}`, `igual ao mínimo de ${floor}`)
+        : t(
+            `under the ${floor} floor, so the floor is the bill`,
+            `por debajo del mínimo de ${floor}, así que se cobra el mínimo`,
+            `abaixo do mínimo de ${floor}, então a cobrança é o mínimo`,
+          );
+  return t(
+    `This month the ${source} made ${money(monthlyProfit)}. 30% of that is ${money(parts.share)}, ${relation}. The program payment is ${money(parts.billed)}, counted toward the $1,000,000 cap. ${money(after)} of cap room would remain after it. Prepay is allowed and also counts toward the cap.`,
+    `Este mes el ${source} ganó ${money(monthlyProfit)}. El 30% de eso es ${money(parts.share)}, ${relation}. El pago del programa es de ${money(parts.billed)} y cuenta para el tope de $1,000,000. Después quedarían ${money(after)} de margen bajo el tope. Puedes pagar por adelantado y eso también cuenta para el tope.`,
+    `Este mês o ${source} rendeu ${money(monthlyProfit)}. 30% disso é ${money(parts.share)}, ${relation}. O pagamento do programa é de ${money(parts.billed)} e conta para o teto de $1,000,000. Depois sobrariam ${money(after)} de margem até o teto. Você pode pagar adiantado, e isso também conta para o teto.`,
+  );
 }
 
 export function hashString(value: string): number {

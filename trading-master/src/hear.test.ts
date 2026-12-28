@@ -28,4 +28,19 @@ describe("hear", () => {
     expect(hear("enroll", "my name is David Trujillo")).toEqual({ kind: "name", value: "David Trujillo" });
     expect(hear("enroll", "david@example.com")).toEqual({ kind: "email", value: "david@example.com" });
   });
+
+  it("understands Spanish and Portuguese answers when that language is selected", () => {
+    expect(hear("checklist", "Sí.", "es")).toEqual({ kind: "advance" });
+    expect(hear("checklist", "siguiente", "es")).toEqual({ kind: "advance" });
+    expect(hear("checklist", "próximo", "pt")).toEqual({ kind: "advance" });
+    expect(hear("checklist", "sí", "en")).toEqual({ kind: "miss" });
+    expect(hear("experience", "soy principiante", "es")).toEqual({ kind: "experience", value: "new" });
+    expect(hear("market", "cripto y futuros", "es")).toEqual({ kind: "market", value: "both" });
+    expect(hear("budget", "menos de quinientos", "es")).toEqual({ kind: "budget", value: "under-500" });
+    expect(hear("goal", "quero operar por conta própria", "pt")).toEqual({ kind: "goal", value: "independent" });
+    expect(hear("country", "vivo en México", "es")).toEqual({ kind: "country", value: "MX" });
+    expect(hear("country", "Alemanha", "pt")).toEqual({ kind: "country", value: "DE" });
+    expect(hear("country", "Estados Unidos", "es")).toEqual({ kind: "country", value: "US" });
+    expect(hear("enroll", "me llamo Ana Pérez", "es")).toEqual({ kind: "name", value: "Ana Pérez" });
+  });
 });

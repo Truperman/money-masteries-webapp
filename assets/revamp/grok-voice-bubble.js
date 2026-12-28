@@ -32,7 +32,7 @@
     },
     es: {
       launcher: 'Agente', title: 'Agente IA', female: 'Mujer', male: 'Hombre', voice: 'Voz del agente', close: 'Cerrar chat', log: 'Conversación',
-      welcome: '¡Hola! Pregúntame sobre Bienes Raíces, Ecommerce, Trading o la Academia.',
+      welcome: '¡Hola! Pregúntame sobre Bienes Raíces, Comercio electrónico, Comercio bursátil o la Academia.',
       idle: 'Escribe o toca para hablar…', connecting: 'Conectando…', listening: 'Escuchando…', thinking: 'Pensando…', speaking: 'Hablando…',
       talk: 'Hablar con el agente', send: 'Enviar mensaje', stop: 'Terminar el chat de voz', message: 'Escribe al agente',
       micBlocked: 'No puedo usar tu micrófono. Permítelo en tu navegador o escribe tu pregunta.',
@@ -69,7 +69,7 @@
   /* Same text as server/grok-voice/service.js. A test fails if they differ. */
   const INSTRUCTIONS = {
     en: `You are the Money Masteries Agent, the voice and text guide on moneymasteries.com.
-Speak clear, friendly English. Answer in one to three short sentences, then ask one useful question.
+Speak clear, friendly English, even if the person writes or speaks another language, unless they explicitly ask you to switch languages. Answer in one to three short sentences, then ask one useful question.
 
 What you can explain:
 - Real Estate: REAL ESTATE MASTERY helps people research land, study deals and prepare investor packages.
@@ -86,7 +86,7 @@ Rules you follow:
 - You cannot see accounts or change anything on the site from this chat.
 - When you do not know something, you say so and share drgainz@moneymasteries.com.`,
     es: `Eres el Agente de Money Masteries, la guía por voz y texto de moneymasteries.com.
-Habla en español claro y amable. Responde en una a tres frases cortas y luego haz una pregunta útil.
+Habla y responde SOLO en español latinoamericano natural, con un tono claro y amable, aunque la persona escriba o hable en otro idioma, a menos que te pida expresamente cambiar de idioma. Si la conversación venía en otro idioma, sigue en español desde ahora. Responde en una a tres frases cortas y luego haz una pregunta útil.
 
 Lo que puedes explicar:
 - Bienes Raíces: REAL ESTATE MASTERY ayuda a investigar terrenos, estudiar negocios y preparar paquetes para inversionistas.
@@ -105,6 +105,20 @@ Reglas que sigues:
   };
 
   const normalizeLang = (lang) => (String(lang ?? '').trim().toLowerCase().startsWith('es') ? 'es' : 'en');
+
+  /* Bias speech recognition toward the site language. xAI wants a regional code for Spanish. */
+  const LANGUAGE_HINT = { en: 'en-US', es: 'es-MX' };
+  /* Spoken once, word for word, when a live voice chat connects (xAI force_message). */
+  const GREETING = {
+    en: "Hi! I'm the Money Masteries Agent. I can guide you through Real Estate, Ecommerce, Trading or the Academy. What would you like to set up first?",
+    es: '¡Hola! Soy el Agente de Money Masteries. Puedo guiarte en Bienes Raíces, Ecommerce, Trading o la Academia. ¿Qué te gustaría configurar primero?',
+  };
+  const greetingFor = (lang) => GREETING[normalizeLang(lang)];
+  const forceMessage = (text) => ({ type: 'conversation.item.create', item: { type: 'force_message', role: 'assistant', interruptible: true, content: [{ type: 'output_text', text }] } });
+  const greetingMessage = (lang) => forceMessage(greetingFor(lang));
+  /* Said word for word right after the language changes during a live voice chat, so the switch is heard at once. */
+  const SWITCHED = { en: "Okay, I'll continue in English.", es: 'Listo, ahora seguimos en español.' };
+  const switchedMessage = (lang) => forceMessage(SWITCHED[normalizeLang(lang)]);
   const normalizeGender = (value) => (Object.hasOwn(VOICES, value) ? value : DEFAULT_GENDER);
   const voiceFor = (gender) => VOICES[normalizeGender(gender)];
 
@@ -116,7 +130,7 @@ Reglas que sigues:
         instructions: INSTRUCTIONS[normalizeLang(lang)],
         turn_detection: { type: 'server_vad' },
         audio: {
-          input: { format: { type: 'audio/pcm', rate: RATE }, transcription: { model: 'grok-transcribe' } },
+          input: { format: { type: 'audio/pcm', rate: RATE }, transcription: { model: 'grok-transcribe', language_hint: LANGUAGE_HINT[normalizeLang(lang)] } },
           output: { format: { type: 'audio/pcm', rate: RATE } },
         },
       },
@@ -418,6 +432,8 @@ Reglas que sigues:
           if (over) return;
           // Built now, not at the click, so a choice made while connecting counts.
           socket.send(JSON.stringify(buildSessionUpdate({ gender, lang })));
+          // The agent greets in the language the site is set to right now.
+          socket.send(JSON.stringify(greetingMessage(lang)));
           waiting.splice(0).forEach(send);
           ready();
         };
@@ -548,7 +564,13 @@ Reglas que sigues:
       if (code === lang) return; // The homepage announces each change twice.
       lang = code;
       renderLabels();
-      updateCall();
+      if (!call) return;
+      // Mid-call: new instructions and transcription hint now, then say the greeting in the new language.
+      // While still connecting, the socket sends both when it opens, in the language chosen by then.
+      if (status !== 'connecting') {
+        call.send(buildSessionUpdate({ gender, lang }));
+        call.send(switchedMessage(lang));
+      }
     }
 
     launcher.addEventListener('click', () => toggle());
@@ -599,7 +621,7 @@ Reglas que sigues:
   }
 
   return {
-    VOICES, DEFAULT_GENDER, STORAGE_KEY, WS_URL, RATE, COPY, INSTRUCTIONS,
+    VOICES, DEFAULT_GENDER, STORAGE_KEY, WS_URL, RATE, COPY, INSTRUCTIONS, GREETING, SWITCHED, LANGUAGE_HINT, greetingFor, greetingMessage, switchedMessage,
     normalizeLang, normalizeGender, voiceFor, buildSessionUpdate, textMessage, composerMode, localReply, resample, encodePcm16, decodePcm16, mount,
   };
 });

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { ENROLL_FEE, programBill } from "./billing";
 import { DEFAULT_LINKS, emptyDraft, seedStudents } from "./data";
 import { money, programPaid, remainingOf } from "./format";
+import { currentLang, translator } from "./lang";
 import { draftReady } from "./recommend";
 import type { CopySource, IntakeDraft, Payment, Student, UsageKind } from "./types";
 
@@ -205,12 +206,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       addPayment: (id, amount) => {
         const current = state.students.find((student) => student.id === id);
-        if (!current) return "That student is not in this preview.";
+        const t = translator(currentLang());
+        if (!current) return t("That student is not in this preview.", "Ese estudiante no está en esta vista previa.", "Esse aluno não está nesta prévia.");
         const left = remainingOf(current.payments);
-        if (left <= 0) return "Our $1,000,000 share cap is already reached.";
+        if (left <= 0) return t("Our $1,000,000 share cap is already reached.", "Ya se alcanzó nuestro tope de $1,000,000.", "Nosso teto de $1,000,000 já foi atingido.");
         const dollars = Math.round(amount);
-        if (!Number.isFinite(dollars) || dollars < 1) return "Enter at least $1.";
-        if (dollars > left) return `Room left under the cap is ${money(left)}.`;
+        if (!Number.isFinite(dollars) || dollars < 1) return t("Enter at least $1.", "Ingresa al menos $1.", "Digite pelo menos $1.");
+        if (dollars > left) return t(`Room left under the cap is ${money(left)}.`, `El margen que queda bajo el tope es de ${money(left)}.`, `A margem que resta até o teto é de ${money(left)}.`);
         const payment: Payment = {
           id: crypto.randomUUID(),
           at: new Date().toISOString(),
@@ -231,9 +233,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       recordProgramBill: (id) => {
         const current = state.students.find((student) => student.id === id);
-        if (!current) return "That student is not in this preview.";
+        const t = translator(currentLang());
+        if (!current) return t("That student is not in this preview.", "Ese estudiante no está en esta vista previa.", "Esse aluno não está nesta prévia.");
         const due = programBill(current.monthlyProfit, remainingOf(current.payments));
-        if (due < 1) return "Our $1,000,000 share cap is already reached, so there is no program payment.";
+        if (due < 1)
+          return t(
+            "Our $1,000,000 share cap is already reached, so there is no program payment.",
+            "Ya se alcanzó nuestro tope de $1,000,000, así que no hay pago del programa.",
+            "Nosso teto de $1,000,000 já foi atingido, então não há pagamento do programa.",
+          );
         const payment: Payment = {
           id: crypto.randomUUID(),
           at: new Date().toISOString(),

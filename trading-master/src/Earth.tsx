@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useT } from "./lang";
 import {
   EARTH_IDS,
   createEarthState,
@@ -312,6 +313,7 @@ async function mountGlobe(canvas: HTMLCanvasElement, input: HTMLElement) {
 }
 
 export function Earth() {
+  const t = useT();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
 
@@ -350,7 +352,7 @@ export function Earth() {
   return (
     <div className="earth-float">
       <canvas ref={canvasRef} />
-      <div ref={inputRef} className="earth-hit" role="application" tabIndex={0} aria-label="Interactive Earth: drag to rotate" />
+      <div ref={inputRef} className="earth-hit" role="application" tabIndex={0} aria-label={t("Interactive Earth: drag to rotate", "Tierra interactiva: arrastra para girarla", "Terra interativa: arraste para girar")} />
     </div>
   );
 }

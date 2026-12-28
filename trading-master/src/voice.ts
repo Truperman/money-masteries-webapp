@@ -11,6 +11,7 @@
  * No API key is stored in this file. A missing endpoint falls back to the browser, the way Genie does.
  */
 
+import { currentLang, localeFor, translator, type Lang } from "./lang";
 import { speechText } from "./speechText";
 
 export type SpeakVia = "browser" | "money-masteries";
@@ -30,8 +31,31 @@ function readEnv(key: "VITE_MM_SPEAK_URL" | "VITE_MM_VOICE_ID" | "VITE_MM_ASK_AI
   return typeof value === "string" ? value.trim() : "";
 }
 
-export function voiceBackendLabel(): string {
-  return readEnv("VITE_MM_SPEAK_URL") ? "Money Masteries voice" : "Browser voice · demo";
+export function voiceBackendLabel(lang: Lang = currentLang()): string {
+  const t = translator(lang);
+  return readEnv("VITE_MM_SPEAK_URL")
+    ? t("Money Masteries voice", "Voz de Money Masteries", "Voz da Money Masteries")
+    : t("Browser voice · demo", "Voz del navegador · demo", "Voz do navegador · demo");
+}
+
+/** Speech settings for a language: the recognizer/utterance locale and the funnel-speak `lang`. */
+export function speechLangFor(lang: Lang): { locale: string; remote: Lang } {
+  return { locale: localeFor(lang), remote: lang };
+}
+
+type VoiceLike = { lang: string; name: string; localService?: boolean; default?: boolean };
+
+/** Best installed voice for a locale: exact match first (es-MX), then the language (any es-*). */
+export function pickVoice<V extends VoiceLike>(voices: readonly V[], locale: string): V | null {
+  const want = locale.toLowerCase();
+  const base = want.split("-")[0];
+  const norm = (voice: V) => voice.lang.toLowerCase().replace("_", "-");
+  return (
+    voices.find((voice) => norm(voice) === want) ??
+    (base === "es" ? voices.find((voice) => /^es-(us|419|la)/.test(norm(voice))) : undefined) ??
+    voices.find((voice) => norm(voice).split("-")[0] === base) ??
+    null
+  );
 }
 
 export function askAiConfigured(): boolean {
@@ -49,19 +73,20 @@ export function estimateSpeechSeconds(text: string): number {
   return Math.min(12, Math.max(1.4, words / 2.5));
 }
 
-export async function speak(text: string, onLevel?: LevelFn): Promise<SpeakResult> {
+export async function speak(text: string, onLevel?: LevelFn, lang: Lang = currentLang()): Promise<SpeakResult> {
   stopSpeaking();
-  const spoken = speechText(text);
+  const { locale, remote: remoteLang } = speechLangFor(lang);
+  const spoken = speechText(text, lang);
   const seconds = estimateSpeechSeconds(spoken);
   const remote = readEnv("VITE_MM_SPEAK_URL");
   if (remote) {
     try {
-      return await speakRemote(spoken, remote, seconds, onLevel);
+      return await speakRemote(spoken, remote, seconds, remoteLang, onLevel);
     } catch {
       /* Genie falls through to the browser voice when funnel-speak is down. */
     }
   }
-  return speakBrowser(spoken, seconds, onLevel);
+  return speakBrowser(spoken, seconds, locale, onLevel);
 }
 
 export type ListenSession = {
@@ -73,7 +98,7 @@ export function speechRecognitionAvailable(): boolean {
   return Boolean(recognitionCtor());
 }
 
-export function listenOnce(onLevel?: LevelFn): ListenSession {
+export function listenOnce(onLevel?: LevelFn, lang: Lang = currentLang()): ListenSession {
   const Ctor = recognitionCtor();
   let cancel = () => {};
   const done = new Promise<string>((resolve, reject) => {
@@ -99,7 +124,7 @@ export function listenOnce(onLevel?: LevelFn): ListenSession {
       else resolve(transcript ?? "");
     };
     cancel = () => finish(new Error("aborted"));
-    rec.lang = "en-US";
+    rec.lang = speechLangFor(lang).locale;
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
@@ -148,7 +173,7 @@ export async function askMoneyMasteries(prompt: string, masterId = "trading-mast
   return data;
 }
 
-function speakBrowser(text: string, seconds: number, onLevel?: LevelFn): Promise<SpeakResult> {
+function speakBrowser(text: string, seconds: number, locale: string, onLevel?: LevelFn): Promise<SpeakResult> {
   return new Promise((resolve) => {
     if (typeof window === "undefined" || !window.speechSynthesis) {
       resolve({ seconds, via: "browser", cancelled: true });
@@ -171,7 +196,9 @@ function speakBrowser(text: string, seconds: number, onLevel?: LevelFn): Promise
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 0.98;
     utterance.pitch = 0.94;
-    utterance.lang = "en-US";
+    utterance.lang = locale;
+    const voice = pickVoice(window.speechSynthesis.getVoices?.() ?? [], locale);
+    if (voice) utterance.voice = voice;
     utterance.onboundary = () => {
       spike = 1;
     };
@@ -190,9 +217,9 @@ function speakBrowser(text: string, seconds: number, onLevel?: LevelFn): Promise
   });
 }
 
-async function speakRemote(text: string, url: string, seconds: number, onLevel?: LevelFn): Promise<SpeakResult> {
+async function speakRemote(text: string, url: string, seconds: number, lang: Lang, onLevel?: LevelFn): Promise<SpeakResult> {
   const voice = readEnv("VITE_MM_VOICE_ID");
-  const body: { text: string; lang: string; voice?: string } = { text: text.slice(0, 700), lang: "en" };
+  const body: { text: string; lang: string; voice?: string } = { text: text.slice(0, 700), lang };
   if (voice) body.voice = voice;
   const response = await fetch(url, {
     method: "POST",

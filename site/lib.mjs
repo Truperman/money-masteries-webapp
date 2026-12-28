@@ -25,7 +25,7 @@ export const academyLink = (cls, text) => `<a class="${cls}" href="${ACADEMY}" t
 const join = () => t('Join Free', 'Únete gratis', 'Entrar grátis');
 
 export const AGENTS = [
-  { id: 'trading', href: '/trading-master/', name: () => t('Trading Mastery', 'Trading Mastery', 'Trading Mastery'), line: () => t('Setup, bot and trading desk', 'Configuración, bot y mesa de trading', 'Configuração, robô e mesa de trading') },
+  { id: 'trading', href: '/trading-master/', name: () => t('Trading Mastery', 'Trading Mastery', 'Trading Mastery'), line: () => t('Setup, bot and trading desk', "Configuración, bot y mesa de comercio bursátil", "Configuração, robô e mesa de comércio no mercado") },
   { id: 'commerce', href: '/agents/commerce', name: () => t('Ecommerce Mastery', 'Ecommerce Mastery', 'Ecommerce Mastery'), line: () => t('Products, numbers and content', 'Productos, números y contenido', 'Produtos, números e conteúdo') },
   { id: 'rei', href: '/agents/rei', name: () => t('REAL ESTATE MASTERY', 'REAL ESTATE MASTERY', 'REAL ESTATE MASTERY'), line: () => t('Land, deals and investor packages', 'Terrenos, negocios y paquetes para inversionistas', 'Terrenos, negócios e pacotes para investidores') },
 ];
@@ -97,6 +97,7 @@ ${header(id)}
 ${body.trim()}
 </main>
 ${footer(foot)}
+<script src="/assets/revamp/translate.js"></script>
 <script src="/assets/revamp/i18n.js"></script>
 ${scripts.map((src) => `<script src="${src}"></script>\n`).join('')}<script src="/assets/revamp/grok-voice-bubble.js"></script>
 <script src="/assets/revamp/site.js"></script>
@@ -118,9 +119,9 @@ export function offerTimer() {
 
 /* The terms of the $17 membership, worded once for every page that sells it. */
 export const offerTerms = {
-  niches: () => t('Unlocks all three niches and their tools: Real Estate, Ecommerce and Trading', 'Desbloquea los tres nichos y sus herramientas: Bienes Raíces, Ecommerce y Trading', 'Libera os três nichos e suas ferramentas: Imóveis, E-commerce e Trading'),
+  niches: () => t('Unlocks all three niches and their tools: Real Estate, Ecommerce and Trading', "Desbloquea los tres nichos y sus herramientas: Bienes Raíces, Comercio electrónico y Comercio bursátil", "Libera os três nichos e suas ferramentas: Imóveis, Comércio eletrônico e Comércio no mercado"),
   usage: () => t('Tool and AI usage in every niche is billed separately and live', 'El uso de herramientas y de IA en todos los nichos se cobra aparte y en vivo', 'O uso de ferramentas e de IA em todos os nichos é cobrado à parte e em tempo real'),
-  bot: () => t('Trading Bot: billed for usage only during the first 30 days. Starting 30 days after activation, an additional monthly custom charge applies, based on the terms you agreed to', 'Bot de trading: solo se cobra el uso durante los primeros 30 días. A partir de los 30 días de la activación, se suma un cargo mensual personalizado según los términos que acordaste', 'Robô de trading: só o uso é cobrado nos primeiros 30 dias. A partir de 30 dias após a ativação, soma-se uma cobrança mensal personalizada conforme os termos que você aceitou'),
+  bot: () => t('Trading Bot: billed for usage only during the first 30 days. Starting 30 days after activation, an additional monthly custom charge applies, based on the terms you agreed to', "Bot de comercio bursátil: solo se cobra el uso durante los primeros 30 días. A partir de los 30 días de la activación, se suma un cargo mensual personalizado según los términos que acordaste", "Robô de comércio no mercado: só o uso é cobrado nos primeiros 30 dias. A partir de 30 dias após a ativação, soma-se uma cobrança mensal personalizada conforme os termos que você aceitou"),
   after: () => t('After February 28, 2027, new memberships return to $50/month and $100/month. Existing $17/month members keep their $17/month rate.', 'Después del 28 de febrero de 2027, las membresías nuevas vuelven a $50/mes y $100/mes. Los miembros que ya pagan $17/mes conservan su tarifa de $17/mes.', 'Depois de 28 de fevereiro de 2027, as novas assinaturas voltam a $50/mês e $100/mês. Quem já paga $17/mês mantém a tarifa de $17/mês.'),
 };
 const startAllAccess = () => t('Start All-Access', 'Empezar All-Access', 'Começar All-Access');
@@ -166,7 +167,7 @@ ${offerTimer()}
 <ul>
 <li>${t('All lessons and courses', 'Todas las lecciones y cursos', 'Todas as aulas e cursos')}</li>
 <li>${t('Community and live sessions', 'Comunidad y sesiones en vivo', 'Comunidade e sessões ao vivo')}</li>
-<li>${t('Coaching from the Dr. Gainz AI Coach', 'Asesoría del Coach de IA Dr. Gainz', 'Orientação do Coach de IA Dr. Gainz')}</li>
+<li>${t('Coaching from the Dr. Gainz AI Coach', "Asesoría del asistente de IA Dr. Gainz", "Orientação do assistente de IA Dr. Gainz")}</li>
 </ul>
 <a class="pc-btn" href="/?join=1" data-rv-auth="signup">${join()}</a>
 </article>
@@ -175,7 +176,7 @@ ${offerTimer()}
 <p class="pc-price">${price(offer.POST_TIMER_PLANS.pro)}<span>${mo()}</span></p>
 ${later()}
 <ul>
-<li>${t('Tools for one niche you choose: Real Estate, Trading or Ecommerce', 'Herramientas para un nicho que tú eliges: Bienes Raíces, Trading o Ecommerce', 'Ferramentas para um nicho que você escolhe: Imóveis, Trading ou E-commerce')}</li>
+<li>${t('Tools for one niche you choose: Real Estate, Trading or Ecommerce', "Herramientas para un nicho que tú eliges: Bienes Raíces, Comercio bursátil o Comercio electrónico", "Ferramentas para um nicho que você escolhe: Imóveis, Comércio no mercado ou Comércio eletrônico")}</li>
 <li>${t('30% direct membership commissions', '30% de comisión directa por membresías', '30% de comissão direta por assinaturas')}</li>
 <li>${t('Usage billed separately', 'El uso se cobra aparte', 'O uso é cobrado à parte')}</li>
 </ul>
@@ -186,7 +187,7 @@ ${later()}
 <p class="pc-price">${price(offer.POST_TIMER_PLANS.elite)}<span>${mo()}</span></p>
 ${later()}
 <ul>
-<li>${t('Tools for all 3 niches, plus Business Automation', 'Herramientas para los 3 nichos, más Business Automation', 'Ferramentas para os 3 nichos, mais Business Automation')}</li>
+<li>${t('Tools for all 3 niches, plus Business Automation', "Herramientas para los 3 nichos, más Automatización de negocios", "Ferramentas para os 3 nichos, mais Automação de negócios")}</li>
 <li>${t('50% direct membership commissions', '50% de comisión directa por membresías', '50% de comissão direta por assinaturas')}</li>
 <li>${t('Usage billed separately', 'El uso se cobra aparte', 'O uso é cobrado à parte')}</li>
 </ul>
@@ -197,5 +198,5 @@ ${later()}
 
 export const copyTradingTerms = () => `<p>${t(
   'Copy trading with Trading Mastery costs the higher of $17 or 30% of that month’s copy-trading profit. Money Masteries’ share stops at $1,000,000 per student. The $10,000,000 figure is your own goal, not a promise. Trading can lose money, and results are not guaranteed.',
-  'El copy trading con Trading Mastery cuesta lo que sea mayor: $17 o el 30% de la ganancia de copy trading de ese mes. La parte de Money Masteries se detiene en $1,000,000 por estudiante. La cifra de $10,000,000 es tu propia meta, no una promesa. El trading puede perder dinero y los resultados no están garantizados.',
-  'O copy trading com o Trading Mastery custa o que for maior: $17 ou 30% do lucro de copy trading daquele mês. A parte da Money Masteries para em $1,000,000 por aluno. O valor de $10,000,000 é a sua própria meta, não uma promessa. O trading pode dar prejuízo e os resultados não são garantidos.')}</p>`;
+  "La copia de operaciones con Trading Mastery cuesta lo que sea mayor: $17 o el 30% de la ganancia de copia de operaciones de ese mes. La parte de Money Masteries se detiene en $1,000,000 por estudiante. La cifra de $10,000,000 es tu propia meta, no una promesa. El comercio bursátil puede perder dinero y los resultados no están garantizados.",
+  "A cópia de operações com o Trading Mastery custa o que for maior: $17 ou 30% do lucro de cópia de operações daquele mês. A parte da Money Masteries para em $1,000,000 por aluno. O valor de $10,000,000 é a sua própria meta, não uma promessa. O comércio no mercado pode dar prejuízo e os resultados não são garantidos.")}</p>`;

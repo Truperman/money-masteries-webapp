@@ -53,19 +53,19 @@ export function SetupCoach({ order, heading = true }: { order?: SetupPathId[]; h
     <section className="coach" aria-labelledby={`${id}-title`} data-setup-coach="">
       {heading ? (
         <header className="coach-intro">
-          <p className="kicker">{t("AI Setup Coach", "Coach de configuración con IA", "Coach de configuração com IA")}</p>
-          <h2 id={`${id}-title`}>{t("Set up your trading accounts, one step at a time.", "Configura tus cuentas de trading, paso a paso.", "Configure suas contas de trading, passo a passo.")}</h2>
+          <p className="kicker">{t("AI Setup Coach", "Asesor de configuración con IA", "Orientador de configuração com IA")}</p>
+          <h2 id={`${id}-title`}>{t("Set up your trading accounts, one step at a time.", "Configura tus cuentas de comercio bursátil, paso a paso.", "Configure suas contas de comércio no mercado, passo a passo.")}</h2>
           <p className="lede narrow">
             {t(
               "Choose a path. The coach walks you through the account setup, answers the usual questions, and gives you the official Money Masteries partner link for that platform.",
-              "Elige una ruta. El coach te guía en la apertura de la cuenta, responde las dudas comunes y te da el enlace oficial de socio de Money Masteries para esa plataforma.",
-              "Escolha um caminho. O coach guia você na abertura da conta, responde as dúvidas comuns e entrega o link oficial de parceiro da Money Masteries para essa plataforma.",
+              "Elige una ruta. El asesor te guía en la apertura de la cuenta, responde las dudas comunes y te da el enlace oficial de socio de Money Masteries para esa plataforma.",
+              "Escolha um caminho. O orientador guia você na abertura da conta, responde as dúvidas comuns e entrega o link oficial de parceiro da Money Masteries para essa plataforma.",
             )}
           </p>
         </header>
       ) : (
         <h2 className="sr-only" id={`${id}-title`}>
-          {t("AI Setup Coach", "Coach de configuración con IA", "Coach de configuração com IA")}
+          {t("AI Setup Coach", "Asesor de configuración con IA", "Orientador de configuração com IA")}
         </h2>
       )}
 
@@ -84,7 +84,7 @@ export function SetupCoach({ order, heading = true }: { order?: SetupPathId[]; h
           <div className="coach-head">
             <span className="coach-orb" aria-hidden="true" />
             <div>
-              <strong>{t("AI Setup Coach", "Coach de configuración con IA", "Coach de configuração com IA")}</strong>
+              <strong>{t("AI Setup Coach", "Asesor de configuración con IA", "Orientador de configuração com IA")}</strong>
               <span>
                 {pick(path.name, lang)} · {finished}/{path.steps.length} {t("done", "listos", "prontos")}
               </span>
@@ -147,7 +147,7 @@ export function SetupCoach({ order, heading = true }: { order?: SetupPathId[]; h
             </button>
           </div>
 
-          <p className="coach-ask-label">{t("Ask the coach", "Pregúntale al coach", "Pergunte ao coach")}</p>
+          <p className="coach-ask-label">{t("Ask the coach", "Pregúntale al asesor", "Pergunte ao orientador")}</p>
           <div className="coach-chips">
             {questionsFor(pathId).map((question) => (
               <button type="button" key={question.id} className="chip" aria-expanded={asked === question.id} data-question={question.id} onClick={() => setAsked(asked === question.id ? null : question.id)}>
@@ -173,7 +173,7 @@ export function SetupCoach({ order, heading = true }: { order?: SetupPathId[]; h
             ))}
           </ul>
           <p className="coach-rule" data-copy-rule="">
-            <strong>{t("Copy-trading rule", "Regla de copy trading", "Regra de copy trading")}</strong>
+            <strong>{t("Copy-trading rule", "Regla de copia de operaciones", "Regra de cópia de operações")}</strong>
             {pick(PROP_COPY_RULE, lang)}
           </p>
           <Disclosure compact />

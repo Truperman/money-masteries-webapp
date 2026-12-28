@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { affiliateDisclosure } from "./affiliateLinks";
 import { QUOTES } from "./data";
-import { useLang, useT } from "./lang";
+import { translator, useLang, useT, type Lang } from "./lang";
 import type { CopySource } from "./types";
 
 export function Mark() {
@@ -29,10 +29,11 @@ export function Mark() {
 }
 
 export function Ticker() {
+  const t = useT();
   const loop = [...QUOTES, ...QUOTES];
   return (
     <div className="ticker-wrap">
-      <p className="ticker-label">Sample prices · not live</p>
+      <p className="ticker-label">{t("Sample prices · not live", "Precios de muestra · no son en vivo", "Preços de amostra · não são ao vivo")}</p>
       <div className="ticker" aria-hidden="true">
         <div className="ticker-track">
           {loop.map(([symbol, price, change], index) => (
@@ -50,6 +51,7 @@ export function Ticker() {
 
 export function EquityChart({ values, tone = "up" }: { values: number[]; tone?: "up" | "down" | "idle" }) {
   const gradientId = useId();
+  const t = useT();
   const width = 640;
   const height = 220;
   const pad = 12;
@@ -68,7 +70,7 @@ export function EquityChart({ values, tone = "up" }: { values: number[]; tone?: 
   const stroke = tone === "down" ? "#FF6B81" : tone === "idle" ? "#8EA0B8" : "#2E7BFF";
 
   return (
-    <svg className="chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Illustrative equity curve">
+    <svg className="chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={t("Illustrative equity curve", "Curva de capital ilustrativa", "Curva de patrimônio ilustrativa")}>
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={stroke} stopOpacity={tone === "idle" ? "0.12" : "0.38"} />
@@ -126,13 +128,14 @@ export function SourceToggle({
   onChange: (source: CopySource) => void;
   label: string;
 }) {
+  const t = useT();
   return (
     <div className="toggle" role="group" aria-label={label}>
       <button type="button" aria-pressed={value === "bot"} onClick={() => onChange("bot")}>
         Bot
       </button>
       <button type="button" aria-pressed={value === "manual"} onClick={() => onChange("manual")}>
-        Manual
+        {t("Manual", "Manual", "Manual")}
       </button>
     </div>
   );
@@ -142,6 +145,7 @@ export function SampleBanner({ children }: { children: React.ReactNode }) {
   return <p className="sample-banner">{children}</p>;
 }
 
-export function sourceName(source: CopySource): string {
-  return source === "bot" ? "David's bot" : "David manual";
+export function sourceName(source: CopySource, lang: Lang = "en"): string {
+  const t = translator(lang);
+  return source === "bot" ? t("David's bot", "Bot de David", "Robô do David") : t("David manual", "Manual de David", "Manual do David");
 }

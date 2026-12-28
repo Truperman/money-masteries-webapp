@@ -5,7 +5,7 @@ export function useStageNames(): Record<StageId, string> {
   const t = useT();
   return {
     setup: t("Your setup", "Tu configuración", "Sua configuração"),
-    bot: t("Your trading bot", "Tu bot de trading", "Seu robô de trading"),
+    bot: t("Your trading bot", "Tu bot de comercio bursátil", "Seu robô de comércio no mercado"),
     master: t("Master Control Center", "Centro de Control Maestro", "Central de Controle Mestre"),
   };
 }
@@ -28,11 +28,6 @@ export function StageBar({ current }: { current: StageId }) {
           </li>
         ))}
       </ol>
-      {lang === "en" ? null : (
-        <p className="fine">
-          {t("", "La configuración guiada está en inglés por ahora.", "A configuração guiada está em inglês por enquanto.")}
-        </p>
-      )}
     </div>
   );
 }

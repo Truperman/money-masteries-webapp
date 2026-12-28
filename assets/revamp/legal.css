@@ -5,3 +5,7 @@
 .lg h2{font-size:1.6rem;margin-bottom:14px}
 .lg article{margin-top:50px;padding-top:34px;border-top:1px solid #cbc7ba}
 .lg a{color:inherit}
+/* Each policy is printed in English, Spanish and Portuguese; the page language picks one. */
+.lg-policy:not([lang="en"]){display:none}
+html[lang="es"] .lg-policy[lang="en"],html[lang="pt"] .lg-policy[lang="en"]{display:none}
+html[lang="es"] .lg-policy[lang="es"],html[lang="pt"] .lg-policy[lang="pt"]{display:block}
