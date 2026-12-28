@@ -59,8 +59,8 @@ const MM_AFFILIATE_CONFIG = {
   /* FTC 16 CFR Part 255: clear, close to the link, in the reader's language. */
   const DISCLOSURE = Object.freeze({
     en: 'Affiliate disclosure: Money Masteries may earn a commission if you open an account through our partner links, at no extra cost to you. We only link to partners we use in our setup guides. This is not financial, investment or trading advice.',
-    es: 'Aviso de afiliados: Money Masteries puede ganar una comisión si abres una cuenta con nuestros enlaces de socio, sin costo extra para ti. Solo enlazamos socios que usamos en nuestras guías de configuración. Esto no es asesoría financiera, de inversión ni de trading.',
-    pt: 'Aviso de afiliados: a Money Masteries pode ganhar uma comissão se você abrir uma conta pelos nossos links de parceiro, sem custo extra para você. Só indicamos parceiros que usamos nos nossos guias de configuração. Isto não é consultoria financeira, de investimento nem de trading.',
+    es: 'Aviso de afiliados: Money Masteries puede ganar una comisión si abres una cuenta con nuestros enlaces de socio, sin costo extra para ti. Solo enlazamos socios que usamos en nuestras guías de configuración. Esto no es asesoría financiera, de inversión ni de comercio bursátil.',
+    pt: 'Aviso de afiliados: a Money Masteries pode ganhar uma comissão se você abrir uma conta pelos nossos links de parceiro, sem custo extra para você. Só indicamos parceiros que usamos nos nossos guias de configuração. Isto não é consultoria financeira, de investimento nem de comércio no mercado.',
   });
   const PENDING = Object.freeze({
     en: 'Official Money Masteries partner link — activating shortly',

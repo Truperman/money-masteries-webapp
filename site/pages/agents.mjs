@@ -59,7 +59,7 @@ ${slider('cmAds', t('Ads or creator commission', 'Anuncios o comisión de creado
 
 <section class="cm-status"><h2>${t('What it does now, and what comes next', 'Qué hace ahora y qué sigue', 'O que faz agora e o que vem depois')}</h2>
 <div class="cm-cols"><div class="cm-now"><h3>${today()}</h3><ul>
-<li><b>${t('AI Launch Studio', 'AI Launch Studio', 'AI Launch Studio')}</b> <span>${t('Drafts a brand, a storefront, product copy and a launch kit.', 'Prepara una marca, una tienda, textos de producto y un kit de lanzamiento.', 'Prepara uma marca, uma loja, textos de produto e um kit de lançamento.')}</span></li>
+<li><b>${t('AI Launch Studio', "Estudio de lanzamiento con IA", "Estúdio de lançamento com IA")}</b> <span>${t('Drafts a brand, a storefront, product copy and a launch kit.', 'Prepara una marca, una tienda, textos de producto y un kit de lanzamiento.', 'Prepara uma marca, uma loja, textos de produto e um kit de lançamento.')}</span></li>
 <li><b>${t('Experiment log', 'Registro de pruebas', 'Registro de testes')}</b> <span>${t('Compare hooks, clicks, conversion and margin side by side.', 'Compara ganchos, clics, conversión y margen lado a lado.', 'Compare ganchos, cliques, conversão e margem lado a lado.')}</span></li>
 <li><b>${t('My Store', 'Mi tienda', 'Minha loja')}</b> <span>${t('A simple storefront for your own products.', 'Una tienda sencilla para tus propios productos.', 'Uma loja simples para os seus próprios produtos.')}</span></li>
 <li><b>${t('Shopify CSV export', 'Exportación CSV para Shopify', 'Exportação CSV para Shopify')}</b> <span>${t('Take your product list with you.', 'Llévate tu lista de productos.', 'Leve sua lista de produtos com você.')}</span></li></ul>

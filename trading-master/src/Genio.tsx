@@ -18,10 +18,11 @@ function BrandAddress() {
 
 export function CftcNotice() {
   const t = useT();
+  const label = t(CFTC_LABEL, "REGLA 4.41 DE LA CFTC", "REGRA 4.41 DA CFTC");
   return (
-    <aside className="cftc" aria-label={CFTC_LABEL}>
+    <aside className="cftc" aria-label={label}>
       <p>
-        <b>{CFTC_LABEL}</b> – {t(CFTC_NOTICE.en, CFTC_NOTICE.es, CFTC_NOTICE.pt)}
+        <b>{label}</b> – {t(CFTC_NOTICE.en, CFTC_NOTICE.es, CFTC_NOTICE.pt)}
       </p>
     </aside>
   );
@@ -39,9 +40,9 @@ export function GenioSection() {
           </p>
           <p className="lede">
             {t(
-              "A scalper for CME Micro Futures (MNQ / MES). It reads order flow and Auction Market Theory (AMT) with Level 2 DOM data, and manages exits with dynamic runners.",
-              "Un scalper para CME Micro Futures (MNQ / MES). Lee el flujo de órdenes y la teoría de subasta del mercado (AMT) con datos de Level 2 DOM, y gestiona las salidas con runners dinámicos.",
-              "Um scalper para CME Micro Futures (MNQ / MES). Ele lê o fluxo de ordens e a teoria do leilão de mercado (AMT) com dados de Level 2 DOM, e gerencia as saídas com runners dinâmicos.",
+              "A scalper for CME Micro Futures (MNQ / MES). It reads order flow and Auction Market Theory (AMT) with profundidad del mercado de nivel 2 (DOM) data, and manages exits with dynamic runners.",
+              "Un operador de movimientos cortos para CME Micro Futures (MNQ / MES). Lee el flujo de órdenes y la teoría de subasta del mercado (AMT) con datos de profundidad del mercado de nivel 2 (DOM), y gestiona las salidas con posiciones restantes dinámicas.",
+              "Um scalper para CME Micro Futures (MNQ / MES). Ele lê o fluxo de ordens e a teoria do leilão de mercado (AMT) com dados de profundidad del mercado de nivel 2 (DOM), e gerencia as saídas com posições restantes dinâmicas.",
             )}
           </p>
         </div>

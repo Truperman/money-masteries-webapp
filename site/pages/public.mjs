@@ -1,28 +1,29 @@
+import { LEGAL_I18N, LEGAL_NOTE } from '../legal-i18n.mjs';
 import { t, chip, page, pricingCards, offerTerms, copyTradingTerms, CONTACT, OFFER_SCRIPT } from '../lib.mjs';
 
 const join = () => t('Join Free', 'Únete gratis', 'Entrar grátis');
 
 /* ── Academy (/academy): notebook, yellow and ink ─────────────────────────────── */
 const courses = [
-  { key: 'stocks', tone: 'a', name: () => t('Day Trading', 'Day Trading', 'Day Trading'), chapters: [
-    ['Why Day Trading Works', 'Por Qué Funciona el Day Trading', 'Por Que o Day Trading Funciona'],
+  { key: 'stocks', tone: 'a', name: () => t('Day Trading', "Operaciones intradía", "Operações intradiárias"), chapters: [
+    ['Why Day Trading Works', "Por Qué Funcionan las operaciones intradía", "Por Que as Operações Intradiárias Funcionam"],
     ['Activate Your Broker Accounts', 'Activa Tus Cuentas de Bróker', 'Ative Suas Contas de Corretora'],
     ['TradingView, Charts & Indicators', 'TradingView, Gráficos e Indicadores', 'TradingView, Gráficos e Indicadores'],
     ['Support, Resistance & Volume', 'Soporte, Resistencia y Volumen', 'Suporte, Resistência e Volume'],
-    ['Your First Strategy: The Pullback', 'Tu Primera Estrategia: El Pullback', 'Sua Primeira Estratégia: O Pullback'],
+    ['Your First Strategy: The Pullback', "Tu Primera Estrategia: El Retroceso", 'Sua Primeira Estratégia: O Pullback'],
     ['Risk Management', 'Gestión de Riesgo', 'Gestão de Risco'],
-    ['The Trading Plan & Journal', 'El Plan de Trading y el Diario', 'O Plano de Trading e o Diário'],
+    ['The Trading Plan & Journal', "El Plan de Comercio bursátil y el Diario", "O Plano de Comércio no mercado e o Diário"],
     ['Going Live, Small & Steady', 'En Vivo, Pequeño y Constante', 'Ao Vivo, Pequeno e Constante'],
-    ['Prop Firm Funding', 'Fondeo con Firmas de Trading', 'Financiamento com Mesas Proprietárias']] },
-  { key: 'wholesale', tone: 'b', name: () => t('Real Estate Wholesaling', 'Wholesaling de Bienes Raíces', 'Wholesaling de Imóveis'), chapters: [
-    ['What Wholesaling Really Is', 'Qué Es Realmente el Wholesaling', 'O Que É Realmente o Wholesaling'],
+    ['Prop Firm Funding', "Fondeo con Firmas de Comercio bursátil", 'Financiamento com Mesas Proprietárias']] },
+  { key: 'wholesale', tone: 'b', name: () => t('Real Estate Wholesaling', "Cesión de contratos inmobiliarios", "Cessão de contratos imobiliários"), chapters: [
+    ['What Wholesaling Really Is', "Qué Es Realmente la cesión de contratos", "O Que É Realmente a cessão de contratos"],
     ['Learn the MAO Formula', 'Aprende la Fórmula MAO', 'Aprenda a Fórmula MAO'],
     ['Find Your First Motivated Seller', 'Encuentra Tu Primer Vendedor Motivado', 'Encontre Seu Primeiro Vendedor Motivado'],
     ['Contacting Sellers Without Fear', 'Contacta Vendedores Sin Miedo', 'Contate Vendedores Sem Medo'],
     ['Lock It Under Contract', 'Asegúralo Bajo Contrato', 'Garanta Sob Contrato'],
     ['Build Your Cash Buyers List', 'Construye Tu Lista de Compradores', 'Monte Sua Lista de Compradores'],
     ['Assign and Close', 'Asigna y Cierra', 'Ceda e Feche']] },
-  { key: 'dropshipping', tone: 'c', name: () => t('E-Commerce', 'E-Commerce', 'E-commerce'), chapters: [
+  { key: 'dropshipping', tone: 'c', name: () => t('E-Commerce', "Comercio electrónico", "Comércio eletrônico"), chapters: [
     ['Start Your Shopify Store', 'Lanza Tu Tienda Shopify', 'Lance Sua Loja Shopify'],
     ['Set Up Your First Product', 'Configura Tu Primer Producto', 'Configure Seu Primeiro Produto'],
     ['Store Design That Converts', 'Diseño Que Convierte', 'Design de Loja Que Converte'],
@@ -41,10 +42,10 @@ const courses = [
 const academy = () => page({
   id: 'academy', path: '/academy', css: 'academy', theme: '#ffd84d', scheme: 'light',
   title: ['Academy | Money Masteries', 'Academia | Money Masteries', 'Academia | Money Masteries'],
-  desc: ['Every Money Masteries course is free: day trading, real estate wholesaling, e-commerce and the Affiliate Fast Track.', 'Todos los cursos de Money Masteries son gratis: day trading, wholesaling de bienes raíces, e-commerce y la Ruta Rápida de Afiliados.', 'Todos os cursos da Money Masteries são grátis: day trading, wholesaling de imóveis, e-commerce e a Trilha Rápida de Afiliados.'],
+  desc: ['Every Money Masteries course is free: day trading, real estate wholesaling, e-commerce and the Affiliate Fast Track.', "Todos los cursos de Money Masteries son gratis: operaciones intradía, cesión de contratos inmobiliarios, comercio electrónico y la Ruta Rápida de Afiliados.", "Todos os cursos da Money Masteries são grátis: operações intradiárias, cessão de contratos imobiliários, comércio eletrônico e a Trilha Rápida de Afiliados."],
   body: `<section class="ac-hero"><div>
 <h1>${t('Every lesson is free. All of them.', 'Todas las lecciones son gratis. Todas.', 'Todas as aulas são grátis. Todas.')}</h1>
-<p>${t('Four courses, 28 short chapters, and a coach who answers in English, Spanish or Portuguese. You need a free account, not a card.', 'Cuatro cursos, 28 capítulos cortos y un coach que responde en inglés, español o portugués. Necesitas una cuenta gratis, no una tarjeta.', 'Quatro cursos, 28 capítulos curtos e um coach que responde em inglês, espanhol ou português. Você precisa de uma conta grátis, não de um cartão.')}</p>
+<p>${t('Four courses, 28 short chapters, and a coach who answers in English, Spanish or Portuguese. You need a free account, not a card.', "Cuatro cursos, 28 capítulos cortos y un asesor que responde en inglés, español o portugués. Necesitas una cuenta gratis, no una tarjeta.", "Quatro cursos, 28 capítulos curtos e um orientador que responde em inglês, espanhol ou português. Você precisa de uma conta grátis, não de um cartão.")}</p>
 <a class="ac-btn" href="/?join=1">${t('Start learning free', 'Empieza a aprender gratis', 'Comece a aprender grátis')}</a></div>
 <div class="ac-card-stack" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 260 180"><path d="M20 140h220" stroke="#14213d" stroke-width="3"/><path d="m20 120 46-32 38 18 52-52 34 20 50-46" fill="none" stroke="#e5484d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="156" cy="54" r="9" fill="#ffd84d" stroke="#14213d" stroke-width="3"/><path d="M150 40c-8-18 12-30 24-20" fill="none" stroke="#14213d" stroke-width="2.5" stroke-linecap="round"/></svg></div>
 </section>
@@ -56,8 +57,8 @@ ${courses.map((c, i) => `<details class="ac-course ac-${c.tone}"${i === 0 ? ' op
 <section class="ac-gate">
 <div><h2>${t('You unlock a chapter by doing something', 'Desbloqueas un capítulo haciendo algo', 'Você libera um capítulo fazendo algo')}</h2>
 <p>${t('Each chapter ends with one action: mark a chart, run a deal formula, write a product page. Finish it and the next chapter opens. Paying never opens a chapter.', 'Cada capítulo termina con una acción: marcar un gráfico, calcular un negocio, escribir una página de producto. Complétala y se abre el siguiente. Pagar nunca abre un capítulo.', 'Cada capítulo termina com uma ação: marcar um gráfico, calcular um negócio, escrever uma página de produto. Conclua e o próximo se abre. Pagar nunca abre um capítulo.')}</p></div>
-<div><h2>${t('Stuck? Ask the Dr. Gainz AI Coach', '¿Te trabaste? Pregúntale al Coach de IA Dr. Gainz', 'Travou? Pergunte ao Coach de IA Dr. Gainz')}</h2>
-<p>${t('Coaching is free too. It is an AI coach, so check important facts and speak to a licensed professional before you put money at risk.', 'La asesoría también es gratis. Es un coach de IA, así que verifica los datos importantes y habla con un profesional con licencia antes de arriesgar dinero.', 'A orientação também é grátis. É um coach de IA, então confira os dados importantes e fale com um profissional licenciado antes de arriscar dinheiro.')}</p></div>
+<div><h2>${t('Stuck? Ask the Dr. Gainz AI Coach', "¿Te trabaste? Pregúntale al Asesor de IA Dr. Gainz", "Travou? Pergunte ao Orientador de IA Dr. Gainz")}</h2>
+<p>${t('Coaching is free too. It is an AI coach, so check important facts and speak to a licensed professional before you put money at risk.', "La asesoría también es gratis. Es un asesor de IA, así que verifica los datos importantes y habla con un profesional con licencia antes de arriesgar dinero.", "A orientação também é grátis. É um orientador de IA, então confira os dados importantes e fale com um profissional licenciado antes de arriscar dinheiro.")}</p></div>
 </section>
 <section class="ac-end"><h2>${t('Want help doing the work?', '¿Quieres ayuda con el trabajo?', 'Quer ajuda com o trabalho?')}</h2>
 <p>${t('That is what the paid AI agents are for. The lessons stay free either way.', 'Para eso están los agentes de IA de pago. Las lecciones siguen siendo gratis en cualquier caso.', 'Para isso existem os agentes de IA pagos. As aulas continuam grátis de qualquer forma.')}</p>
@@ -104,15 +105,15 @@ const pricing = () => page({
 ${[
     [t('Lessons, community and coaching', 'Lecciones, comunidad y asesoría', 'Aulas, comunidade e orientação'), 1, 1, 1, 1],
     [t('AI agent workspaces', 'Espacios de los agentes de IA', 'Espaços dos agentes de IA'), 0, 3, 'one', 3],
-    [t('Business Automation', 'Business Automation', 'Business Automation'), 0, 1, 0, 1],
-    [t('Creative Studio', 'Creative Studio', 'Creative Studio'), 0, 1, 1, 1],
+    [t('Business Automation', "Automatización de negocios", "Automação de negócios"), 0, 1, 0, 1],
+    [t('Creative Studio', "Estudio creativo", "Estúdio criativo"), 0, 1, 1, 1],
   ].map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map((c) => `<td>${c === 1 ? t('Yes', 'Sí', 'Sim') : c === 3 ? t('All three', 'Los tres', 'Os três') : c === 'one' ? t('One niche', 'Un nicho', 'Um nicho') : `<span class="pr-no">${t('No', 'No', 'Não')}</span>`}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table></div></section>
 <section class="pr-notes">
 <div><h2>${t('When the $17 offer ends', 'Cuando termine la oferta de $17', 'Quando a oferta de $17 terminar')}</h2><p>${t('You can join at $17 a month until 11:59 PM Mountain Time on February 28, 2027.', 'Puedes unirte por $17 al mes hasta las 11:59 PM, hora de la Montaña (EE. UU.), del 28 de febrero de 2027.', 'Você pode entrar por $17 por mês até 23h59, horário das Montanhas (EUA), de 28 de fevereiro de 2027.')} <span>${offerTerms.after()}</span></p></div>
-<div><h2>${t('Trading Bot billing', 'Cobro del bot de trading', 'Cobrança do robô de trading')}</h2><p>${t('For the first 30 days after you activate the Trading Bot, you pay for usage only. Starting 30 days after activation, an additional monthly custom charge applies. The amount follows the terms agreed with you, and it is charged at most once a month.', 'Durante los primeros 30 días después de activar el bot de trading, solo pagas el uso. A partir de los 30 días de la activación, se suma un cargo mensual personalizado. El monto sigue los términos acordados contigo y se cobra como máximo una vez al mes.', 'Nos primeiros 30 dias após ativar o robô de trading, você paga só o uso. A partir de 30 dias após a ativação, soma-se uma cobrança mensal personalizada. O valor segue os termos combinados com você e é cobrado no máximo uma vez por mês.')}</p></div>
+<div><h2>${t('Trading Bot billing', "Cobro del bot de comercio bursátil", "Cobrança do robô de comércio no mercado")}</h2><p>${t('For the first 30 days after you activate the Trading Bot, you pay for usage only. Starting 30 days after activation, an additional monthly custom charge applies. The amount follows the terms agreed with you, and it is charged at most once a month.', "Durante los primeros 30 días después de activar el bot de comercio bursátil, solo pagas el uso. A partir de los 30 días de la activación, se suma un cargo mensual personalizado. El monto sigue los términos acordados contigo y se cobra como máximo una vez al mes.", "Nos primeiros 30 dias após ativar o robô de comércio no mercado, você paga só o uso. A partir de 30 dias após a ativação, soma-se uma cobrança mensal personalizada. O valor segue os termos combinados com você e é cobrado no máximo uma vez por mês.")}</p></div>
 <div><h2>${t('How usage works', 'Cómo funciona el uso', 'Como funciona o uso')}</h2><p>${t('AI usage is billed separately based on what you use. Lessons, calculators and course playback are never metered.', 'El uso de IA se cobra aparte según lo que uses. Las lecciones, calculadoras y videos de los cursos nunca se miden.', 'O uso de IA é cobrado à parte conforme o que você usar. Aulas, calculadoras e vídeos dos cursos nunca são medidos.')}</p></div>
-<div><h2>${t('Copy trading', 'Copy trading', 'Copy trading')}</h2>${copyTradingTerms()}</div>
+<div><h2>${t('Copy trading', "Copia de operaciones", "Cópia de operações")}</h2>${copyTradingTerms()}</div>
 <div><h2>${t('Cancelling', 'Cancelar', 'Cancelamento')}</h2><p>${t('Cancel any time to stop future billing. You keep paid access until the end of the month you paid for, and free access after that.', 'Cancela cuando quieras para detener cobros futuros. Conservas el acceso de pago hasta el final del mes pagado, y después el acceso gratis.', 'Cancele quando quiser para parar cobranças futuras. Você mantém o acesso pago até o fim do mês pago e o acesso grátis depois disso.')}</p></div>
 </section>`,
 });
@@ -123,8 +124,8 @@ const legal = (policies) => page({
   title: ['Legal | Money Masteries', 'Legal | Money Masteries', 'Jurídico | Money Masteries'],
   desc: ['Terms, Refund Policy, Earnings Disclaimer and Disclaimer for Money Masteries.', 'Términos, Política de reembolso, Aviso sobre ingresos y Aviso legal de Money Masteries.', 'Termos, Política de reembolso, Aviso sobre ganhos e Aviso legal da Money Masteries.'],
   body: `<section class="lg"><h1>${t('Policies', 'Políticas', 'Políticas')}</h1>
-<p>${t('These policies are published in English.', 'Estas políticas se publican en inglés.', 'Estas políticas são publicadas em inglês.')}</p>
-${Object.entries(policies).map(([id, p]) => `<article id="${id}" class="notranslate" lang="en"><h2>${p.t}</h2>${p.h.replaceAll(CONTACT, `<a href="mailto:${CONTACT}">${CONTACT}</a>`)}</article>`).join('\n')}</section>`,
+<p>${t('These policies are published in English.', LEGAL_NOTE.es, LEGAL_NOTE.pt)}</p>
+${Object.entries(policies).map(([id, p]) => `<article id="${id}">${[['en', p], ['es', LEGAL_I18N.es[id]], ['pt', LEGAL_I18N.pt[id]]].filter(([, v]) => v).map(([code, v]) => `<div class="lg-policy notranslate" lang="${code}"><h2>${v.t}</h2>${v.h.replaceAll(CONTACT, `<a href="mailto:${CONTACT}">${CONTACT}</a>`)}</div>`).join('')}</article>`).join('\n')}</section>`,
 });
 
 export default { academy, community, pricing, legal };

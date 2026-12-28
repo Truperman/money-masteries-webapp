@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useT } from "./lang";
 
 type Quote = {
   symbol: string;
@@ -53,6 +54,7 @@ function TapeRow({ quotes, flash, id }: { quotes: Quote[]; flash: number; id: st
 }
 
 export function FloorEnergy() {
+  const t = useT();
   const [quotes, setQuotes] = useState(SEEDS);
   const [flash, setFlash] = useState(0);
   const [reduced, setReduced] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -98,7 +100,7 @@ export function FloorEnergy() {
             </svg>
             <span className="session-dot" />
           </span>
-          Sample session. Not a live market.
+          {t("Sample session. Not a live market.", "Sesión de muestra. No es un mercado en vivo.", "Sessão de amostra. Não é um mercado ao vivo.")}
         </p>
         <div className="tape-viewport" aria-hidden="true">
           <div className="tape-track">

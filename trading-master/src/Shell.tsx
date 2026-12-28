@@ -56,7 +56,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
             <nav className="desk-bar-links" aria-label={PRODUCT_NAME}>
               <Link to="/#method">{t("How it works", "Cómo funciona", "Como funciona")}</Link>
-              <Link to="/#pricing">{t("Trading terms", "Términos de trading", "Termos de trading")}</Link>
+              <Link to="/#pricing">{t("Trading terms", "Términos de comercio bursátil", "Termos de comércio no mercado")}</Link>
               <NavLink to="/dashboard">{t("Desk", "Mesa", "Mesa")}</NavLink>
             </nav>
             <Link to={desk} className="desk-bar-go">
@@ -69,8 +69,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      {/* The landing page follows the language switch. The guided setup and desk are English only. */}
-      <main id="content" className="page-enter" key={location.pathname} lang={location.pathname === "/" ? undefined : "en"}>
+      <main id="content" className="page-enter" key={location.pathname} lang={lang}>
         {children}
       </main>
       <footer className="footer">
@@ -86,7 +85,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </p>
           </div>
           <nav className="foot-links" aria-label={t("Footer", "Pie de página", "Rodapé")}>
-            <Link to="/terms">{t("Risk and trading terms", "Riesgo y términos de trading", "Risco e termos de trading")}</Link>
+            <Link to="/terms">{t("Risk and trading terms", "Riesgo y términos de comercio bursátil", "Risco e termos de comércio no mercado")}</Link>
             <a href="/legal#terms">{t("Terms", "Términos", "Termos")}</a>
             <a href="/legal#refund">{t("Refund Policy", "Política de reembolso", "Política de reembolso")}</a>
             <a href="/legal#earnings">{t("Earnings Disclaimer", "Aviso sobre ingresos", "Aviso sobre ganhos")}</a>
@@ -105,8 +104,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <p className="disclaimer">
             {t(
               "Trading crypto, futures, and leveraged products can wipe out everything you deposit. Nothing in Trading Mastery is financial, investment, legal, or trading advice, and nothing here is an offer to manage your account. Sample prices, sample students, and sample P&L are fictional. Money Masteries may earn affiliate commissions on venue links. The $10,000,000 figure is a goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results. Our share of copy-trading profit is capped at $1,000,000.",
-              "Operar cripto, futuros y productos apalancados puede hacerte perder todo lo que deposites. Nada en Trading Mastery es asesoría financiera, de inversión, legal ni de trading, ni una oferta para administrar tu cuenta. Los precios, estudiantes y resultados de muestra son ficticios. Money Masteries puede ganar comisiones de afiliado por los enlaces a plataformas. La cifra de $10,000,000 es una meta, no una promesa. El trading implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros. Nuestra parte de la ganancia de copy trading tiene un tope de $1,000,000.",
-              "Operar cripto, futuros e produtos alavancados pode fazer você perder tudo o que depositar. Nada no Trading Mastery é consultoria financeira, de investimento, jurídica ou de trading, nem uma oferta para administrar sua conta. Preços, alunos e resultados de amostra são fictícios. A Money Masteries pode ganhar comissões de afiliado pelos links das plataformas. O valor de $10,000,000 é uma meta, não uma promessa. O trading envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros. Nossa parte do lucro de copy trading tem teto de $1,000,000.",
+              "Operar cripto, futuros y productos apalancados puede hacerte perder todo lo que deposites. Nada en Trading Mastery es asesoría financiera, de inversión, legal ni de comercio bursátil, ni una oferta para administrar tu cuenta. Los precios, estudiantes y resultados de muestra son ficticios. Money Masteries puede ganar comisiones de afiliado por los enlaces a plataformas. La cifra de $10,000,000 es una meta, no una promesa. El comercio bursátil implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros. Nuestra parte de la ganancia de copia de operaciones tiene un tope de $1,000,000.",
+              "Operar cripto, futuros e produtos alavancados pode fazer você perder tudo o que depositar. Nada no Trading Mastery é consultoria financeira, de investimento, jurídica ou de comércio no mercado, nem uma oferta para administrar sua conta. Preços, alunos e resultados de amostra são fictícios. A Money Masteries pode ganhar comissões de afiliado pelos links das plataformas. O valor de $10,000,000 é uma meta, não uma promessa. O comércio no mercado envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros. Nossa parte do lucro de cópia de operações tem teto de $1,000,000.",
             )}
           </p>
           {/* The landing page already shows this notice beside the Genio section. */}

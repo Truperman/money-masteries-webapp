@@ -8,8 +8,8 @@ import { useTitle } from "../useTitle";
 
 /** /setup: the AI-guided account setup walkthrough, open to everyone. */
 export function Setup() {
-  useTitle("AI Setup Coach");
   const t = useT();
+  useTitle(t("AI Setup Coach", "Asesor de configuración con IA", "Orientador de configuração com IA"));
   const { state } = useStore();
   const { student, sample } = useSubject();
   const answers = student?.intakeComplete ? student : state.draft;

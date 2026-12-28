@@ -12,7 +12,12 @@ export function langFrom(cookie: string): Lang {
 }
 
 function read(): Lang {
-  return langFrom(document.cookie);
+  return typeof document === "undefined" ? "en" : langFrom(document.cookie);
+}
+
+/** The language right now, for code outside React (voice, store messages). */
+export function currentLang(): Lang {
+  return read();
 }
 
 export function setLang(lang: Lang): void {
@@ -33,8 +38,17 @@ export function useLang(): Lang {
 
 export type Translate = (en: string, es: string, pt: string) => string;
 
+/** Pure version of useT, for modules outside React. */
+export function translator(lang: Lang): Translate {
+  return (en, es, pt) => (lang === "es" ? es : lang === "pt" ? pt : en);
+}
+
 /** Every call carries all three languages, so a string cannot ship without its translations. */
 export function useT(): Translate {
-  const lang = useLang();
-  return (en, es, pt) => (lang === "es" ? es : lang === "pt" ? pt : en);
+  return translator(useLang());
+}
+
+/** BCP 47 locale for speech and display formatting. */
+export function localeFor(lang: Lang): "en-US" | "es-MX" | "pt-BR" {
+  return lang === "es" ? "es-MX" : lang === "pt" ? "pt-BR" : "en-US";
 }

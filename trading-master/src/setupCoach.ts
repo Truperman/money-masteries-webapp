@@ -31,18 +31,18 @@ export const PARTNER_NAMES: Record<TradingAffiliateKey, string> = {
 };
 
 export const PARTNER_ROLES: Record<TradingAffiliateKey, Tri> = {
-  tradovate: ["Futures broker — copy-trading path", "Bróker de futuros — ruta de copy trading", "Corretora de futuros — caminho do copy trading"],
+  tradovate: ["Futures broker — copy-trading path", "Bróker de futuros — ruta de copia de operaciones", "Corretora de futuros — caminho do cópia de operações"],
   ninjatrader: ["Futures brokerage & platform", "Bróker y plataforma de futuros", "Corretora e plataforma de futuros"],
   kraken: ["Crypto exchange", "Exchange de cripto", "Exchange de cripto"],
   ibkr: ["Multi-asset global brokerage", "Bróker global multiactivo", "Corretora global multiativos"],
-  tradeify: ["Lightning Instant Funding — 90% profit split, EOD drawdown", "Lightning Instant Funding — 90% de reparto de ganancias, drawdown EOD", "Lightning Instant Funding — 90% de divisão de lucro, drawdown EOD"],
+  tradeify: ["Lightning Instant Funding — 90% profit split, EOD drawdown", "Lightning Instant Funding — 90% de reparto de ganancias, pérdida máxima al cierre del día", "Lightning Instant Funding — 90% de divisão de lucro, pérdida máxima al cierre del día"],
 };
 
 /** The compliance line shown next to every prop-firm button and on the coach. */
 export const PROP_COPY_RULE: Tri = [
   "Tradeify and other prop firms are for trading your own funded account. They do not allow copying another person's trades or feed. Tradovate is the broker path for copy trading.",
-  "Tradeify y las demás firmas de fondeo son para operar tu propia cuenta fondeada. No permiten copiar las operaciones ni la señal de otra persona. Tradovate es la ruta de bróker para copy trading.",
-  "A Tradeify e as outras mesas proprietárias são para operar a sua própria conta financiada. Elas não permitem copiar as operações nem o sinal de outra pessoa. A Tradovate é o caminho de corretora para o copy trading.",
+  "Tradeify y las demás firmas de fondeo son para operar tu propia cuenta fondeada. No permiten copiar las operaciones ni la señal de otra persona. Tradovate es la ruta de bróker para copia de operaciones.",
+  "A Tradeify e as outras mesas proprietárias são para operar a sua própria conta financiada. Elas não permitem copiar as operações nem o sinal de outra pessoa. A Tradovate é o caminho de corretora para a cópia de operações.",
 ];
 
 const PARTNER_LINK_QA: CoachQuestion[] = [
@@ -79,8 +79,8 @@ export const SETUP_PATHS: SetupPath[] = [
         title: ["Pick Tradovate or NinjaTrader", "Elige Tradovate o NinjaTrader", "Escolha Tradovate ou NinjaTrader"],
         detail: [
           "Tradovate is the broker path for copy trading. NinjaTrader adds its desktop charts and order tools. Both are futures accounts in your own name.",
-          "Tradovate es la ruta de bróker para copy trading. NinjaTrader suma sus gráficos y herramientas de órdenes de escritorio. Ambas son cuentas de futuros a tu nombre.",
-          "A Tradovate é o caminho de corretora para o copy trading. A NinjaTrader acrescenta gráficos e ferramentas de ordens no desktop. As duas são contas de futuros no seu nome.",
+          "Tradovate es la ruta de bróker para copia de operaciones. NinjaTrader suma sus gráficos y herramientas de órdenes de escritorio. Ambas son cuentas de futuros a tu nombre.",
+          "A Tradovate é o caminho de corretora para a cópia de operações. A NinjaTrader acrescenta gráficos e ferramentas de ordens no desktop. As duas são contas de futuros no seu nome.",
         ],
       },
       {
@@ -117,8 +117,8 @@ export const SETUP_PATHS: SetupPath[] = [
         title: ["Fund only what you can afford to lose", "Fondea solo lo que puedes permitirte perder", "Deposite só o que você pode perder"],
         detail: [
           "Futures use leverage, and losses can be larger than you planned. Copy trading is optional, and you can stop it at any time.",
-          "Los futuros usan apalancamiento y las pérdidas pueden ser mayores de lo planeado. El copy trading es opcional y puedes detenerlo cuando quieras.",
-          "Futuros usam alavancagem e as perdas podem ser maiores do que o planejado. O copy trading é opcional e você pode parar quando quiser.",
+          "Los futuros usan apalancamiento y las pérdidas pueden ser mayores de lo planeado. La copia de operaciones es opcional y puedes detenerlo cuando quieras.",
+          "Futuros usam alavancagem e as perdas podem ser maiores do que o planejado. A cópia de operações é opcional e você pode parar quando quiser.",
         ],
       },
     ],
@@ -128,8 +128,8 @@ export const SETUP_PATHS: SetupPath[] = [
         q: ["Can I copy trades here?", "¿Puedo copiar operaciones aquí?", "Posso copiar operações aqui?"],
         a: [
           "Yes. Your own Tradovate account is the broker path for copy trading in Trading Mastery. You choose the size and you can stop at any time.",
-          "Sí. Tu propia cuenta de Tradovate es la ruta de bróker para copy trading en Trading Mastery. Tú eliges el tamaño y puedes detenerlo cuando quieras.",
-          "Sim. Sua própria conta na Tradovate é o caminho de corretora para o copy trading no Trading Mastery. Você escolhe o tamanho e pode parar quando quiser.",
+          "Sí. Tu propia cuenta de Tradovate es la ruta de bróker para copia de operaciones en Trading Mastery. Tú eliges el tamaño y puedes detenerlo cuando quieras.",
+          "Sim. Sua própria conta na Tradovate é o caminho de corretora para a cópia de operações no Trading Mastery. Você escolhe o tamanho e pode parar quando quiser.",
         ],
       },
       {
@@ -146,7 +146,7 @@ export const SETUP_PATHS: SetupPath[] = [
   {
     id: "crypto",
     name: ["Crypto", "Cripto", "Cripto"],
-    tagline: ["Kraken spot account", "Cuenta spot en Kraken", "Conta spot na Kraken"],
+    tagline: ["Kraken spot account", "Cuenta al contado en Kraken", "Conta à vista na Kraken"],
     partners: ["kraken"],
     copyTrading: true,
     steps: [
@@ -165,8 +165,8 @@ export const SETUP_PATHS: SetupPath[] = [
         title: ["Verify your identity", "Verifica tu identidad", "Verifique sua identidade"],
         detail: [
           "Finish Kraken's identity check. Funding and trading open after it.",
-          "Completa la verificación de identidad de Kraken. Después se habilitan los depósitos y el trading.",
-          "Conclua a verificação de identidade da Kraken. Depósitos e trading liberam depois disso.",
+          "Completa la verificación de identidad de Kraken. Después se habilitan los depósitos y el comercio bursátil.",
+          "Conclua a verificação de identidade da Kraken. Depósitos e comércio no mercado liberam depois disso.",
         ],
       },
       {
@@ -180,11 +180,11 @@ export const SETUP_PATHS: SetupPath[] = [
       },
       {
         id: "cry-start",
-        title: ["Start small, spot only", "Empieza en pequeño, solo spot", "Comece pequeno, só spot"],
+        title: ["Start small, spot only", "Empieza en pequeño, solo al contado", "Comece pequeno, só à vista"],
         detail: [
           "This path is spot crypto. Skip margin and futures prompts while you learn.",
-          "Esta ruta es cripto spot. Omite las opciones de margen y futuros mientras aprendes.",
-          "Este caminho é cripto spot. Ignore opções de margem e futuros enquanto aprende.",
+          "Esta ruta es cripto al contado. Omite las opciones de margen y futuros mientras aprendes.",
+          "Este caminho é cripto à vista. Ignore opções de margem e futuros enquanto aprende.",
         ],
       },
     ],
@@ -212,7 +212,7 @@ export const SETUP_PATHS: SetupPath[] = [
   {
     id: "multi",
     name: ["Multi-Asset Global Broker", "Bróker global multiactivo", "Corretora global multiativos"],
-    tagline: ["Interactive Brokers (IBKR): stocks, options, futures, forex", "Interactive Brokers (IBKR): acciones, opciones, futuros, forex", "Interactive Brokers (IBKR): ações, opções, futuros, forex"],
+    tagline: ["Interactive Brokers (IBKR): stocks, options, futures, forex", "Interactive Brokers (IBKR): acciones, opciones, futuros, divisas", "Interactive Brokers (IBKR): ações, opções, futuros, câmbio"],
     partners: ["ibkr"],
     copyTrading: false,
     steps: [
@@ -231,8 +231,8 @@ export const SETUP_PATHS: SetupPath[] = [
         title: ["Pick your markets", "Elige tus mercados", "Escolha seus mercados"],
         detail: [
           "Ask only for the permissions you will use: stocks, options, futures or forex. You can add more later.",
-          "Pide solo los permisos que usarás: acciones, opciones, futuros o forex. Puedes agregar más después.",
-          "Peça só as permissões que vai usar: ações, opções, futuros ou forex. Dá para adicionar mais depois.",
+          "Pide solo los permisos que usarás: acciones, opciones, futuros o divisas. Puedes agregar más después.",
+          "Peça só as permissões que vai usar: ações, opções, futuros ou câmbio. Dá para adicionar mais depois.",
         ],
       },
       {
@@ -260,8 +260,8 @@ export const SETUP_PATHS: SetupPath[] = [
         q: ["Why Interactive Brokers?", "¿Por qué Interactive Brokers?", "Por que a Interactive Brokers?"],
         a: [
           "One account for stocks, options, futures and forex, open to residents of many countries.",
-          "Una sola cuenta para acciones, opciones, futuros y forex, abierta a residentes de muchos países.",
-          "Uma só conta para ações, opções, futuros e forex, aberta a residentes de muitos países.",
+          "Una sola cuenta para acciones, opciones, futuros y divisas, abierta a residentes de muchos países.",
+          "Uma só conta para ações, opções, futuros e câmbio, aberta a residentes de muitos países.",
         ],
       },
       {
@@ -278,7 +278,7 @@ export const SETUP_PATHS: SetupPath[] = [
   {
     id: "prop",
     name: ["Instant-Funding Prop Account", "Cuenta de fondeo instantáneo", "Conta de financiamento instantâneo"],
-    tagline: ["Tradeify Lightning — 90% split, EOD drawdown", "Tradeify Lightning — 90% de reparto, drawdown EOD", "Tradeify Lightning — 90% de divisão, drawdown EOD"],
+    tagline: ["Tradeify Lightning — 90% split, EOD drawdown", "Tradeify Lightning — 90% de reparto, pérdida máxima al cierre del día", "Tradeify Lightning — 90% de divisão, pérdida máxima al cierre del día"],
     partners: ["tradeify"],
     copyTrading: false,
     steps: [
@@ -303,7 +303,7 @@ export const SETUP_PATHS: SetupPath[] = [
       },
       {
         id: "prop-eod",
-        title: ["Plan around the EOD drawdown", "Planifica según el drawdown EOD", "Planeje em torno do drawdown EOD"],
+        title: ["Plan around the EOD drawdown", "Planifica según el pérdida máxima al cierre del día", "Planeje em torno do pérdida máxima al cierre del día"],
         detail: [
           "The loss limit follows your end-of-day balance. Set a daily stop well inside it.",
           "El límite de pérdida sigue tu saldo al cierre del día. Fija un stop diario muy por dentro de él.",
@@ -322,8 +322,8 @@ export const SETUP_PATHS: SetupPath[] = [
         q: ["Can I copy David's trades on Tradeify?", "¿Puedo copiar las operaciones de David en Tradeify?", "Posso copiar as operações do David na Tradeify?"],
         a: [
           "No. Tradeify, like other prop firms, is for trading your own funded account, and copying another person's trades or feed is not allowed. For copy trading, use the Tradovate broker path.",
-          "No. Tradeify, como las demás firmas de fondeo, es para operar tu propia cuenta fondeada, y no se permite copiar las operaciones ni la señal de otra persona. Para copy trading, usa la ruta de bróker con Tradovate.",
-          "Não. A Tradeify, como as outras mesas proprietárias, é para operar a sua própria conta financiada, e não é permitido copiar operações nem o sinal de outra pessoa. Para copy trading, use o caminho de corretora com a Tradovate.",
+          "No. Tradeify, como las demás firmas de fondeo, es para operar tu propia cuenta fondeada, y no se permite copiar las operaciones ni la señal de otra persona. Para copia de operaciones, usa la ruta de bróker con Tradovate.",
+          "Não. A Tradeify, como as outras mesas proprietárias, é para operar a sua própria conta financiada, e não é permitido copiar operações nem o sinal de outra pessoa. Para cópia de operações, use o caminho de corretora com a Tradovate.",
         ],
       },
       {
@@ -337,11 +337,11 @@ export const SETUP_PATHS: SetupPath[] = [
       },
       {
         id: "prop-eod-q",
-        q: ["What is an EOD drawdown?", "¿Qué es un drawdown EOD?", "O que é um drawdown EOD?"],
+        q: ["What is an EOD drawdown?", "¿Qué es un pérdida máxima al cierre del día?", "O que é um pérdida máxima al cierre del día?"],
         a: [
           "Your maximum loss level is updated from your balance at the end of each trading day, not during the day. Closing a day in profit can move it up.",
-          "Tu nivel máximo de pérdida se actualiza con tu saldo al final de cada día de trading, no durante el día. Cerrar el día en ganancia puede subirlo.",
-          "Seu nível máximo de perda é atualizado pelo saldo no fim de cada dia de trading, não durante o dia. Fechar o dia no lucro pode subi-lo.",
+          "Tu nivel máximo de pérdida se actualiza con tu saldo al final de cada día de comercio bursátil, no durante el día. Cerrar el día en ganancia puede subirlo.",
+          "Seu nível máximo de perda é atualizado pelo saldo no fim de cada dia de comércio no mercado, não durante o dia. Fechar o dia no lucro pode subi-lo.",
         ],
       },
     ],

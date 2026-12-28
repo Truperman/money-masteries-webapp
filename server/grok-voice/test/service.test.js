@@ -52,7 +52,7 @@ test('session.update has the exact shape xAI expects', () => {
       instructions: grok.buildAgentInstructions('es'),
       turn_detection: { type: 'server_vad' },
       audio: {
-        input: { format: { type: 'audio/pcm', rate: 24000 }, transcription: { model: 'grok-transcribe' } },
+        input: { format: { type: 'audio/pcm', rate: 24000 }, transcription: { model: 'grok-transcribe', language_hint: 'es-MX' } },
         output: { format: { type: 'audio/pcm', rate: 24000 } },
       },
     },

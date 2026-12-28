@@ -1,12 +1,15 @@
 import { Link, Navigate } from "react-router-dom";
 import { Disclosure, SampleBanner } from "../components";
+import { useLang, useT } from "../lang";
 import { answersFromStudent, buildPlan, checklistFor } from "../recommend";
 import { useStore } from "../store";
 import { useSubject, withSample } from "../subject";
 import { useTitle } from "../useTitle";
 
 export function Checklist() {
-  useTitle("Setup");
+  const t = useT();
+  const lang = useLang();
+  useTitle(t("Setup", "Configuración", "Configuração"));
   const { state, toggleCheck } = useStore();
   const { student, sample, preview } = useSubject();
 
@@ -14,19 +17,31 @@ export function Checklist() {
     return <Navigate to={state.youId ? "/onboarding" : "/checkout"} replace />;
   }
 
-  const plan = buildPlan(answersFromStudent(student));
-  const items = checklistFor(plan, student.copySource);
+  const plan = buildPlan(answersFromStudent(student), lang);
+  const items = checklistFor(plan, student.copySource, lang);
   const done = items.filter((item) => student.checklist[item.id]).length;
 
   return (
     <div className="wrap page">
-      {preview ? <SampleBanner>Fictional sample checklist for {student.name}. Checks stay in this browser.</SampleBanner> : null}
+      {preview ? <SampleBanner>
+          {t(
+            `Fictional sample checklist for ${student.name}. Checks stay in this browser.`,
+            `Lista de muestra ficticia de ${student.name}. Las marcas se quedan en este navegador.`,
+            `Lista de amostra fictícia de ${student.name}. As marcações ficam neste navegador.`,
+          )}
+        </SampleBanner> : null}
       <header className="page-head">
         <p className="kicker">
-          Setup · {done} of {items.length}
+          {t(`Setup · ${done} of ${items.length}`, `Configuración · ${done} de ${items.length}`, `Configuração · ${done} de ${items.length}`)}
         </p>
-        <h1>Do these in order.</h1>
-        <p className="lede narrow">The list follows {plan.routeLabel.toLowerCase()}. Checking a box only marks it here. It does not open an account or place a trade.</p>
+        <h1>{t("Do these in order.", "Hazlos en orden.", "Faça na ordem.")}</h1>
+        <p className="lede narrow">
+          {t(
+            `The list follows ${plan.routeLabel.toLowerCase()}. Checking a box only marks it here. It does not open an account or place a trade.`,
+            `La lista sigue la ruta ${plan.routeLabel}. Marcar una casilla solo la marca aquí. No abre una cuenta ni hace una operación.`,
+            `A lista segue a rota ${plan.routeLabel}. Marcar uma caixa só marca aqui. Não abre conta nem faz uma operação.`,
+          )}
+        </p>
       </header>
       <div className="progress-track fat" aria-hidden="true">
         <span style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} />
@@ -50,13 +65,13 @@ export function Checklist() {
       </ol>
       <div className="closing left">
         <Link className="btn btn-primary btn-lg" to={withSample("/dashboard", sample)}>
-          Go to the desk
+          {t("Go to the desk", "Ir a la mesa", "Ir para a mesa")}
         </Link>
         <Link className="btn btn-ghost btn-lg" to={withSample("/setup", sample)}>
-          Open the AI Setup Coach
+          {t("Open the AI Setup Coach", "Abrir el asesor de configuración con IA", "Abrir o orientador de configuração com IA")}
         </Link>
         <Link className="text-link" to={withSample("/recommendation", sample)}>
-          Back to the route
+          {t("Back to the route", "Volver a la ruta", "Voltar para a rota")}
         </Link>
       </div>
     </div>

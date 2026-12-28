@@ -4,34 +4,15 @@
   const home = document.getElementById('landingScreen');
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const tables = window.MM_REVAMP_I18N || { es: {}, pt: {} };
+  const engine = window.MMTranslate;
   let lang = 'en';
-  const tr = (text) => (lang === 'en' ? text : tables[lang]?.[text] ?? text);
+  const tr = (text) => (lang === 'en' ? text : engine ? engine.translate(text, lang) : tables[lang]?.[text] ?? text);
   window.rvTranslate = tr;
 
   /* ── Language ─────────────────────────────────────────────────────────
-     index.html has its own translator for text (mmSetLang). The public pages
-     use the one below. Both read and write the same `mmlang` cookie. */
-  const original = new WeakMap();
-  function translateText(root) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const parent = node.parentElement;
-      if (!node.nodeValue.trim() || !parent || parent.closest('script,style,.notranslate,.site-lang-btn')) continue;
-      if (!original.has(node)) original.set(node, node.nodeValue);
-      const source = original.get(node), key = source.trim();
-      node.nodeValue = source.replace(key, () => tr(key));
-    }
-  }
-  function translateAttributes() {
-    for (const el of $$('[data-rv-head],.rv-foot,.rv-page main,.hm')) {
-      for (const item of [el, ...$$('[aria-label]', el)]) {
-        const value = item.getAttribute('aria-label');
-        if (!value || item.closest('.notranslate,.site-lang-btn')) continue;
-        item.dataset.rvLabel ??= value;
-        item.setAttribute('aria-label', tr(item.dataset.rvLabel));
-      }
-    }
-  }
+     Both index.html (mmSetLang) and the public pages translate with /assets/revamp/translate.js:
+     text, aria-label, title, alt, placeholder, and text that scripts write later.
+     Both read and write the same `mmlang` cookie. */
   const headSource = { title: document.title, meta: $$('meta[name=description],meta[property="og:title"],meta[property="og:description"]').map((el) => [el, el.content]) };
   function apply(next) {
     lang = tables[next] ? next : 'en';
@@ -39,10 +20,9 @@
     document.title = tr(headSource.title);
     headSource.meta.forEach(([el, value]) => { el.content = tr(value); });
     if (!home) {
-      translateText(document.body);
+      engine?.setLang(lang);
       $$('.site-lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.l === lang));
     }
-    translateAttributes();
     $$('.site-lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === lang)));
     document.dispatchEvent(new CustomEvent('rv:lang', { detail: { lang } }));
   }

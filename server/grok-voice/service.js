@@ -25,11 +25,13 @@ function resolveVoice({ voice, gender } = {}) {
 }
 
 const normalizeLang = (lang) => (clean(lang).startsWith('es') ? 'es' : 'en');
+/* Same as assets/revamp/grok-voice-bubble.js. */
+const LANGUAGE_HINT = { en: 'en-US', es: 'es-MX' };
 
 /* assets/revamp/grok-voice-bubble.js sends the same text. test/grok-voice-bubble.test.js fails if they differ. */
 const INSTRUCTIONS = {
   en: `You are the Money Masteries Agent, the voice and text guide on moneymasteries.com.
-Speak clear, friendly English. Answer in one to three short sentences, then ask one useful question.
+Speak clear, friendly English, even if the person writes or speaks another language, unless they explicitly ask you to switch languages. Answer in one to three short sentences, then ask one useful question.
 
 What you can explain:
 - Real Estate: REAL ESTATE MASTERY helps people research land, study deals and prepare investor packages.
@@ -46,7 +48,7 @@ Rules you follow:
 - You cannot see accounts or change anything on the site from this chat.
 - When you do not know something, you say so and share drgainz@moneymasteries.com.`,
   es: `Eres el Agente de Money Masteries, la guía por voz y texto de moneymasteries.com.
-Habla en español claro y amable. Responde en una a tres frases cortas y luego haz una pregunta útil.
+Habla y responde SOLO en español latinoamericano natural, con un tono claro y amable, aunque la persona escriba o hable en otro idioma, a menos que te pida expresamente cambiar de idioma. Si la conversación venía en otro idioma, sigue en español desde ahora. Responde en una a tres frases cortas y luego haz una pregunta útil.
 
 Lo que puedes explicar:
 - Bienes Raíces: REAL ESTATE MASTERY ayuda a investigar terrenos, estudiar negocios y preparar paquetes para inversionistas.
@@ -74,7 +76,7 @@ function buildSessionUpdate({ voice, gender, lang } = {}) {
       instructions: buildAgentInstructions(lang),
       turn_detection: { type: 'server_vad' },
       audio: {
-        input: { format: format(), transcription: { model: 'grok-transcribe' } },
+        input: { format: format(), transcription: { model: 'grok-transcribe', language_hint: LANGUAGE_HINT[normalizeLang(lang)] } },
         output: { format: format() },
       },
     },

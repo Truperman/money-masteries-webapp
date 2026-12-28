@@ -8,6 +8,7 @@ import {
   spokenFor,
   stageFor,
   stepProgress,
+  studentAiLine,
 } from "./journey";
 
 describe("guided journey", () => {
@@ -43,5 +44,17 @@ describe("guided journey", () => {
     const next = advance(start, { change: "family" });
     expect(next.stepKey).toBe("change");
     expect(stepProgress({ ...next, stepKey: "experience" }).label.startsWith("Step ")).toBe(true);
+  });
+
+  it("speaks and labels the guide in Spanish and Portuguese", () => {
+    const es = spokenFor("welcome", emptyJourney(), "es");
+    expect(es).toMatch(/^Bienvenido a Trading Mastery v\.1\.0 \(Genio\)\./);
+    expect(es).toContain("diez millones de dólares");
+    expect(es).not.toMatch(/Welcome|one thing at a time/);
+    expect(spokenFor("welcome", emptyJourney(), "pt")).toContain("dez milhões de dólares");
+    expect(spokenFor("offer", emptyJourney(), "es")).toContain(studentAiLine("es"));
+    expect(stepProgress(emptyJourney(), "es").label).toBe("Paso 1 de 9");
+    expect(stepProgress(emptyJourney(), "pt").label).toBe("Passo 1 de 9");
+    expect(stepProgress(emptyJourney(), "es").time).toMatch(/^Faltan unos \d+ min$/);
   });
 });

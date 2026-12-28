@@ -65,7 +65,7 @@ export function ControlCenter() {
               <i className={flat ? "no" : "ok"} />
               {flat
                 ? t("Flattened. No open paper position.", "Todo cerrado. No hay posición de práctica abierta.", "Tudo fechado. Nenhuma posição simulada aberta.")
-                : t("Paper position open, stop in place", "Posición de práctica abierta, con stop", "Posição simulada aberta, com stop")}
+                : t("Paper position open, stop in place", "Posición de práctica abierta, con límite de pérdida", "Posição simulada aberta, com limite de perda")}
             </li>
           </ul>
           <p className="fine">
@@ -79,7 +79,7 @@ export function ControlCenter() {
     },
     {
       id: "journal",
-      title: t("Trading Journal", "Diario de trading", "Diário de trading"),
+      title: t("Trading Journal", "Diario de comercio bursátil", "Diário de comércio no mercado"),
       body: (
         <dl className="mc-journal">
           <div>

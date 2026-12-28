@@ -41,8 +41,8 @@ export function Landing() {
           <p className="lede hero-lede">
             {t("Keep the account. A guided desk for crypto and futures: you enroll, the route matches your country, and the login stays yours.", "La cuenta es tuya. Una mesa guiada para cripto y futuros: te inscribes, la ruta se ajusta a tu país y el acceso siempre es tuyo.", "A conta é sua. Uma mesa guiada para cripto e futuros: você se inscreve, a rota segue o seu país e o acesso continua sendo seu.")}
           </p>
-          <p className="goal-hero">{t("Our goal is to help you reach $10,000,000 with copy trading and bots.", "Nuestra meta es ayudarte a llegar a $10,000,000 con copy trading y bots.", "Nossa meta é ajudar você a chegar a $10,000,000 com copy trading e robôs.")}</p>
-          <p className="goal-note">{t("A goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results.", "Una meta, no una promesa. El trading implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros.", "Uma meta, não uma promessa. O trading envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros.")}</p>
+          <p className="goal-hero">{t("Our goal is to help you reach $10,000,000 with copy trading and bots.", "Nuestra meta es ayudarte a llegar a $10,000,000 con copia de operaciones y bots.", "Nossa meta é ajudar você a chegar a $10,000,000 com cópia de operações e robôs.")}</p>
+          <p className="goal-note">{t("A goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results.", "Una meta, no una promesa. El comercio bursátil implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros.", "Uma meta, não uma promessa. O comércio no mercado envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros.")}</p>
           <div className="hero-actions">
             <Link to="/guide" className="btn btn-primary btn-lg cta-celebrate">
               {t("Get started", "Empezar", "Começar")}
@@ -57,7 +57,7 @@ export function Landing() {
       <section className="section" id="setup">
         <div className="wrap">
           <p className="kicker">{t("AI-guided setup", "Configuración guiada con IA", "Configuração guiada com IA")}</p>
-          <h2>{t("Choose your path. The AI Setup Coach walks you through it.", "Elige tu ruta. El coach de configuración con IA te guía.", "Escolha seu caminho. O coach de configuração com IA guia você.")}</h2>
+          <h2>{t("Choose your path. The AI Setup Coach walks you through it.", "Elige tu ruta. El asesor de configuración con IA te guía.", "Escolha seu caminho. O orientador de configuração com IA guia você.")}</h2>
           <div className="coach-preview">
             {SETUP_PATHS.map((path) => (
               <Link key={path.id} className="coach-preview-card glass lift" to="/setup">
@@ -69,7 +69,7 @@ export function Landing() {
           <p className="coach-rule">{pick(PROP_COPY_RULE, lang)}</p>
           <div className="row-actions">
             <Link to="/setup" className="btn btn-primary btn-lg">
-              {t("Start the AI Setup Coach", "Empezar con el coach de configuración", "Começar com o coach de configuração")}
+              {t("Start the AI Setup Coach", "Empezar con el asesor de configuración", "Começar com o orientador de configuração")}
             </Link>
           </div>
         </div>
@@ -96,7 +96,7 @@ export function Landing() {
               <StepIcon name="enroll" />
               <span>{t("Stage 2", "Etapa 2", "Etapa 2")}</span>
               <h3>{stages.bot}</h3>
-              <p>{t("Trading Mastery v.1.0 (Genio) is an order-flow and Auction Market Theory (AMT) scalper for CME Micro Futures (MNQ / MES). It uses Level 2 DOM data and dynamic runners. You connect with a key that cannot withdraw money, and you start on paper.", "Trading Mastery v.1.0 (Genio) es un scalper de flujo de órdenes y teoría de subasta del mercado (AMT) para CME Micro Futures (MNQ / MES). Usa datos de Level 2 DOM y runners dinámicos. Te conectas con una clave que no puede retirar dinero y empiezas en modo práctica.", "Trading Mastery v.1.0 (Genio) é um scalper de fluxo de ordens e teoria do leilão de mercado (AMT) para CME Micro Futures (MNQ / MES). Usa dados de Level 2 DOM e runners dinâmicos. Você conecta com uma chave que não pode sacar dinheiro e começa no simulado.")}</p>
+              <p>{t("Trading Mastery v.1.0 (Genio) is an order-flow and Auction Market Theory (AMT) scalper for CME Micro Futures (MNQ / MES). It uses profundidad del mercado de nivel 2 (DOM) data and dynamic runners. You connect with a key that cannot withdraw money, and you start on paper.", "Trading Mastery v.1.0 (Genio) es un operador de movimientos cortos de flujo de órdenes y teoría de subasta del mercado (AMT) para CME Micro Futures (MNQ / MES). Usa datos de profundidad del mercado de nivel 2 (DOM) y posiciones restantes dinámicas. Te conectas con una clave que no puede retirar dinero y empiezas en modo práctica.", "Trading Mastery v.1.0 (Genio) é um scalper de fluxo de ordens e teoria do leilão de mercado (AMT) para CME Micro Futures (MNQ / MES). Usa dados de profundidad del mercado de nivel 2 (DOM) e posições restantes dinâmicas. Você conecta com uma chave que não pode sacar dinheiro e começa no simulado.")}</p>
               <p className="step-status">{t("Demo / paper-validation mode: completing 40+ live paper/Demo trades before any live capital.", "Modo Demo / validación en simulado: completando más de 40 operaciones en vivo en simulado/Demo antes de usar capital real.", "Modo Demo / validação em simulado: completando mais de 40 operações ao vivo em simulado/Demo antes de usar capital real.")}</p>
               <p className="fine">{t("Connecting is simulated in this preview.", "La conexión es simulada en esta vista previa.", "A conexão é simulada nesta prévia.")}</p>
               <OutLink className="text-link" href={GENIO.funnelUrl}>{t("Start the onboarding funnel", "Empezar el proceso de inicio", "Começar o processo de entrada")}</OutLink>
@@ -139,7 +139,7 @@ export function Landing() {
             <article>
               <p className="cap-tag">{t("In testing", "En pruebas", "Em testes")}</p>
               <h3>{t("Risk controls and kill switch", "Control de riesgo y botón de apagado", "Controle de risco e botão de desligar")}</h3>
-              <p>{t("A hard stop on every entry, a loss limit per trade and per day, and no adding to a losing trade. One button closes everything.", "Un stop fijo en cada entrada, un límite de pérdida por operación y por día, y nunca se suma a una operación perdedora. Un botón cierra todo.", "Um stop fixo em cada entrada, um limite de perda por operação e por dia, e nunca aumenta uma operação perdedora. Um botão fecha tudo.")}</p>
+              <p>{t("A hard stop on every entry, a loss limit per trade and per day, and no adding to a losing trade. One button closes everything.", "Una orden fija de límite de pérdida en cada entrada, un límite de pérdida por operación y por día, y nunca se suma a una operación perdedora. Un botón cierra todo.", "Um stop fixo em cada entrada, um limite de perda por operação e por dia, e nunca aumenta uma operação perdedora. Um botão fecha tudo.")}</p>
             </article>
             <article>
               <p className="cap-tag">{t("In testing", "En pruebas", "Em testes")}</p>
@@ -222,7 +222,7 @@ export function Landing() {
               <p className="price-unit">{t("a month, plus usage", "al mes, más uso", "por mês, mais uso")}</p>
               <ul>
                 <li>{t("Opens the intake and your desk", "Abre la configuración y tu mesa", "Abre a configuração e a sua mesa")}</li>
-                <li>{t("The same All-Access membership that opens Real Estate, Ecommerce and Trading", "La misma membresía All-Access que abre Bienes Raíces, Ecommerce y Trading", "A mesma assinatura All-Access que abre Imóveis, E-commerce e Trading")}</li>
+                <li>{t("The same All-Access membership that opens Real Estate, Ecommerce and Trading", "La misma membresía All-Access que abre Bienes Raíces, Comercio electrónico y Comercio bursátil", "A mesma assinatura All-Access que abre Imóveis, E-commerce e Comércio no mercado")}</li>
                 <li>{t("In this preview, the button records you and charges $0", "En esta vista previa, el botón te registra y cobra $0", "Nesta prévia, o botão registra você e cobra $0")}</li>
               </ul>
             </article>
@@ -231,13 +231,13 @@ export function Landing() {
               <p className="price-figure">$10,000,000</p>
               <p className="price-unit">{t("a goal", "una meta", "uma meta")}</p>
               <ul>
-                <li>{t("Our goal is to help you reach $10,000,000 with copy trading and bots", "Nuestra meta es ayudarte a llegar a $10,000,000 con copy trading y bots", "Nossa meta é ajudar você a chegar a $10,000,000 com copy trading e robôs")}</li>
-                <li>{t("Each month: the higher of $17 or 30% of that month's copy-trading profit", "Cada mes: lo que sea mayor, $17 o el 30% de la ganancia de copy trading de ese mes", "Cada mês: o que for maior, $17 ou 30% do lucro de copy trading daquele mês")}</li>
+                <li>{t("Our goal is to help you reach $10,000,000 with copy trading and bots", "Nuestra meta es ayudarte a llegar a $10,000,000 con copia de operaciones y bots", "Nossa meta é ajudar você a chegar a $10,000,000 com cópia de operações e robôs")}</li>
+                <li>{t("Each month: the higher of $17 or 30% of that month's copy-trading profit", "Cada mes: lo que sea mayor, $17 o el 30% de la ganancia de copia de operaciones de ese mes", "Cada mês: o que for maior, $17 ou 30% do lucro de cópia de operações daquele mês")}</li>
                 <li>{t("A month with no profit still bills $17, until the cap", "Un mes sin ganancia igual cobra $17, hasta el tope", "Um mês sem lucro ainda cobra $17, até o teto")}</li>
                 <li>{t("Our total share is capped at $1,000,000. After that you keep 100%", "Nuestra parte total tiene un tope de $1,000,000. Después te quedas con el 100%", "Nossa parte total tem teto de $1,000,000. Depois você fica com 100%")}</li>
                 <li>{t("Prepay is allowed", "Puedes pagar por adelantado", "Você pode pagar adiantado")}</li>
               </ul>
-              <p className="goal-note">{t("A goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results.", "Una meta, no una promesa. El trading implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros.", "Uma meta, não uma promessa. O trading envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros.")}</p>
+              <p className="goal-note">{t("A goal, not a promise. Trading involves risk of loss; past or sample results don't guarantee future results.", "Una meta, no una promesa. El comercio bursátil implica riesgo de pérdida; los resultados pasados o de muestra no garantizan resultados futuros.", "Uma meta, não uma promessa. O comércio no mercado envolve risco de perda; resultados passados ou de amostra não garantem resultados futuros.")}</p>
             </article>
             <article className="price-card glass lift">
               <p className="eyebrow">{t("AI usage", "Uso de IA", "Uso de IA")}</p>
@@ -251,7 +251,7 @@ export function Landing() {
           <aside className="cross-link">
             <div>
               <h3>All-Access · $17{t("/mo + usage", "/mes + uso", "/mês + uso")}</h3>
-              <p>{t("Opens every Money Masteries agent and tool, including the Trading Mastery workspace. Copy trading keeps the terms above.", "Abre todos los agentes y herramientas de Money Masteries, incluido el espacio de Trading Mastery. El copy trading mantiene los términos de arriba.", "Abre todos os agentes e ferramentas da Money Masteries, incluindo o espaço do Trading Mastery. O copy trading mantém os termos acima.")}</p>
+              <p>{t("Opens every Money Masteries agent and tool, including the Trading Mastery workspace. Copy trading keeps the terms above.", "Abre todos los agentes y herramientas de Money Masteries, incluido el espacio de Trading Mastery. La copia de operaciones mantiene los términos de arriba.", "Abre todos os agentes e ferramentas da Money Masteries, incluindo o espaço do Trading Mastery. A cópia de operações mantém os termos acima.")}</p>
             </div>
             <a className="btn btn-ghost" href="/pricing">{t("See All-Access", "Ver All-Access", "Ver All-Access")}</a>
           </aside>
