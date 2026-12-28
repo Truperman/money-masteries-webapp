@@ -8,6 +8,7 @@ import { Guide } from "./pages/Guide";
 import { Landing } from "./pages/Landing";
 import { Onboarding } from "./pages/Onboarding";
 import { Recommend } from "./pages/Recommend";
+import { Setup } from "./pages/Setup";
 import { Terms } from "./pages/Terms";
 
 /* The admin preview shows cost and billing figures members must not see, so the public
@@ -26,6 +27,7 @@ export function App() {
         <Route path="/guide" element={<Guide />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/recommendation" element={<Recommend />} />
+        <Route path="/setup" element={<Setup />} />
         <Route path="/checklist" element={<Checklist />} />
         <Route path="/dashboard" element={<Dashboard />} />
         {Admin ? (

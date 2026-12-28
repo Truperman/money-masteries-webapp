@@ -31,7 +31,7 @@ export function Terms() {
       </p>
       <h2>Affiliate disclosure</h2>
       <p>
-        Links to exchanges, brokers, software, and prop firms may be affiliate or invite links. Money Masteries may earn a commission if you open an account or buy a plan through them, at no extra charge to you. That is a material connection and it is shown next to the links, not only here. Venue links in this preview are samples and do not open a real exchange, broker, or prop firm.
+        Links to exchanges, brokers, software, and prop firms may be affiliate or invite links. Money Masteries may earn a commission if you open an account or buy a plan through them, at no extra charge to you. That is a material connection and it is shown next to the links, not only here. Partner buttons open only the official Money Masteries partner link for that venue. Until a link is switched on, the button says so and opens nothing; it never sends you to a generic signup page.
       </p>
       <h2>Prop firms are a different track</h2>
       <p>

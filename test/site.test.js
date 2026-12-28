@@ -206,8 +206,8 @@ test('agent pages separate today from planned work and carry their disclaimer', 
 
 test('each agent page has its three-stage funnel, right after the hero', () => {
   const expected = {
-    commerce: { names: ['Your store', 'Your Ecommerce Mastery', 'Your workspace'], options: { store: 3, channel: 3, goal: 4 }, caps: ['find', 'store', 'content', 'time'], after: 'class="cm-pipe"' },
-    rei: { names: ['Your focus', 'Your REAL ESTATE MASTERY', 'Your workspace'], options: { strategy: 4, level: 3, market: 3 }, caps: ['screen', 'numbers', 'pitch', 'outreach'], after: 'class="re-board"' },
+    commerce: { names: ['Model &amp; niche', 'Store setup', 'Launch workflows'], options: { store: 3, model: 3, niche: 4, goal: 4 }, caps: ['find', 'store', 'content', 'time'], after: 'class="cm-pipe"' },
+    rei: { names: ['Strategy &amp; market', 'Deal rules', 'Launch workspace'], options: { strategy: 4, level: 3, market: 3 }, caps: ['screen', 'numbers', 'pitch', 'outreach'], after: 'class="re-board"' },
   };
   for (const [name, want] of Object.entries(expected)) {
     const html = page(name), from = html.indexOf(`data-funnel="${name}"`), to = html.indexOf(want.after);
@@ -225,7 +225,9 @@ test('each agent page has its three-stage funnel, right after the hero', () => {
     assert.deepEqual([...funnel.matchAll(/data-cap="(\w+)"/g)].map((m) => m[1]), want.caps);
     assert.equal(funnel.match(/<dt>Planned, not live yet<\/dt>/g).length, 4, name + ' says what is planned');
     const last = funnel.slice(funnel.indexOf('data-stage="3"'));
-    assert.match(last, /class="fn-sim">Preview — simulated</);
+    assert.match(funnel.slice(funnel.indexOf('data-stage="2"')), /class="fn-sim">Preview — simulated</);
+    assert.match(funnel, /<aside class="fn-guide"/, name + ' has the AI Setup Guide');
+    assert.match(last, /class="fn-ready"/, name + ' ends on a readiness checklist');
     assert.match(last, /href="https:\/\/www\.skool\.com\/moneymasteries" target="_blank" rel="noopener noreferrer">Open the Academy</);
     assert.match(last, /href="\/pricing">See All-Access, \$17\/mo \+ usage</);
     assert.match(last, /href="\/\?join=1"/);

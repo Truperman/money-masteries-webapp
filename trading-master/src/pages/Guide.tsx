@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Orb } from "../components";
+import { Disclosure, Orb } from "../components";
 import { Earth } from "../Earth";
 import { FloorEnergy } from "../floor";
 import { LiveCandles } from "../liveCandles";
 import { BUDGET_OPTIONS, COUNTRIES, EXPERIENCE_OPTIONS, MARKET_OPTIONS, countryName } from "../data";
-import { ENROLL_FEE, GOAL_DISCLAIMER, money, safeUrl } from "../format";
+import { ENROLL_FEE, GOAL_DISCLAIMER, money } from "../format";
+import { PartnerLink } from "../PartnerLink";
+import { PROP_COPY_RULE } from "../setupCoach";
 import {
   CHANGE_CHIPS,
   COPY_CHIPS,
@@ -388,9 +390,9 @@ export function Guide() {
             </ul>
             <div className="row-actions">
               {signup ? (
-                <a className="btn btn-ghost btn-lg" href={safeUrl(state.links[signup.linkKey])} target="_blank" rel="noreferrer">
-                  Open {signupName(signup.label)} signup
-                </a>
+                <PartnerLink linkKey={signup.linkKey} className="btn btn-ghost btn-lg">
+                  Open {signupName(signup.label)} with the partner link
+                </PartnerLink>
               ) : (
                 <p className="fine">No signup link on this step. It is a rule, not a venue.</p>
               )}
@@ -401,6 +403,11 @@ export function Guide() {
                 I'm stuck
               </button>
             </div>
+            {check.id.startsWith("prop") ? <p className="coach-rule">{PROP_COPY_RULE[0]}</p> : null}
+            {signup ? <Disclosure compact /> : null}
+            <p className="fine">
+              Questions about this account? <Link to="/setup">Ask the AI Setup Coach</Link>.
+            </p>
             {stuck ? (
               <div className="stuck">
                 <p>

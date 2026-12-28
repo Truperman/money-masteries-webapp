@@ -193,3 +193,55 @@
  .re-funnel th,.re-funnel td{padding:9px 3px;font-size:.92rem}.re-funnel td{font-size:1rem}.re-funnel tr[data-row=left] td{font-size:1.05rem}
  .re-funnel .fn-actions .re-btn,.re-funnel .fn-unlock-cta .re-btn{width:100%;justify-content:center;text-align:center;padding:0 14px}
 }
+
+/* AI-guided setup: the survey sheet on the left, the AI Setup Guide as a field notebook beside it. */
+.re-funnel .fn-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:clamp(20px,3vw,40px);align-items:start}
+.re-funnel .fn-guide{position:sticky;top:96px;display:grid;gap:14px;padding:20px;border:1.5px solid #1f4a31;background:#fbf6ea;box-shadow:6px 6px 0 rgba(31,74,49,.18)}
+.re-funnel .fn-guide h3{margin:0;font-size:1.15rem}
+.re-funnel .fn-guide-head{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1.5px dashed var(--blue)}
+.re-funnel .fn-guide-head p{margin:2px 0 0;font-size:.92rem;color:#1d4769}
+.re-funnel .fn-guide-orb{flex:none;display:grid;place-items:center;width:46px;height:46px;border:2px solid #1d4769;background:#1d4769;color:#f0c987}
+.re-funnel .fn-guide-orb svg{width:32px;height:32px}
+.re-funnel .fn-guide-say{display:grid;gap:10px}
+.re-funnel .fn-guide-say p{margin:0;padding:10px 12px;border-left:3px solid #2f6b46;background:#fff;line-height:1.45;font-size:.98rem}
+.re-funnel .fn-guide-say p:first-child{border-left-color:#1d4769;background:#1d4769;color:#f7f0e0;font-weight:600}
+.re-funnel .fn-guide-next{margin:0;font-size:.95rem;line-height:1.4}
+.re-funnel .fn-guide-next b{display:block;font:400 .92rem "Share Tech Mono",ui-monospace,monospace;color:#8c3b12}
+.re-funnel .fn-guide-label{margin:0;font:400 .92rem "Share Tech Mono",ui-monospace,monospace;color:#1d4769}
+.re-funnel .fn-chips{display:flex;flex-wrap:wrap;gap:8px}
+.re-funnel .fn-chip{min-height:44px;padding:6px 12px;border:1.5px solid #1d4769;background:#fff;font-weight:600;font-size:.92rem;line-height:1.2;text-align:left}
+.re-funnel .fn-chip:hover{background:rgba(44,95,138,.12)}
+.re-funnel .fn-chip[aria-expanded=true]{background:#1d4769;color:#f7f0e0}
+.re-funnel .fn-guide-answer p{margin:0;padding:10px 12px;border:1.5px dashed #2f6b46;background:#eef2e2;line-height:1.45}
+.re-funnel .fn-guide-fine{margin:0;font-size:.82rem;line-height:1.4;color:#3d5446}
+.re-funnel .fn-rulebox{display:grid;grid-template-columns:1.3fr 1fr;margin:22px 0 0;border:1.5px solid #1f4a31;background:#fbf6ea}
+.re-funnel .fn-rulebox>div{padding:18px 22px}
+.re-funnel .fn-rulebox>div+div{border-left:1.5px solid #1f4a31}
+.re-funnel .fn-rulebox h4{font-family:"Bitter",serif;font-size:1.15rem;color:#1f4a31}
+.re-funnel .fn-fixed{display:grid;gap:8px;margin-top:12px}
+.re-funnel .fn-fixed li{position:relative;padding-left:22px;line-height:1.4}
+.re-funnel .fn-fixed li::before{content:"";position:absolute;left:2px;top:.35em;width:10px;height:6px;border:solid #2f6b46;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
+.re-funnel .fn-tick{display:flex;gap:12px;align-items:center;min-height:46px;font-weight:600;cursor:pointer}
+.re-funnel .fn-tick input{flex:none;width:22px;height:22px;margin:0;accent-color:#1d4769}
+.re-funnel .fn-rules{margin-top:6px}
+.re-funnel .fn-ready{margin-top:24px;padding:18px 22px;border:1.5px solid #1f4a31;background:#fbf6ea}
+.re-funnel .fn-ready-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
+.re-funnel .fn-ready h4{font-family:"Bitter",serif;font-size:1.2rem;color:#1f4a31}
+.re-funnel .fn-ready-count{margin:0;font-weight:700}.re-funnel .fn-ready-count b{font:400 1.1rem "Share Tech Mono",ui-monospace,monospace}
+.re-funnel .fn-ready-track{height:8px;margin:12px 0 6px;border:1.5px solid #1f4a31;background:#fff}
+.re-funnel .fn-ready-track i{display:block;height:100%;width:0;background:#2f6b46;transition:width .35s}
+.re-funnel .fn-ready ul{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.re-funnel .fn-nextacts{margin-top:24px}
+.re-funnel .fn-nextacts h4{font-family:"Bitter",serif;font-size:1.2rem;color:#1f4a31}
+.re-funnel .fn-nextacts ol{display:grid;gap:8px;margin-top:10px;counter-reset:act}
+.re-funnel .fn-nextacts li{counter-increment:act;display:grid;grid-template-columns:34px 1fr;align-items:baseline;line-height:1.4}
+.re-funnel .fn-nextacts li::before{content:counter(act);font:400 1.05rem "Share Tech Mono",ui-monospace,monospace;color:#1d4769}
+@media(max-width:1100px){
+ .re-funnel .fn-flow{grid-template-columns:1fr}
+ .re-funnel .fn-guide{position:static}
+}
+@media(max-width:700px){
+ .re-funnel .fn-rulebox{grid-template-columns:1fr}.re-funnel .fn-rulebox>div+div{border-left:0;border-top:1.5px solid #1f4a31}
+ .re-funnel .fn-ready ul{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.re-funnel .fn-ready-track i{transition:none}}

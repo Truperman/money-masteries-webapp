@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { programBill } from "../billing";
 import { EquityChart, SampleBanner, sourceName } from "../components";
 import { countryName, seedStudents } from "../data";
-import { equityCurve, formatDate, GOAL_DISCLAIMER, hashString, money, PROFIT_GOAL, programBillCopy, safeUrl, signedMoney } from "../format";
+import { equityCurve, formatDate, GOAL_DISCLAIMER, hashString, money, PROFIT_GOAL, programBillCopy, signedMoney } from "../format";
 import { STUDENT_AI_LINE } from "../journey";
 import { CandleField, CountUp, GoalRing } from "../motion";
 import { answersFromStudent, buildPlan, portfolioLink } from "../recommend";
+import { PartnerLink } from "../PartnerLink";
 import { paidSummary, useStore } from "../store";
 import { useSubject } from "../subject";
 import { useTitle } from "../useTitle";
@@ -15,7 +16,7 @@ const QUICK = [50, 100, 500, 1000];
 
 export function Dashboard() {
   useTitle("Desk");
-  const { state, you, addPayment, recordProgramBill, loadDraftFromYou } = useStore();
+  const { you, addPayment, recordProgramBill, loadDraftFromYou } = useStore();
   const { student, preview } = useSubject();
   const [amount, setAmount] = useState("100");
   const [message, setMessage] = useState("");
@@ -169,13 +170,14 @@ export function Dashboard() {
         <section className="panel glass assign-card">
           <p className="eyebrow">Assignment</p>
           <h2>{book}</h2>
+          <p className="fine">
+            Setting up an account? <Link to={preview ? `/setup?sample=${encodeURIComponent(student.id)}` : "/setup"}>Open the AI Setup Coach</Link> for Tradovate, NinjaTrader, Kraken, Interactive Brokers or Tradeify Lightning.
+          </p>
           {portfolio ? (
             <>
-              <a className="btn btn-ghost" href={safeUrl(state.links[portfolio.linkKey])} target="_blank" rel="noreferrer">
-                {portfolio.label}
-              </a>
+              <PartnerLink linkKey={portfolio.linkKey}>{portfolio.label}</PartnerLink>
               <p>{portfolio.switchHint}</p>
-              <p className="fine">Affiliate link. Money Masteries may earn a commission.</p>
+              <p className="fine">Partner link. Money Masteries may earn a commission at no extra cost to you. Not financial advice.</p>
             </>
           ) : (
             <p>
