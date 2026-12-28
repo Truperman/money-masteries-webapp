@@ -3,6 +3,8 @@ WORKDIR /src
 COPY trading-master/package.json trading-master/package-lock.json ./
 RUN npm ci
 COPY trading-master/ ./
+# The shared partner-link config (src/affiliateLinks.ts imports ../../assets/revamp/affiliate-links.js).
+COPY assets/revamp/affiliate-links.js /assets/revamp/affiliate-links.js
 # Public funnel-speak already called by the marketing page. No member token is baked in.
 ENV VITE_MM_SPEAK_URL=https://money-masteries-webapp-genie-production.up.railway.app/funnel-speak
 RUN npm run build

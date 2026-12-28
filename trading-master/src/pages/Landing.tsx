@@ -7,7 +7,8 @@ import { FloorEnergy } from "../floor";
 import { equityCurve, hashString, money, programPaid } from "../format";
 import { GenioSection, OutLink } from "../Genio";
 import { GENIO, PRODUCT_NAME } from "../genioConfig";
-import { useT } from "../lang";
+import { useLang, useT } from "../lang";
+import { PARTNER_NAMES, PROP_COPY_RULE, SETUP_PATHS, pick } from "../setupCoach";
 import { LiveCandles } from "../liveCandles";
 import { useStageNames } from "../Stages";
 import { useTitle } from "../useTitle";
@@ -17,6 +18,7 @@ const maya = seedStudents().find((student) => student.id === "maya")!;
 export function Landing() {
   useTitle(PRODUCT_NAME);
   const t = useT();
+  const lang = useLang();
   const stages = useStageNames();
   const series = equityCurve(hashString(maya.id), maya.pnl);
   const sharePaid = programPaid(maya.payments);
@@ -47,6 +49,27 @@ export function Landing() {
             </Link>
             <Link to="/dashboard?sample=maya" className="text-link">
               {t("Preview a sample desk", "Ver una mesa de muestra", "Ver uma mesa de amostra")}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="setup">
+        <div className="wrap">
+          <p className="kicker">{t("AI-guided setup", "Configuración guiada con IA", "Configuração guiada com IA")}</p>
+          <h2>{t("Choose your path. The AI Setup Coach walks you through it.", "Elige tu ruta. El coach de configuración con IA te guía.", "Escolha seu caminho. O coach de configuração com IA guia você.")}</h2>
+          <div className="coach-preview">
+            {SETUP_PATHS.map((path) => (
+              <Link key={path.id} className="coach-preview-card glass lift" to="/setup">
+                <strong>{pick(path.name, lang)}</strong>
+                <span>{path.partners.map((key) => PARTNER_NAMES[key]).join(" · ")}</span>
+              </Link>
+            ))}
+          </div>
+          <p className="coach-rule">{pick(PROP_COPY_RULE, lang)}</p>
+          <div className="row-actions">
+            <Link to="/setup" className="btn btn-primary btn-lg">
+              {t("Start the AI Setup Coach", "Empezar con el coach de configuración", "Começar com o coach de configuração")}
             </Link>
           </div>
         </div>

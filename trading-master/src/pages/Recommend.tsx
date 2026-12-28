@@ -1,8 +1,11 @@
 import { Link, Navigate } from "react-router-dom";
 import { Disclosure, SampleBanner, sourceName } from "../components";
 import { countryName } from "../data";
-import { safeUrl } from "../format";
+import { useLang } from "../lang";
+import { PartnerLink } from "../PartnerLink";
 import { answersFromStudent, buildPlan, sourceLinks } from "../recommend";
+import { PROP_COPY_RULE, pick, recommendPaths } from "../setupCoach";
+import { SetupCoach } from "../SetupCoach";
 import { useStore } from "../store";
 import { useSubject, withSample } from "../subject";
 import { useTitle } from "../useTitle";
@@ -11,6 +14,7 @@ export function Recommend() {
   useTitle("Your route");
   const { state } = useStore();
   const { student, sample, preview } = useSubject();
+  const lang = useLang();
 
   if (!student || !student.intakeComplete) {
     return <Navigate to={state.youId ? "/onboarding" : "/checkout"} replace />;
@@ -51,18 +55,20 @@ export function Recommend() {
                 <>
                   <div className="link-row">
                     {links.map((link) => (
-                      <a key={link.linkKey} className="btn btn-ghost" href={safeUrl(state.links[link.linkKey])} target="_blank" rel="noreferrer">
+                      <PartnerLink key={link.linkKey} linkKey={link.linkKey}>
                         {link.label}
-                      </a>
+                      </PartnerLink>
                     ))}
                   </div>
-                  <p className="fine">Affiliate link. Money Masteries may earn a commission.</p>
+                  {section.id === "prop" ? <p className="coach-rule">{pick(PROP_COPY_RULE, lang)}</p> : null}
+                  <p className="fine">Partner links. Money Masteries may earn a commission. See the affiliate disclosure above.</p>
                 </>
               ) : null}
             </article>
           );
         })}
       </div>
+      <SetupCoach order={recommendPaths(student)} />
       <div className="closing left">
         <Link className="btn btn-primary btn-lg" to={withSample("/checklist", sample)}>
           Open the setup checklist

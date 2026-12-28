@@ -73,19 +73,6 @@ export function programBillCopy(monthlyProfit: number, remaining: number, sample
   return `This month the ${source} made ${money(monthlyProfit)}. 30% of that is ${money(parts.share)}, ${relation}. The program payment is ${money(parts.billed)}, counted toward the $1,000,000 cap. ${money(after)} of cap room would remain after it. Prepay is allowed and also counts toward the cap.`;
 }
 
-/** Accept only http(s) hrefs. Anything else falls back to a harmless placeholder. */
-export function safeUrl(value: string | undefined): string {
-  const fallback = "https://example.com";
-  if (!value) return fallback;
-  try {
-    const url = new URL(value.trim());
-    if (url.protocol === "https:" || url.protocol === "http:") return url.toString();
-  } catch {
-    return fallback;
-  }
-  return fallback;
-}
-
 export function hashString(value: string): number {
   let hash = 2166136261;
   for (let index = 0; index < value.length; index += 1) {

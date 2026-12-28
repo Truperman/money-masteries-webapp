@@ -1,5 +1,7 @@
 import { useId } from "react";
+import { affiliateDisclosure } from "./affiliateLinks";
 import { QUOTES } from "./data";
+import { useLang, useT } from "./lang";
 import type { CopySource } from "./types";
 
 export function Mark() {
@@ -102,13 +104,15 @@ export function Orb({ level = 0, mode = "idle" }: { level?: number; mode?: "idle
   );
 }
 
+/** The FTC affiliate disclosure. Its text lives in assets/revamp/affiliate-links.js, in three languages. */
 export function Disclosure({ compact = false }: { compact?: boolean }) {
+  const t = useT();
+  const lang = useLang();
   return (
-    <aside className={compact ? "disclosure compact" : "disclosure"}>
-      <strong>Affiliate disclosure</strong>
-      <p>
-        Money Masteries may earn a commission if you open an account through a link here. That is a material connection. It does not change the price the venue charges you. Nothing on this page is financial, investment, or trading advice.
-      </p>
+    <aside className={compact ? "disclosure compact" : "disclosure"} data-affiliate-disclosure="">
+      <strong>{t("Affiliate disclosure", "Aviso de afiliados", "Aviso de afiliados")}</strong>
+      {/* The shared text opens with its own label; the heading above already says it. */}
+      <p>{affiliateDisclosure(lang).replace(/^[^:]{3,30}:\s*/, "")}</p>
     </aside>
   );
 }

@@ -253,8 +253,8 @@ export function Admin() {
       <section className="section tight">
         <div className="section-head">
           <p className="kicker">Affiliate links</p>
-          <h2>Placeholders you can edit here.</h2>
-          <p className="lede narrow">These URLs are what the route and the desk open. They start on example.com. Edits stay in this browser until a real admin save exists.</p>
+          <h2>Other venue links you can edit here.</h2>
+          <p className="lede narrow">Tradovate, NinjaTrader, Kraken, Interactive Brokers and Tradeify are set only in assets/revamp/affiliate-links.js. The venues below start empty and show a pending partner state until a real https link is entered. Edits stay in this browser until a real admin save exists.</p>
         </div>
         <div className="link-groups">
           {groups.map((group) => (

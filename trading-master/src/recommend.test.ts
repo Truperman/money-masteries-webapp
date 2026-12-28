@@ -29,7 +29,7 @@ describe("buildPlan", () => {
 
   it("routes Singapore crypto to a Bitget private portfolio with alternates", () => {
     expect(ids("SG", "crypto")).toEqual(["intl-crypto", "prop"]);
-    expect(keys("SG", "crypto", "bot")).toEqual(["bitgetBot", "bybit", "bingx", "apex", "topstep", "tradeify", "myfundedfutures", "takeprofittrader"]);
+    expect(keys("SG", "crypto", "bot")).toEqual(["bitgetBot", "bybit", "bingx", "tradeify", "apex", "topstep", "myfundedfutures", "takeprofittrader"]);
   });
 
   it("blocks offshore copy for Germany and still offers futures when asked", () => {

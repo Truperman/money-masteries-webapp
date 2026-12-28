@@ -3,8 +3,10 @@ import { hashString } from "./format";
 import type { IntakeDraft, LinkField, Payment, Student, UsageEvent } from "./types";
 
 /**
- * SEAM: these hrefs are placeholders. The admin preview edits them in this browser.
- * David replaces each one with his affiliate or invite link before a live launch.
+ * Partner links: Tradovate, NinjaTrader, Kraken, Interactive Brokers (IBKR) and Tradeify live only in
+ * assets/revamp/affiliate-links.js (read through affiliateLinks.ts). The other venues below start empty;
+ * the admin preview edits them in this browser. An empty or stand-in link shows as pending and never
+ * opens a generic signup page.
  * SEAM: P&L figures are fictional. A later daily job can fill the same student fields
  * from read-only exchange adapters (Bitget, Kraken, Coinbase; Tradovate stub).
  */
@@ -69,22 +71,18 @@ export function countryName(code: string | null | undefined): string {
 }
 
 export const DEFAULT_LINKS: Record<string, string> = {
-  bitgetBot: "https://example.com/bitget-private-bot",
-  bitgetManual: "https://example.com/bitget-private-manual",
-  bybit: "https://example.com/bybit-private",
-  bingx: "https://example.com/bingx-private",
-  kraken: "https://example.com/kraken",
-  coinbase: "https://example.com/coinbase",
-  traderspostBot: "https://example.com/traderspost-bot",
-  traderspostManual: "https://example.com/traderspost-manual",
-  tradovate: "https://example.com/tradovate",
-  ninjatrader: "https://example.com/ninjatrader",
-  tradingview: "https://example.com/tradingview",
-  apex: "https://example.com/apex",
-  topstep: "https://example.com/topstep",
-  tradeify: "https://example.com/tradeify",
-  myfundedfutures: "https://example.com/myfundedfutures",
-  takeprofittrader: "https://example.com/take-profit-trader",
+  bitgetBot: "",
+  bitgetManual: "",
+  bybit: "",
+  bingx: "",
+  coinbase: "",
+  traderspostBot: "",
+  traderspostManual: "",
+  tradingview: "",
+  apex: "",
+  topstep: "",
+  myfundedfutures: "",
+  takeprofittrader: "",
 };
 
 export const LINK_FIELDS: LinkField[] = [
@@ -92,16 +90,12 @@ export const LINK_FIELDS: LinkField[] = [
   { key: "bitgetManual", label: "Bitget private portfolio · David manual", group: "International crypto" },
   { key: "bybit", label: "Bybit private mode (alternate)", group: "International crypto" },
   { key: "bingx", label: "BingX private copy (alternate)", group: "International crypto" },
-  { key: "kraken", label: "Kraken", group: "US crypto" },
   { key: "coinbase", label: "Coinbase", group: "US crypto" },
   { key: "traderspostBot", label: "TradersPost strategy · David's bot", group: "US crypto" },
   { key: "traderspostManual", label: "TradersPost strategy · David manual", group: "US crypto" },
-  { key: "tradovate", label: "Tradovate", group: "Futures" },
-  { key: "ninjatrader", label: "NinjaTrader", group: "Futures" },
   { key: "tradingview", label: "TradingView", group: "Futures" },
   { key: "apex", label: "Apex Trader Funding", group: "Prop firms · independent only" },
   { key: "topstep", label: "Topstep", group: "Prop firms · independent only" },
-  { key: "tradeify", label: "Tradeify", group: "Prop firms · independent only" },
   { key: "myfundedfutures", label: "MyFundedFutures", group: "Prop firms · independent only" },
   { key: "takeprofittrader", label: "Take Profit Trader", group: "Prop firms · independent only" },
 ];

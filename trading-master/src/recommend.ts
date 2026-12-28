@@ -1,4 +1,5 @@
 import { countryName } from "./data";
+import { PROP_COPY_RULE } from "./setupCoach";
 import type { CopySource, Goal, IntakeDraft, Plan, PlanSection, SectionId, Student } from "./types";
 
 /**
@@ -95,7 +96,7 @@ function futuresSection(): PlanSection {
     id: "futures",
     eyebrow: "Futures · any country",
     title: "Your broker, your alerts",
-    body: "Futures run on your own Tradovate or NinjaTrader account, with TradingView alerts into a connector you control. David does not route orders into your account. Usual copiers move trades between accounts you own. They are not a way to follow another person. Replikanto can do that on NinjaTrader 8, and it is out of this preview.",
+    body: "Futures run on your own Tradovate or NinjaTrader account, with TradingView alerts into a connector you control. Tradovate is the broker path for copy trading: the account is in your name, you set the size, and you can stop at any time. Interactive Brokers (IBKR) is the multi-asset option if you also want stocks, options, and forex in one global account. David never holds your login.",
     notes: [
       "Confirm the broker accepts your country. Tradovate opens many non-US accounts; ask them before you apply.",
       "Keep this stack off prop-firm evaluations. Those firms restrict copying another trader.",
@@ -109,8 +110,9 @@ function propSection(): PlanSection {
     id: "prop",
     eyebrow: "Separate track",
     title: "Prop firms, independent trading only",
-    body: "Apex, Topstep, Tradeify, MyFundedFutures, and Take Profit Trader can be affiliate links for an evaluation you trade yourself. They are not a copy destination. All five restrict copying or mirroring another person. No bot feed, no manual feed, no signal relay on that account.",
+    body: "Tradeify Lightning (Instant Funding: a funded account from day one, a 90% profit split, and an end-of-day drawdown) is the featured partner. Apex, Topstep, MyFundedFutures, and Take Profit Trader are alternates. All of them are for an account you trade yourself. They are not a copy destination, and all five restrict copying or mirroring another person. No bot feed, no manual feed, no signal relay on that account.",
     notes: [
+      PROP_COPY_RULE[0],
       "Apex forbids trade copying with other traders.",
       "Topstep's copier is for your own accounts. Coordinated trading with other people is banned.",
       "Tradeify prohibits copying or mirroring another person.",
@@ -213,14 +215,15 @@ export function sourceLinks(id: SectionId, source: CopySource): { label: string;
     return [
       { label: "Tradovate", linkKey: "tradovate" },
       { label: "NinjaTrader", linkKey: "ninjatrader" },
+      { label: "Interactive Brokers (IBKR)", linkKey: "ibkr" },
       { label: "TradingView", linkKey: "tradingview" },
     ];
   }
   if (id === "prop") {
     return [
+      { label: "Tradeify Lightning · Instant Funding", linkKey: "tradeify" },
       { label: "Apex Trader Funding", linkKey: "apex" },
       { label: "Topstep", linkKey: "topstep" },
-      { label: "Tradeify", linkKey: "tradeify" },
       { label: "MyFundedFutures", linkKey: "myfundedfutures" },
       { label: "Take Profit Trader", linkKey: "takeprofittrader" },
     ];
@@ -265,7 +268,7 @@ export function checklistFor(plan: Plan, source: CopySource): CheckItem[] {
     }
     if (section.id === "futures") {
       items.push(
-        { id: "fut-1", title: "Choose Tradovate or NinjaTrader and confirm your country", detail: "Ask the broker before you apply if you are outside the United States." },
+        { id: "fut-1", title: "Choose Tradovate or NinjaTrader and confirm your country", detail: "Tradovate is the broker path for copy trading. Ask the broker before you apply if you are outside the United States. Want stocks and options too? Interactive Brokers (IBKR) is the multi-asset option." },
         { id: "fut-2", title: "Keep the account off any prop evaluation", detail: "Prop rules in this desk ban copying another person. Use the separate prop track if you want an evaluation." },
         { id: "fut-3", title: "Plan alerts on your own TradingView seat", detail: "Webhooks need a paid TradingView plan. The connector, when you add one, webhooks into your account only." },
         { id: "fut-4", title: "Leave order routing for later", detail: "This preview does not connect a bot to your broker and does not store API keys." },
@@ -273,7 +276,7 @@ export function checklistFor(plan: Plan, source: CopySource): CheckItem[] {
     }
     if (section.id === "prop") {
       items.push(
-        { id: "prop-1", title: "Pick at most one firm to read, not to copy", detail: "Open the rule next to the link. If it forbids copying other people, believe the firm." },
+        { id: "prop-1", title: "Pick at most one firm to read, not to copy", detail: "Tradeify Lightning is the featured partner: instant funding, a 90% profit split, and an end-of-day drawdown. Open the rule next to the link. If it forbids copying other people, believe the firm." },
         { id: "prop-2", title: "Keep David's bot and David manual away from that login", detail: "No invite, no strategy subscription, no alert relay on the evaluation." },
         { id: "prop-3", title: "Treat the link as a referral", detail: "Money Masteries may earn a commission. You still pay the firm's posted price. You trade it yourself." },
       );

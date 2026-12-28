@@ -3,7 +3,7 @@ import { commerceFunnel, reiFunnel } from './funnels.mjs';
 
 const today = () => t('Works today', 'Funciona hoy', 'Funciona hoje');
 const planned = () => t('Planned, not live yet', 'Planeado, aún no disponible', 'Planejado, ainda não disponível');
-const scripts = [OFFER_SCRIPT, '/assets/revamp/agent-funnels.js'];
+const scripts = [OFFER_SCRIPT, '/assets/revamp/affiliate-links.js', '/assets/revamp/agent-funnels.js'];
 const free = () => t('Start free', 'Empieza gratis', 'Comece grátis');
 
 /* ── Ecommerce Mastery: bright studio, light theme ─────────────────────────── */

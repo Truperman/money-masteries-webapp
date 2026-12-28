@@ -52,6 +52,9 @@ export function Checklist() {
         <Link className="btn btn-primary btn-lg" to={withSample("/dashboard", sample)}>
           Go to the desk
         </Link>
+        <Link className="btn btn-ghost btn-lg" to={withSample("/setup", sample)}>
+          Open the AI Setup Coach
+        </Link>
         <Link className="text-link" to={withSample("/recommendation", sample)}>
           Back to the route
         </Link>

@@ -387,6 +387,23 @@ function fakeVoice() {
       same(await page.locator('h1').innerText(), 'Follow the trade.', 'the public build has no admin page');
       await page.goto(base + '/trading-master/guide');
       same(await page.locator('.stage-bar .now span').innerText(), 'Your setup', 'the guide starts at stage one');
+
+      /* Trading Mastery AI Setup Coach: four paths, partner buttons pending until configured. */
+      await page.goto(base + '/trading-master/setup');
+      await page.locator('[data-setup-coach]').waitFor({ state: 'visible' });
+      same(await page.locator('.coach-path').count(), 4, 'four setup paths');
+      same(await page.evaluate(() => typeof window.MM_AFFILIATE?.resolveAffiliateLink), 'function', 'the live partner config is loaded');
+      await page.locator('.coach-path[data-path=prop]').click();
+      ok((await page.locator('[data-copy-rule]').innerText()).includes('Tradovate is the broker path for copy trading'), 'the copy-trading rule is on the coach');
+      await page.locator('.coach-steps button').nth(1).click();
+      same(await page.locator('.coach-bubble [data-partner=tradeify]').getAttribute('data-partner-state'), 'pending', 'Tradeify waits for its partner link');
+      await page.locator('.coach-chips [data-question=prop-copy]').click();
+      ok((await page.locator('.coach-answer').innerText()).includes('Tradovate broker path'), 'the coach answers the copy question');
+      await page.locator('.coach-path[data-path=multi]').click();
+      ok((await page.locator('.coach-partners').innerText()).includes('Interactive Brokers'), 'IBKR is on the multi-asset path');
+      same(await page.locator('a[data-partner], a[href*="example.com"], a[href*="tradovate.com"], a[href*="ninjatrader.com"], a[href*="kraken.com"], a[href*="interactivebrokers.com"], a[href*="tradeify.co"]').count(), 0, 'no partner or generic signup link before one is configured');
+      ok(await page.locator('[data-affiliate-disclosure]').first().isVisible(), 'the affiliate disclosure is beside the partner links');
+      await fits('trading setup coach');
       await page.goto(base + '/trading-master/dashboard?sample=maya');
       await page.waitForTimeout(1200);
       ok(await page.locator('.footer .cftc').isVisible(), 'CFTC Rule 4.41 notice on the sample desk');
@@ -400,20 +417,42 @@ function fakeVoice() {
 
       await language('en');
       await page.goto(base + '/agents/commerce');
-      same(await current(), '1 Your store', 'commerce starts at stage one');
+      const guideSays = () => page.locator('.fn-guide-say').innerText();
+      same(await current(), '1 Model & niche', 'commerce starts at stage one');
+      ok((await guideSays()).includes('Dropshipping: start with 3 to 5 products'), 'the AI Setup Guide follows the default model');
       await page.locator('[data-value=scale]').click();
-      await page.locator('[data-value=shopify]').click();
+      await page.locator('[data-value=pod]').click();
+      await page.locator('[data-value=pets]').click();
       await page.locator('[data-value=content]').click();
       same(await page.locator('[data-key=goal][aria-pressed=true]').count(), 1, 'one goal at a time');
+      const tailored = await guideSays();
+      ok(tailored.includes('Print on demand:') && tailored.includes('Pet buyers') && tailored.includes('You are scaling') && !tailored.includes('Dropshipping:'), 'the guide updates with each pick: ' + tailored);
+      await page.locator('.fn-chip[data-ask=why]').click();
+      same(await page.locator('.fn-chip[data-ask=why]').getAttribute('aria-expanded'), 'true', 'the question chip opens');
+      ok((await page.locator('[data-answer=why]').innerText()).includes('official Money Masteries way in'), 'the guide answers about the partner link');
+      await page.locator('.fn-chip[data-ask=first]').click();
+      ok(!(await page.locator('[data-answer=why]').isVisible()) && (await page.locator('[data-answer=first]').innerText()).includes('5 to 10 designs'), 'one answer at a time, tailored to the model');
       await tapTargets('commerce stage 1');
       await next(2);
-      same(await current(), '2 Your Ecommerce Mastery', 'commerce stage two');
-      same(await shownCaps(), ['content', 'time', 'find', 'store'], 'the chosen goal comes first');
-      ok((await page.locator('.fn-intro').innerText()).includes('For Shopify'), 'the introduction follows the channel');
+      same(await current(), '2 Store setup', 'commerce stage two');
       same(await page.evaluate(() => document.activeElement.id), 'fnStage2', 'focus moves to the new stage');
+      ok((await guideSays()).includes('open your Shopify store through the Money Masteries partner link'), 'the guide sends members to the partner link');
+      /* No partner URL is configured yet: a labeled, inert button and no generic signup link anywhere. */
+      const partner = page.locator('[data-affiliate=shopify]');
+      same(await partner.evaluate((el) => [el.tagName, el.getAttribute('href'), el.getAttribute('aria-disabled'), el.dataset.affState]), ['BUTTON', null, 'true', 'pending'], 'the Shopify partner button waits for its link');
+      ok((await partner.innerText()).includes('activating shortly'), 'it says the official link is activating');
+      const before = page.url();
+      await partner.click({ force: true });
+      same(page.url(), before, 'the pending button goes nowhere');
+      same(await page.locator('a[href*="shopify.com"], a[href*="example.com"]').count(), 0, 'no generic Shopify signup link');
+      ok(await page.locator('.fn-stage:visible .fn-disclose').isVisible(), 'the FTC disclosure is next to the partner link');
+      await page.locator('.fn-stage:visible [data-ready=store]').check();
       await fits('commerce stage 2');
+      await tapTargets('commerce stage 2');
       await page.locator('.fn-bar [data-go="3"]').press('Enter');
       same(await page.locator('.fn-bar .done').count(), 2, 'two stages done');
+      same(await shownCaps(), ['content', 'time', 'find', 'store'], 'the chosen goal comes first');
+      ok((await page.locator('.fn-stage:visible .fn-intro').innerText()).includes('You are scaling'), 'the introduction follows the store stage');
       ok(await page.getByText('Preview — simulated').isVisible(), 'the sample workspace is labeled');
       ok(await page.locator('#fnPane-script').isVisible(), 'it opens on the chosen goal');
       await page.locator('#fnTab-script').press('ArrowLeft');
@@ -421,11 +460,14 @@ function fakeVoice() {
       await page.locator('[data-key=product][data-value=roller]').click();
       await page.locator('#fnTab-brief').click();
       ok((await page.locator('#fnPane-brief').innerText()).includes('Pet hair roller'), 'the brief uses the chosen product');
+      same(await page.locator('.fn-stage:visible [data-ready-done]').innerText(), '1', 'the partner-link step from stage two counts toward readiness');
       await page.locator('#fnPane-brief [data-approve]').click();
       ok((await page.locator('#fnPane-brief').innerText()).includes('Nothing was published'), 'approving publishes nothing');
+      same(await page.locator('.fn-stage:visible [data-ready-done]').innerText(), '2', 'approving ticks readiness');
       await page.locator('.rv-lang [data-l="es"]').click();
       const brief = await page.locator('#fnPane-brief').innerText();
       ok(brief.includes('No se publicó nada') && brief.includes('Deshacer aprobación'), 'text written by the script changes language: ' + brief);
+      ok((await guideSays()).includes('Tu tienda es el centro'), 'the guide changes language');
       // The switch shows EN/ES only; Portuguese still applies through the same language event an mmlang=pt cookie uses.
       await page.evaluate(() => document.dispatchEvent(new CustomEvent('mm:langchange', { detail: { lang: 'pt' } })));
       ok((await page.locator('#fnPane-brief').innerText()).includes('Nada foi publicado'), 'and again in Portuguese');
@@ -434,20 +476,34 @@ function fakeVoice() {
       await page.locator('.fn-bar [data-go="1"]').click();
       same(await page.locator('[data-key=goal][aria-pressed=true]').getAttribute('data-value'), 'content', 'going back keeps the choices');
 
+      /* With a partner URL configured, the same button becomes that link only (an in-page override; the config file is untouched). */
+      await language('en');
+      await page.goto(base + '/agents/commerce');
+      same(await page.evaluate(() => window.MM_AFFILIATE.hydrate(document, { shopify: 'https://shopify.pxf.io/mm-browser-test' })), 1, 'one partner control on the page');
+      await next(2);
+      const partnerLive = page.locator('a[data-affiliate=shopify]');
+      same(await partnerLive.evaluate((el) => [el.getAttribute('href'), el.target, el.rel, el.dataset.affState]), ['https://shopify.pxf.io/mm-browser-test', '_blank', 'noopener noreferrer sponsored', 'ready'], 'the partner link opens only the affiliate URL');
+      ok((await partnerLive.innerText()).includes('Open my Shopify store with the Money Masteries partner link'), 'and says what it does');
+      await tapTargets('commerce partner link live');
+
       await language('en');
       await page.goto(base + '/agents/rei');
-      same(await current(), '1 Your focus', 'rei starts at stage one');
+      same(await current(), '1 Strategy & market', 'rei starts at stage one');
       await page.locator('[data-value=capital]').click();
       await page.locator('[data-value=pro]').click();
       await page.locator('[data-value=state]').click();
+      const coach = await guideSays();
+      ok(coach.includes('Raising capital:') && coach.includes('You are experienced') && coach.includes('Another state works'), 'the guide follows the strategy, level and market: ' + coach);
+      await page.locator('.fn-chip[data-ask=criteria]').click();
+      ok((await page.locator('[data-answer=criteria]').innerText()).includes('two contractor quotes'), 'the criteria answer follows the strategy');
       await page.locator('#rePlace').fill('<img src=x onerror=alert(1)>');
       await tapTargets('rei stage 1');
       await next(2);
-      same(await shownCaps(), ['pitch', 'outreach', 'numbers', 'screen'], 'the strategy sets the order');
+      same(await current(), '2 Deal rules', 'rei stage two');
       same(await page.locator('.fn-stage:visible [data-place]').innerText(), '<img src=x onerror=alert(1)>', 'typed text stays text');
       same(await page.locator('[data-funnel] img').count(), 0, 'typed text never becomes HTML');
-      await fits('rei stage 2');
-      await next(3);
+      same(await page.locator('.fn-rules li:visible').count(), 3, 'three criteria for the chosen strategy');
+      await page.locator('.fn-rules li:visible input').first().check();
       ok(await page.getByText('Preview — simulated').isVisible(), 'the sample desk is labeled');
       ok(await page.locator('#fnPane-pitch').isVisible(), 'it opens on the project brief');
       await page.locator('#fnTab-numbers').click();
@@ -455,12 +511,19 @@ function fakeVoice() {
       await page.locator('#rePrice').fill('250');
       same(await page.locator('[data-row=left] td').allInnerTexts(), ['$180k', '$570k', '$790k'], 'the price slider updates every case');
       ok((await page.locator('.fn-verdict').innerText()).startsWith('All three cases hold'), 'the verdict follows the price');
+      await fits('rei stage 2');
       await page.locator('.rv-lang [data-l="es"]').click();
       ok((await page.locator('.fn-verdict').innerText()).startsWith('Los tres casos'), 'the verdict changes language');
       await fits('rei workspace es');
       await page.locator('#fnTab-outreach').click();
       await page.locator('#fnPane-outreach [data-approve]').click();
       ok((await page.locator('#fnPane-outreach').innerText()).includes('No se envió nada'), 'approving sends nothing');
+      await tapTargets('rei stage 2');
+      await next(3);
+      same(await current(), '3 Lanzar el espacio', 'rei stage three, in Spanish');
+      same(await shownCaps(), ['pitch', 'outreach', 'numbers', 'screen'], 'the strategy sets the order');
+      same(await page.locator('.fn-stage:visible [data-ready-done]').innerText(), '3', 'criteria, numbers and approval count toward readiness');
+      await fits('rei stage 3 es');
       await tapTargets('rei stage 3');
       await language('en');
 
