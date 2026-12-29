@@ -8,8 +8,9 @@ import type { CopySource, IntakeDraft, Payment, Student, UsageKind } from "./typ
 
 /**
  * SEAM: this browser store stands in for Postgres + Stripe.
- * enroll() becomes Stripe Checkout for the $17 fee.
- * recordProgramBill() becomes the monthly invoice: max($17, 30% of copy-feed profit).
+ * enroll() becomes Stripe Checkout for the $17/month All-Access subscription (full access to all three masteries), plus usage.
+ * recordProgramBill() becomes the monthly copy-trading program invoice: max($17, 30% of copy-feed profit), separate from the All-Access subscription.
+ * AI usage is billed monthly at actual use to the saved card, with a $30 monthly usage minimum ("Usage minimum adjustment").
  * addPayment() becomes an extra prepay.
  * AI usage is a separate line and does not count toward the $1,000,000 share cap.
  * Nothing here is sent to a server.

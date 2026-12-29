@@ -6,7 +6,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { serve } = require('./static.cjs');
-const offer = require('../assets/revamp/offer-timer.js');
 
 const SIZES = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
 const ROUTES = { home: '/', academy: '/academy', 'trading-master': '/trading-master/', commerce: '/agents/commerce', rei: '/agents/rei', pricing: '/pricing', community: '/community', legal: '/legal' };
@@ -15,10 +14,11 @@ const MARKUP = /mark-?up|multiplier|margen de uso|cost times/i;
 const chrome = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((file) => fs.existsSync(file));
 const shots = process.argv[2];
 const OFFER = {
-  en: { lead: /^Ends in 71 days \(February 28, 2027\)$/, units: ['Days', 'Hours', 'Minutes', 'Seconds'], after: '$50/month and $100/month' },
-  es: { lead: /^Termina en 71 días \(28 de febrero de 2027\)$/, units: ['Días', 'Horas', 'Minutos', 'Segundos'], after: '$50/mes y $100/mes' },
-  pt: { lead: /^Termina em 71 dias \(28 de fevereiro de 2027\)$/, units: ['Dias', 'Horas', 'Minutos', 'Segundos'], after: '$50/mês e $100/mês' },
+  en: { line: '$17/month + usage — full access to everything. Cancel anytime.', tag: '/month' },
+  es: { line: '$17 al mes + uso — acceso completo a todo. Cancela cuando quieras.', tag: '/mes' },
+  pt: { line: '$17/mês + uso — acesso completo a tudo. Cancele quando quiser.', tag: '/mês' },
 };
+const OLD_OFFER = /February 28|28 de febrero|28 de fevereiro|Limited time|tiempo limitado|tempo limitado|\$50|\$97|\$100|one[- ]time|un solo pago|pago único|pagamento único|nothing to cancel|nada que cancelar|nada para cancelar/i;
 
 /* Signs in a sample member inside the page only. */
 function sampleMember() {
@@ -110,12 +110,14 @@ function fakeVoice() {
     await input.fill('How does pricing work?');
     same(await go.getAttribute('data-mode'), 'send', at + 'text shows the arrow');
     await input.press('Enter');
-    await page.getByText(/Current prices are on the Pricing page/).waitFor();
+    await page.locator('.gvb-log').getByText(/\$17\/month \+ usage — full access to everything/).waitFor();
     same(await input.inputValue(), '', at + 'the box clears');
 
     await go.click();
     await page.waitForFunction(() => window.MMGrokVoiceBubble.getState().status === 'listening');
-    same(asked, [{ voice: 'eve', gender: 'female', lang: 'en' }], at + 'asks for a token');
+    // On /pricing the guided enrollment is on screen, so the token request carries its step.
+    same(asked.map(({ step, ...choice }) => choice), [{ voice: 'eve', gender: 'female', lang: 'en' }], at + 'asks for a token');
+    same(asked[0].step?.stepNumber ?? null, name === 'pricing' ? 1 : null, at + 'step context');
     same(await page.evaluate(() => [window.fake.url, window.fake.protocols]), ['wss://api.x.ai/v1/realtime?model=grok-voice-latest', ['xai-client-secret.short-lived']], at + 'socket');
     same(await page.evaluate(() => window.fake.contexts), 1, at + 'one audio context');
     let first = (await sent())[0];
@@ -238,56 +240,37 @@ function fakeVoice() {
       /* The agent bubble, on a public page and on the homepage. */
       for (const [name, address] of [['pricing', '/pricing'], ['home', '/']]) await checkBubble({ name, address, size, viewport, mobile });
 
-      /* The $17 offer. The clock is fixed so this passes on any date. A set clock covers a whole context, so these pages get their own. */
-      const start = new Date('2026-12-19T12:00:00-07:00');
+      /* The $17/month + usage offer: no timer, no deadline, no other tiers, in every language. Any date gives the same page. */
       for (const [name, address] of Object.entries({ pricing: '/pricing', home: '/', rei: '/agents/rei', commerce: '/agents/commerce' })) {
         const sale = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
         sale.on('pageerror', (error) => errors.push(error.message));
-        await sale.clock.install({ time: start });
+        await sale.clock.install({ time: new Date('2027-03-01T00:00:00-07:00') });
         await sale.goto(base + address, { waitUntil: 'domcontentloaded' });
         const box = sale.locator(address.startsWith('/agents') ? '.of-band' : '#rvPricing');
-        const timer = box.locator('[data-offer-timer]');
-        await timer.scrollIntoViewIfNeeded();
-        const seconds = () => timer.locator('[data-offer-value="seconds"]').innerText();
-        const before = await seconds(), size1 = await timer.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
-        await sale.clock.fastForward(3000);
-        ok(await seconds() !== before, `${name} timer ticks`);
-        same(await timer.evaluate((el) => [el.offsetWidth, el.offsetHeight]), size1, `${name} timer keeps its size`);
+        await box.scrollIntoViewIfNeeded();
+        same(await sale.locator('[data-offer-timer]').count(), 0, `${name} has no timer`);
         for (const code of ['es', 'pt', 'en']) {
           if (code === 'pt') {
             // Portuguese is not in the switch. The cookie still works.
             await sale.context().addCookies([{ name: 'mmlang', value: 'pt', url: base }]);
             await sale.reload({ waitUntil: 'domcontentloaded' });
-            await timer.scrollIntoViewIfNeeded();
+            await box.scrollIntoViewIfNeeded();
           } else await sale.locator(`.rv-lang [data-l="${code}"]`).click(); // Through rv:lang, without a reload.
-          ok(OFFER[code].lead.test(await timer.locator('[data-offer-lead]').innerText()), `${name} ${code} timer line`);
-          same(await timer.locator('[data-offer-value="days"]').innerText(), '71', `${name} ${code} days`);
-          const values = await timer.locator('[data-offer-value]').allInnerTexts();
-          ok(values.length === 4 && values.every((v) => /^\d{2}$/.test(v)), `${name} ${code} numbers: ${values}`);
-          // One of anything is singular, so "Hours" may read "Hour".
-          const units = await timer.locator('[data-offer-unit]').allInnerTexts();
-          same(units, OFFER[code].units.map((unit, i) => (values[i] === '01' ? unit.slice(0, -1) : unit)), `${name} ${code} labels`);
-          if (address === '/' || address === '/pricing') same(await box.locator('.pc-pro .pc-price b, .pc-elite .pc-price b').allInnerTexts(), ['$50', '$100'], `${name} ${code} later plans`);
           const text = await box.innerText();
-          ok(text.includes(OFFER[code].after), `${name} ${code} later prices`);
+          ok(text.includes(OFFER[code].line), `${name} ${code} offer line`);
+          ok(text.includes(OFFER[code].tag), `${name} ${code} monthly tag`);
+          ok(!OLD_OFFER.test(text), `${name} ${code} old offer: ${text.match(OLD_OFFER)?.[0]}`);
+          if (address === '/' || address === '/pricing') same(await box.locator('[data-plan]').evaluateAll((els) => els.map((el) => el.dataset.plan)), ['allaccess', 'free'], `${name} ${code} plans`);
           ok(!BANNED.test(text) && !MARKUP.test(text), `${name} ${code} offer wording`);
           same(await sale.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `${name} ${code} offer fits`);
         }
         if (shots) await box.screenshot({ path: path.join(shots, `offer-${name}-${size}.png`) });
         await sale.close();
       }
-      /* And once on the real clock. */
+      /* On /pricing the gold button opens the guided enrollment instead of leaving the page. */
       await page.goto(base + '/pricing');
-      const shown = await page.locator('[data-offer-timer] [data-offer-value]').allInnerTexts(), due = offer.getCountdownParts();
-      const total = ([d, h, m, s]) => ((+d * 24 + +h) * 60 + +m) * 60 + +s;
-      ok(Math.abs(total(shown) - total(offer.UNITS.map((unit) => due[unit]))) <= 5, `the timer matches today: ${shown}`);
-      const late = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
-      await late.clock.install({ time: new Date('2027-03-01T00:00:00-07:00') });
-      await late.goto(base + '/pricing', { waitUntil: 'domcontentloaded' });
-      same(await late.locator('[data-offer-lead]').innerText(), 'Ended February 28, 2027', 'the offer ends');
-      ok(!(await late.locator('[data-rv-checkout]').isVisible()), 'no $17 sign-up after the offer');
-      ok(await late.locator('[data-plan="elite"] .pc-btn').isVisible(), 'Elite opens after the offer');
-      await late.close();
+      await page.locator('#rvPricing [data-rv-checkout]').click();
+      ok(/Step 1 of 5/i.test(await page.locator('#mmGuidedEnrollment .ge-count').innerText()), 'Start All-Access opens step 1');
 
       /* Owner billing screen, in preview. Nothing may leave for the billing functions or Stripe's API. */
       const admin = await context.newPage(), live = [];

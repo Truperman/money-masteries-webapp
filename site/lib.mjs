@@ -66,7 +66,7 @@ ${extra ? `<p class="rv-foot-note">${extra}</p>\n` : ''}<p>${resultsLine()}</p>
 
 export const chip = (kind = 'preview') => `<span class="rv-chip rv-chip-${kind}">${kind === 'live' ? t('Live', 'Activo', 'Ativo') : kind === 'soon' ? t('Coming soon', 'Próximamente', 'Em breve') : t('Preview', 'Vista previa', 'Prévia')}</span>`;
 
-export function page({ id, path, title, desc, theme, css, body, scheme = 'dark', foot = '', scripts = [] }) {
+export function page({ id, path, title, desc, theme, css, body, scheme = 'dark', foot = '', scripts = [], styles = [] }) {
   const [en, es, pt] = title; record(en, es, pt);
   const [d, des, dpt] = desc; record(d, des, dpt);
   return `<!DOCTYPE html>
@@ -88,7 +88,7 @@ export function page({ id, path, title, desc, theme, css, body, scheme = 'dark',
 <link rel="stylesheet" href="/assets/revamp/fonts.css">
 <link rel="stylesheet" href="/assets/revamp/site.css">
 <link rel="stylesheet" href="/assets/revamp/${css}.css">
-<link rel="stylesheet" href="/assets/revamp/grok-voice-bubble.css">
+${styles.map((href) => `<link rel="stylesheet" href="${href}">\n`).join('')}<link rel="stylesheet" href="/assets/revamp/grok-voice-bubble.css">
 </head>
 <body class="rv-page pg-${id}">
 <a class="rv-skip" href="#main">${t('Skip to content', 'Ir al contenido', 'Ir para o conteúdo')}</a>
@@ -107,58 +107,56 @@ ${scripts.map((src) => `<script src="${src}"></script>\n`).join('')}<script src=
 }
 
 export const OFFER_SCRIPT = '/assets/revamp/offer-timer.js';
+export const ENROLL_SCRIPT = '/assets/revamp/guided-enrollment.js';
+export const BILLING_PANEL_SCRIPT = '/assets/revamp/usage-billing-panel.js';
 
-/* The numbers stay blank here and are filled in by offer-timer.js, so the page never ships an old count. */
-export function offerTimer() {
-  const { units } = offer.timerText({});
-  return `<div class="of-timer" data-offer-timer role="timer" aria-label="${t('Time left to join at $17 a month', 'Tiempo que queda para unirte por $17 al mes', 'Tempo restante para entrar por $17 por mês')}">
-<p class="of-lead notranslate" data-offer-lead>Ends February 28, 2027</p>
-<div class="of-parts">${offer.UNITS.map((unit) => `<span><b class="notranslate" data-offer-value="${unit}">--</b><small class="notranslate" data-offer-unit="${unit}">${units[unit]}</small></span>`).join('')}</div>
-</div>`;
-}
+/* The one sentence that sells All-Access, everywhere. */
+export const offerLine = () => t(
+  '$17/month + usage — full access to everything. Cancel anytime.',
+  '$17 al mes + uso — acceso completo a todo. Cancela cuando quieras.',
+  '$17/mês + uso — acesso completo a tudo. Cancele quando quiser.');
 
-/* The terms of the $17 membership, worded once for every page that sells it. */
+/* The terms of the $17/month All-Access membership, worded once for every page that sells it. */
 export const offerTerms = {
-  niches: () => t('Unlocks all three niches and their tools: Real Estate, Ecommerce and Trading', "Desbloquea los tres nichos y sus herramientas: Bienes Raíces, Comercio electrónico y Comercio bursátil", "Libera os três nichos e suas ferramentas: Imóveis, Comércio eletrônico e Comércio no mercado"),
-  usage: () => t('Tool and AI usage in every niche is billed separately and live', 'El uso de herramientas y de IA en todos los nichos se cobra aparte y en vivo', 'O uso de ferramentas e de IA em todos os nichos é cobrado à parte e em tempo real'),
-  bot: () => t('Trading Bot: billed for usage only during the first 30 days. Starting 30 days after activation, an additional monthly custom charge applies, based on the terms you agreed to', "Bot de comercio bursátil: solo se cobra el uso durante los primeros 30 días. A partir de los 30 días de la activación, se suma un cargo mensual personalizado según los términos que acordaste", "Robô de comércio no mercado: só o uso é cobrado nos primeiros 30 dias. A partir de 30 dias após a ativação, soma-se uma cobrança mensal personalizada conforme os termos que você aceitou"),
-  after: () => t('After February 28, 2027, new memberships return to $50/month and $100/month. Existing $17/month members keep their $17/month rate.', 'Después del 28 de febrero de 2027, las membresías nuevas vuelven a $50/mes y $100/mes. Los miembros que ya pagan $17/mes conservan su tarifa de $17/mes.', 'Depois de 28 de fevereiro de 2027, as novas assinaturas voltam a $50/mês e $100/mês. Quem já paga $17/mês mantém a tarifa de $17/mês.'),
+  niches: () => t('Full access to all three masteries: Real Estate Mastery, Ecommerce Mastery and Trading Mastery, plus every AI agent and tool', 'Acceso completo a las tres maestrías: Real Estate Mastery, Ecommerce Mastery y Trading Mastery, más todos los agentes y herramientas de IA', 'Acesso completo às três maestrias: Real Estate Mastery, Ecommerce Mastery e Trading Mastery, mais todos os agentes e ferramentas de IA'),
+  monthly: () => t('The membership is $17/month, billed to your saved card. Cancel anytime in Billing & Usage; access stays on until the end of the month you paid for.', 'La membresía cuesta $17 al mes y se cobra a tu tarjeta guardada. Cancela cuando quieras en Facturación y Uso; el acceso sigue activo hasta el final del mes que pagaste.', 'A assinatura custa $17/mês, cobrada no seu cartão salvo. Cancele quando quiser em Cobrança e Uso; o acesso continua até o fim do mês que você pagou.'),
+  usage: () => t('Tool and AI usage is billed monthly at actual use and charged to your saved card with each membership renewal. A $30 monthly usage minimum applies: if your usage is lower, the difference appears as a "Usage minimum adjustment" line.', 'El uso de herramientas y de IA se cobra cada mes según el uso real, a tu tarjeta guardada con cada renovación de la membresía. Hay un mínimo de uso de $30 al mes: si tu uso es menor, la diferencia aparece como una línea de "Ajuste por mínimo de uso".', 'O uso de ferramentas e de IA é cobrado mensalmente pelo uso real, no seu cartão salvo a cada renovação da assinatura. Há um mínimo de uso de $30 por mês: se o seu uso for menor, a diferença aparece como uma linha de "Ajuste pelo mínimo de uso".'),
+  bot: () => t('Trading Bot: billed for usage only during the first 30 days. Starting 30 days after activation, an additional monthly custom charge applies, based on the terms you agreed to', 'Bot de comercio bursátil: solo se cobra el uso durante los primeros 30 días. A partir de los 30 días de la activación, se suma un cargo mensual personalizado según los términos que acordaste', 'Robô de comércio no mercado: só o uso é cobrado nos primeiros 30 dias. A partir de 30 dias após a ativação, soma-se uma cobrança mensal personalizada conforme os termos que você aceitou'),
 };
-const startAllAccess = () => t('Start All-Access', 'Empezar All-Access', 'Começar All-Access');
-const ended = () => t('The $17 offer has ended. Existing $17/month members keep their rate.', 'La oferta de $17 terminó. Los miembros que ya pagan $17/mes conservan su tarifa.', 'A oferta de $17 terminou. Quem já paga $17/mês mantém a tarifa.');
+const startAllAccess = () => t('Start for $17/month', 'Empezar por $17 al mes', 'Comece por $17 por mês');
+/* The $30 usage minimum, as readable fine print under every $17/month buy button. */
+export const usageFinePrint = () => t(
+  'Usage is billed monthly at actual use, with a $30 monthly usage minimum. Cancel anytime.',
+  'El uso se cobra cada mes según el uso real, con un mínimo de uso de $30 al mes. Cancela cuando quieras.',
+  'O uso é cobrado mensalmente pelo uso real, com um mínimo de uso de $30 por mês. Cancele quando quiser.');
 const price = (amount) => `<b class="notranslate">$${amount}</b>`;
+const monthTag = () => `<span>${t('/month', '/mes', '/mês')}</span>`;
 
 /* The offer on the agent pages. */
 export const offerBand = () => `<section class="of-band" aria-labelledby="ofBand">
-<div><h2 id="ofBand">${t('One membership opens all three niches', 'Una sola membresía abre los tres nichos', 'Uma única assinatura abre os três nichos')}</h2>
+<div><h2 id="ofBand">${t('One membership opens all three masteries', 'Una sola membresía abre las tres maestrías', 'Uma única assinatura abre as três maestrias')}</h2>
 <ul><li>${offerTerms.niches()}</li><li>${offerTerms.usage()}</li><li>${offerTerms.bot()}</li></ul></div>
-<div class="of-buy"><p class="pc-price">${price(offer.ALL_ACCESS_PRICE_USD)}<span>${t('/mo', '/mes', '/mês')}</span> <em>${t('+ usage', '+ uso', '+ uso')}</em></p>
-${offerTimer()}
-<p class="of-after">${offerTerms.after()}</p>
-<a class="pc-btn of-live" href="/?checkout=allaccess">${startAllAccess()}</a>
-<a class="pc-btn of-ended" href="/pricing">${t('See pricing', 'Ver precios', 'Ver preços')}</a></div>
+<div class="of-buy"><p class="pc-price">${price(offer.ALL_ACCESS_PRICE_USD)}${monthTag()} <em>${t('+ usage', '+ uso', '+ uso')}</em></p>
+<p class="of-line">${offerLine()}</p>
+<a class="pc-btn" href="/pricing?enrollStep=1">${startAllAccess()}</a>
+<p class="pc-fine">${usageFinePrint()}</p></div>
 </section>`;
 
-/* All-Access is the only paid plan on sale until the offer ends. offer-timer.js marks the page
-   when that happens: .of-live parts go away and .of-ended parts appear. Tests pin the amounts. */
+/* All-Access is the only paid plan on sale. Tests pin the amounts. */
 export function pricingCards() {
-  const enroll = () => t('Create account to enroll', 'Crea tu cuenta para inscribirte', 'Crie sua conta para assinar');
-  const mo = () => t('/mo', '/mes', '/mês');
-  const later = () => `<p class="pc-later of-live">${t('New memberships after February 28, 2027', 'Membresías nuevas después del 28 de febrero de 2027', 'Novas assinaturas depois de 28 de fevereiro de 2027')}</p>`;
-  return `<div class="pc-grid" id="rvPricing">
+  return `<div class="pc-grid pc-grid-2" id="rvPricing">
 <article class="pc pc-aa" data-plan="allaccess">
-<div class="pc-limited">${t('Limited time only', 'Solo por tiempo limitado', 'Só por tempo limitado')}</div>
 <h3>${t('All-Access', 'All-Access', 'All-Access')} <span class="pc-rec">${t('Recommended', 'Recomendado', 'Recomendado')}</span></h3>
-<p class="pc-price">${price(offer.ALL_ACCESS_PRICE_USD)}<span>${mo()}</span> <em>${t('+ usage', '+ uso', '+ uso')}</em></p>
-${offerTimer()}
+<p class="pc-price">${price(offer.ALL_ACCESS_PRICE_USD)}${monthTag()} <em>${t('+ usage', '+ uso', '+ uso')}</em></p>
+<p class="of-line">${offerLine()}</p>
 <ul>
 <li>${offerTerms.niches()}</li>
+<li>${offerTerms.monthly()}</li>
 <li>${offerTerms.usage()}</li>
 <li>${offerTerms.bot()}</li>
 </ul>
-<p class="of-after">${offerTerms.after()}</p>
-<a class="pc-btn of-live" href="/?checkout=allaccess" data-rv-checkout>${startAllAccess()}</a>
-<p class="pc-later of-ended">${ended()}</p>
+<a class="pc-btn" href="/pricing?enrollStep=1" data-rv-checkout>${startAllAccess()}</a>
+<p class="pc-fine">${usageFinePrint()}</p>
 </article>
 <article class="pc pc-free" data-plan="free">
 <h3>${t('Free', 'Gratis', 'Grátis')}</h3>
@@ -170,28 +168,6 @@ ${offerTimer()}
 <li>${t('Coaching from the Dr. Gainz AI Coach', "Asesoría del asistente de IA Dr. Gainz", "Orientação do assistente de IA Dr. Gainz")}</li>
 </ul>
 <a class="pc-btn" href="/?join=1" data-rv-auth="signup">${join()}</a>
-</article>
-<article class="pc pc-pro" data-plan="pro">
-<h3>${t('Pro', 'Pro', 'Pro')}</h3>
-<p class="pc-price">${price(offer.POST_TIMER_PLANS.pro)}<span>${mo()}</span></p>
-${later()}
-<ul>
-<li>${t('Tools for one niche you choose: Real Estate, Trading or Ecommerce', "Herramientas para un nicho que tú eliges: Bienes Raíces, Comercio bursátil o Comercio electrónico", "Ferramentas para um nicho que você escolhe: Imóveis, Comércio no mercado ou Comércio eletrônico")}</li>
-<li>${t('30% direct membership commissions', '30% de comisión directa por membresías', '30% de comissão direta por assinaturas')}</li>
-<li>${t('Usage billed separately', 'El uso se cobra aparte', 'O uso é cobrado à parte')}</li>
-</ul>
-<a class="pc-btn of-ended" href="/?join=1" data-rv-auth="signup">${enroll()}</a>
-</article>
-<article class="pc pc-elite" data-plan="elite">
-<h3>${t('Elite', 'Elite', 'Elite')}</h3>
-<p class="pc-price">${price(offer.POST_TIMER_PLANS.elite)}<span>${mo()}</span></p>
-${later()}
-<ul>
-<li>${t('Tools for all 3 niches, plus Business Automation', "Herramientas para los 3 nichos, más Automatización de negocios", "Ferramentas para os 3 nichos, mais Automação de negócios")}</li>
-<li>${t('50% direct membership commissions', '50% de comisión directa por membresías', '50% de comissão direta por assinaturas')}</li>
-<li>${t('Usage billed separately', 'El uso se cobra aparte', 'O uso é cobrado à parte')}</li>
-</ul>
-<a class="pc-btn of-ended" href="/?join=1" data-rv-auth="signup">${enroll()}</a>
 </article>
 </div>`;
 }

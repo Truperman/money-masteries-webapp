@@ -35,13 +35,26 @@ test('the spoken greeting follows the site language', () => {
 test('the bubble greets on connect and updates the session plus speaks the switch when the language changes mid-call', () => {
   const fs = require('node:fs');
   const source = fs.readFileSync(require('node:path').join(__dirname, '../assets/revamp/grok-voice-bubble.js'), 'utf8');
-  assert.match(source, /socket\.send\(JSON\.stringify\(buildSessionUpdate\(\{ gender, lang \}\)\)\);\s*(\/\/[^\n]*\n\s*)*socket\.send\(JSON\.stringify\(greetingMessage\(lang\)\)\);/);
+  assert.match(source, /socket\.send\(JSON\.stringify\(buildSessionUpdate\(\{ gender, lang(?:, step: stepPayload\(step, lang\))? \}\)\)\);\s*(\/\/[^\n]*\n\s*)*socket\.send\(JSON\.stringify\(greetingMessage\(lang\)\)\);/);
   const setLang = source.slice(source.indexOf('function setLang(next)'), source.indexOf('launcher.addEventListener'));
-  assert.match(setLang, /call\.send\(buildSessionUpdate\(\{ gender, lang \}\)\);\s*call\.send\(switchedMessage\(lang\)\);/);
+  assert.match(setLang, /call\.send\(buildSessionUpdate\(\{ gender, lang(?:, step: stepPayload\(step, lang\))? \}\)\);\s*call\.send\(switchedMessage\(lang\)\);/);
 });
 
 test('typed chat replies on the app follow the site language', () => {
   const fs = require('node:fs');
   const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
   assert.match(html, /LANGUAGE: the member has the site set to ' \+ langName \+ '[^\n]*Respond ONLY in ' \+ langName/);
+});
+
+test('in both languages the voice explains price as $17/month plus actual usage billed monthly, $30 minimum, cancel anytime', () => {
+  for (const api of [bubble.buildSessionUpdate, server.buildSessionUpdate]) {
+    const es = api({ lang: 'es' }).session.instructions, en = api({ lang: 'en' }).session.instructions;
+    assert.match(es, /\$17 al mes \+ uso — acceso completo a todo\. Cancela cuando quieras\./);
+    assert.match(es, /se cobra cada mes a la tarjeta guardada según el uso real, con un mínimo de uso de \$30 al mes/);
+    assert.match(en, /\$17\/month \+ usage — full access to everything\. Cancel anytime\./);
+    assert.match(en, /billed monthly at actual use to the saved card, with a \$30 monthly usage minimum/);
+    for (const text of [es, en]) assert.doesNotMatch(text, /auto-?reload|prepaid|recarga autom|crédito (de uso )?prepagado|un solo pago|pago único|one[- ]time/i);
+  }
+  assert.match(bubble.localReply('¿Cuánto cuesta?', 'es'), /mínimo de uso de \$30 al mes/);
+  assert.match(bubble.localReply('How much does it cost?', 'en'), /\$30 monthly usage minimum/);
 });

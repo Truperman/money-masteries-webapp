@@ -106,5 +106,8 @@
     });
   }
 
+  /* ?lang=es (or en, pt) picks the language for this visit and remembers it, like the switch does. */
+  const asked = new URLSearchParams(location.search).get('lang');
+  if (/^(en|es|pt)$/.test(asked || '')) document.cookie = 'mmlang=' + asked + ';path=/;max-age=31536000';
   apply(document.cookie.match(/(?:^|;\s*)mmlang=([a-z]{2})/)?.[1] || 'en');
 })();

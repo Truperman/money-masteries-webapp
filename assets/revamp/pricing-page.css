@@ -14,6 +14,9 @@
 .pr-table td:nth-child(3){background:rgba(230,195,124,.09)}
 .pr-no{color:#9dbbb8}
 .pr-notes{display:grid;grid-template-columns:repeat(6,1fr);gap:40px;padding-bottom:96px}
-.pr-notes>div{grid-column:span 2}.pr-notes>div:nth-child(-n+2){grid-column:span 3}
+.pr-notes>div{grid-column:span 3}
 .pr-notes p{color:#c6dcd9;margin:12px 0 0}
 @media(max-width:860px){.pr-notes{grid-template-columns:1fr}.pr-notes>div:nth-child(n){grid-column:auto}}
+.pr-line{font-size:clamp(1.1rem,2vw,1.3rem);font-weight:600;color:#f0d48a!important}
+.pr-enroll,.pr-billing{max-width:980px;margin:0 auto;padding:10px clamp(16px,4vw,40px) 30px}
+.pr-billing[hidden],.pr-enroll[hidden]{display:none}

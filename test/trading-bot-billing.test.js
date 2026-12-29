@@ -92,32 +92,31 @@ async function fixture(overrides = {}) {
 }
 
 /* ── Offer ──────────────────────────────────────────────────────────────── */
-test('the $17 offer runs through February 28, 2027, Mountain Time, then new members pay $50 or $100', () => {
-  assert.equal(offer.ALL_ACCESS_OFFER_END_ISO, '2027-02-28T23:59:59-07:00');
-  const end = Date.parse(offer.ALL_ACCESS_OFFER_END_ISO);
-  assert.equal(offer.isAllAccessOfferActive(new Date(end - 1000)), true);
-  assert.equal(offer.isAllAccessOfferActive(new Date(end)), true);
-  assert.equal(offer.isAllAccessOfferActive(new Date(end + 1)), false);
-  assert.deepEqual(offer.getCountdownParts('2026-12-19T23:59:59-07:00'), { expired: false, days: 71, hours: 0, minutes: 0, seconds: 0 });
-  assert.deepEqual(offer.getCountdownParts(end - (2 * DAY + 3 * 3600000 + 4 * 60000 + 5000)), { expired: false, days: 2, hours: 3, minutes: 4, seconds: 5 });
-  assert.deepEqual(offer.getCountdownParts(end + DAY), { expired: true, days: 0, hours: 0, minutes: 0, seconds: 0 });
-
-  const before = offer.getMembershipOfferState(new Date(end)), after = offer.getMembershipOfferState(new Date(end + 1));
-  assert.deepEqual(before.newMemberPlans, [{ id: 'allaccess', priceUsd: 17, interval: 'month', niches: ['realestate', 'ecommerce', 'trading'] }]);
-  assert.deepEqual(after.newMemberPlans.map((p) => [p.id, p.priceUsd]), [['pro', 50], ['elite', 100]]);
-  for (const state of [before, after]) {
-    assert.equal(state.existingAllAccessMembers.priceUsd, 17);
-    assert.equal(state.existingAllAccessMembers.keepsRate, true);
-    assert.deepEqual(state.afterOffer, { pro: 50, elite: 100 });
-  }
+test('All-Access is $17/month + usage, with no end date and no other plans for new members', () => {
+  assert.equal(offer.ALL_ACCESS_PRICE_USD, 17);
+  assert.equal(offer.BILLING_MODEL, 'subscription');
+  assert.equal(offer.INTERVAL, 'month');
+  for (const when of [new Date('2026-12-19T12:00:00-07:00'), new Date('2027-03-01T00:00:00-07:00'), new Date('2030-01-01T00:00:00Z')]) assert.equal(offer.isAllAccessOfferActive(when), true);
+  const state = offer.getMembershipOfferState();
+  assert.deepEqual(state.newMemberPlans, [{ id: 'allaccess', priceUsd: 17, interval: 'month', cancelAnytime: true, niches: ['realestate', 'ecommerce', 'trading'] }]);
+  assert.deepEqual(state.usage, { model: 'postpaid', billedMonthly: true, monthlyMinimumUsd: 30, adjustmentLabel: { en: 'Usage minimum adjustment', es: 'Ajuste por mínimo de uso', pt: 'Ajuste pelo mínimo de uso' } });
+  assert.equal(state.usage.prepaid, undefined);
+  assert.equal(state.usage.autoReload, undefined);
+  assert.equal(offer.AUTO_RELOAD, undefined);
+  assert.deepEqual(state.tradingBot, { usageOnlyDays: 30, customMonthlyFromDay: 30 });
+  for (const gone of ['ALL_ACCESS_OFFER_END_ISO', 'POST_TIMER_PLANS', 'getCountdownParts', 'timerText', 'UNITS']) assert.equal(offer[gone], undefined, gone);
 });
 
-test('the timer words follow the number and the language', () => {
-  assert.equal(offer.timerText({ days: 71 }, 'en').lead, 'Ends in 71 days (February 28, 2027)');
-  assert.equal(offer.timerText({ days: 71 }, 'es').lead, 'Termina en 71 días (28 de febrero de 2027)');
-  assert.equal(offer.timerText({ days: 1 }, 'pt').lead, 'Termina em 1 dia (28 de fevereiro de 2027)');
-  assert.equal(offer.timerText({ days: 1, hours: 2 }, 'es').units.days, 'Día');
-  assert.equal(offer.timerText({ expired: true }, 'xx').lead, 'Ended February 28, 2027');
+test('the offer line is the same words in English and Spanish everywhere', () => {
+  assert.equal(offer.offerLine('en'), '$17/month + usage — full access to everything. Cancel anytime.');
+  assert.equal(offer.offerLine('es'), '$17 al mes + uso — acceso completo a todo. Cancela cuando quieras.');
+  assert.equal(offer.offerLine('pt'), '$17/mês + uso — acesso completo a tudo. Cancele quando quiser.');
+  assert.equal(offer.offerLine('xx'), offer.offerLine('en'));
+  assert.equal(offer.badgeText('es-MX'), '$17 al mes + uso');
+  assert.equal(offer.usageFinePrint('en'), 'Usage is billed monthly at actual use, with a $30 monthly usage minimum. Cancel anytime.');
+  assert.equal(offer.usageFinePrint('es'), 'El uso se cobra cada mes según el uso real, con un mínimo de uso de $30 al mes. Cancela cuando quieras.');
+  assert.equal(offer.usageFinePrint('pt'), 'O uso é cobrado mensalmente pelo uso real, com um mínimo de uso de $30 por mês. Cancele quando quiser.');
+  for (const text of Object.values(offer.USAGE_FINE_PRINT)) assert.doesNotMatch(text, /auto-?reload|prepaid|recarga|prepagad|pré-pago/i);
 });
 
 /* ── Billing rules ──────────────────────────────────────────────────────── */

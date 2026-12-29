@@ -59,3 +59,21 @@
 .gvb.has-keyboard.is-open .gvb-launch{display:none}
 .gvb.has-keyboard .gvb-panel{max-height:min(420px,calc(var(--gvb-view) - 16px))}
 @media(prefers-reduced-motion:reduce){.gvb *{transition:none!important}}
+
+/* Enrollment step guidance inside the panel, and the idle helper beside the launcher. */
+.gvb-step{flex:none;max-height:200px;overflow-y:auto;margin:0;padding:10px 14px 12px;border-bottom:1px solid var(--gvb-line);background:linear-gradient(180deg,#e6c37c1f,#e6c37c08)}
+.gvb-step p{margin:0}
+.gvb-step-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gvb-gold)}
+.gvb-step-title{display:block;margin:2px 0 4px;font-size:14px}
+.gvb-step-hint{margin-top:8px!important;color:var(--gvb-soft);font-size:13px}
+.gvb-step-next{font-size:13px}
+.gvb-step-next span{color:var(--gvb-soft)}
+.gvb-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gvb-chip{padding:5px 10px;border:1px solid var(--gvb-line);border-radius:14px;background:var(--gvb-raised);color:var(--gvb-ink);font-size:12.5px!important;line-height:1.3}
+.gvb-chip:hover{border-color:var(--gvb-gold)}
+.gvb-help{display:flex;align-items:stretch;max-width:min(300px,calc(100vw - 24px));border:1px solid var(--gvb-gold);border-radius:14px;background:var(--gvb-bg);box-shadow:0 10px 28px #0008;animation:gvb-help-in .25s ease-out}
+.gvb-help-go{flex:1;padding:10px 4px 10px 14px;border:0;background:none;color:var(--gvb-ink);text-align:left;line-height:1.35}
+.gvb-help-x{flex:none;width:36px;border:0;background:none;color:var(--gvb-soft);font-size:18px!important}
+.gvb.is-open .gvb-help{display:none}
+@keyframes gvb-help-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gvb-help{animation:none}}

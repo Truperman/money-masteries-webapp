@@ -150,9 +150,9 @@ export function Dashboard() {
         <p>{programBillCopy(student.monthlyProfit, summary.left, student.sample, lang)}</p>
         <p className="fine">
           {t(
-            "The $17 is your monthly All-Access membership, not a second fee. AI usage is billed on its own line.",
-            "Los $17 son tu membresía mensual All-Access, no un segundo cargo. El uso de IA se cobra en su propia línea.",
-            "Os $17 são a sua assinatura mensal All-Access, não uma segunda taxa. O uso de IA é cobrado em uma linha separada.",
+            "The $17 floor is the copy-trading program payment. It is separate from your $17/month All-Access membership. AI usage is billed monthly at actual use on its own line, with a $30 monthly usage minimum.",
+            "El mínimo de $17 es el pago del programa de copia de operaciones. Es aparte de tu membresía All-Access de $17 al mes. El uso de IA se cobra cada mes según el uso real en su propia línea, con un mínimo de uso de $30 al mes.",
+            "O mínimo de $17 é o pagamento do programa de cópia de operações. É separado da sua assinatura All-Access de $17/mês. O uso de IA é cobrado mensalmente pelo uso real em uma linha separada, com um mínimo de uso de $30 por mês.",
           )}
         </p>
         <button type="button" className="btn btn-primary" onClick={applyMonth}>

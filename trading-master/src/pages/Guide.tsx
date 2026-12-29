@@ -7,6 +7,7 @@ import { LiveCandles } from "../liveCandles";
 import { budgetOptions, countriesFor, countryName, experienceOptions, marketOptions } from "../data";
 import { ENROLL_FEE, goalDisclaimer, money } from "../format";
 import { useLang, useT } from "../lang";
+import { USAGE_BILLING } from "../lang";
 import { PartnerLink } from "../PartnerLink";
 import { PROP_COPY_RULE, pick } from "../setupCoach";
 import {
@@ -576,12 +577,13 @@ export function Guide() {
             </ul>
             <p>
               {t(
-                `You pay ${money(ENROLL_FEE)} to enroll. After that you only pay 30% when the copy trading profits, with a ${money(ENROLL_FEE)} minimum, until our share reaches $1,000,000. Then you keep 100%.`,
-                `Pagas ${money(ENROLL_FEE)} para inscribirte. Después solo pagas el 30% cuando el copy trading da ganancias, con un mínimo de ${money(ENROLL_FEE)}, hasta que nuestra parte llegue a $1,000,000. Después te quedas con el 100%.`,
-                `Você paga ${money(ENROLL_FEE)} para se inscrever. Depois disso, só paga 30% quando o copy trading dá lucro, com mínimo de ${money(ENROLL_FEE)}, até a nossa parte chegar a $1,000,000. Depois você fica com 100%.`,
+                `You pay ${money(ENROLL_FEE)}/month + usage for All-Access. That opens full access to all three masteries and every AI tool. Cancel anytime. Copy trading has its own program payment, separate from the membership: each month, 30% of the copy-trading profit with a ${money(ENROLL_FEE)} minimum, until our share reaches $1,000,000. Then you keep 100%.`,
+                `Pagas ${money(ENROLL_FEE)} al mes + uso por All-Access. Eso abre el acceso completo a las tres maestrías y a todas las herramientas de IA. Cancela cuando quieras. La copia de operaciones tiene su propio pago del programa, aparte de la membresía: cada mes, el 30% de la ganancia de copia de operaciones con un mínimo de ${money(ENROLL_FEE)}, hasta que nuestra parte llegue a $1,000,000. Después te quedas con el 100%.`,
+                `Você paga ${money(ENROLL_FEE)}/mês + uso pelo All-Access. Isso abre o acesso completo aos três masteries e a todas as ferramentas de IA. Cancele quando quiser. A cópia de operações tem o seu próprio pagamento do programa, separado da assinatura: todo mês, 30% do lucro de cópia de operações com mínimo de ${money(ENROLL_FEE)}, até a nossa parte chegar a $1,000,000. Depois você fica com 100%.`,
               )}
             </p>
             <p>{aiLine}</p>
+            <p className="fine fine-usage">{USAGE_BILLING[lang]}</p>
             <p className="goal-note">{disclaimer}</p>
             <div className="fake-card" aria-hidden="true">
               <div className="fake-card-top">
@@ -612,7 +614,7 @@ export function Guide() {
             {error ? <p className="error">{error}</p> : null}
             <div className="row-actions">
               <button type="button" className="btn btn-primary btn-lg" onClick={finishEnroll}>
-                {t("Enroll", "Inscribirme", "Inscrever-me")} · {money(ENROLL_FEE)}
+                {t("Enroll", "Inscribirme", "Inscrever-me")} · {money(ENROLL_FEE)}{t("/month", " al mes", "/mês")}
               </button>
               <Link className="text-link" to="/dashboard?sample=maya">
                 {t("Preview a sample desk", "Ver una mesa de muestra", "Ver uma mesa de amostra")}

@@ -25,6 +25,8 @@ test('the browser and the server describe the same session', () => {
   assert.deepEqual(bubble.VOICES, server.VOICE_MAP);
   assert.equal(bubble.WS_URL, server.REALTIME_WS_URL);
   for (const lang of ['en', 'es']) for (const gender of ['female', 'male']) assert.deepEqual(bubble.buildSessionUpdate({ gender, lang }), server.buildSessionUpdate({ gender, lang }));
+  const step = { stepNumber: 3, totalSteps: 5, stepTitle: 'Guarda tu tarjeta y confirma el cobro de uso', nextAction: 'Marca la casilla y toca "Empezar por $17 al mes"', language: 'es' };
+  for (const lang of ['en', 'es', undefined]) assert.deepEqual(bubble.buildSessionUpdate({ gender: 'male', lang, step }), server.buildSessionUpdate({ gender: 'male', lang, step }));
   const { session } = bubble.buildSessionUpdate();
   assert.equal(session.voice, 'eve');
   assert.deepEqual(session.turn_detection, { type: 'server_vad' });
@@ -56,12 +58,33 @@ test('the one button: waveform, send arrow, or live bars', () => {
 test('typed questions get an answer in the same language, with a way to talk', () => {
   for (const [question, lang, about] of [
     ['How do I find land deals?', 'en', /REAL ESTATE MASTERY/], ['¿Cómo vendo productos en Shopify?', 'es', /Ecommerce Mastery/],
-    ['Tell me about the trading bot', 'en', /Trading can lose money/], ['¿Cuánto cuesta?', 'es', /página de Precios/],
+    ['Tell me about the trading bot', 'en', /Trading can lose money/], ['¿Cuánto cuesta?', 'es', /^\$17 al mes \+ uso — acceso completo a todo\. Cancela cuando quieras\./],
+    ['How much does it cost?', 'en', /^\$17\/month \+ usage — full access to everything\. Cancel anytime\./],
+    ['How is usage billed?', 'en', /usage is billed monthly at actual use, with a \$30 monthly usage minimum\. If your usage is under \$30, the difference shows as a "Usage minimum adjustment" line\./],
+    ['¿Cómo se cobra el uso?', 'es', /el uso se cobra cada mes según el uso real, con un mínimo de uso de \$30 al mes\. .*"Ajuste por mínimo de uso"/],
+    ['¿Por qué guardo mi tarjeta?', 'es', /membresía de \$17 al mes y tu uso real, que se cobra cada mes en cada renovación, con un mínimo de uso de \$30 al mes/],
+    ['How much does it cost?', 'en', /Usage is billed monthly at actual use, with a \$30 monthly usage minimum\./],
+    ['¿Cuánto cuesta?', 'es', /El uso se cobra cada mes según el uso real, con un mínimo de uso de \$30 al mes\./],
+    ['Can I cancel anytime?', 'en', /Cancel anytime in Billing & Usage: it stops renewing and you keep access until the end of the month you paid for\./],
+    ['¿Puedo cancelar cuando quiera?', 'es', /Cancela cuando quieras en Facturación y Uso/],
     ['Where do I start?', 'en', /The Academy is a good first step\. Its lessons are on Skool/], ['asdf', 'es', /¿Cuál te interesa\?$|¿Cuál te interesa\?/],
   ]) {
     const reply = bubble.localReply(question, lang);
     assert.match(reply, about, question);
     assert.match(reply, lang === 'es' ? /Toca la onda/ : /Tap the waveform/);
+  }
+});
+
+test('no prepaid credit or auto-reload claims in the bubble copy, answers or prompts', () => {
+  const banned = /auto-?reload|prepaid|recarga autom|cr[ée]dito (de uso )?prepagado|usage credit|cr[ée]dito de uso|drops below \$5|baja de \$5|grace/i;
+  const all = JSON.stringify(bubble.COPY.en.quickReplies) + JSON.stringify(bubble.COPY.es.quickReplies) + bubble.INSTRUCTIONS.en + bubble.INSTRUCTIONS.es;
+  assert.doesNotMatch(all, banned);
+  assert.deepEqual(bubble.COPY.en.quickReplies, ['Why do I save my card?', 'How is usage billed?', 'Can I cancel anytime?']);
+  assert.deepEqual(bubble.COPY.es.quickReplies, ['¿Por qué guardo mi tarjeta?', '¿Cómo se cobra el uso?', '¿Puedo cancelar cuando quiera?']);
+  for (const [q, lang] of [['How does auto-reload work?', 'en'], ['How is usage billed?', 'en'], ['Why do I save my card?', 'en'], ['How much does it cost?', 'en'], ['¿Cómo funciona la recarga?', 'es'], ['¿Cuánto cuesta?', 'es'], ['¿Por qué guardo mi tarjeta?', 'es']]) {
+    const reply = bubble.localReply(q, lang);
+    assert.doesNotMatch(reply, banned, q);
+    assert.match(reply, lang === 'es' ? /mínimo de uso de \$30 al mes/ : /\$30 monthly usage minimum/, q);
   }
 });
 

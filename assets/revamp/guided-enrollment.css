@@ -1,0 +1,52 @@
+/* Guided enrollment: one calm card, one bright button per step. */
+.ge{--ge-bg:#0d2729;--ge-ink:#e4f1ef;--ge-soft:#b9d3d0;--ge-line:#2b5558;--ge-gold:#e6c37c;--ge-gold-ink:#1a1408;--ge-accent:#8fe3d4;display:block;color:var(--ge-ink);font-family:"Outfit",system-ui,sans-serif}
+.ge *{box-sizing:border-box}
+.ge-card{max-width:640px;margin:0 auto;padding:clamp(20px,4vw,34px);border:1px solid var(--ge-line);border-radius:18px;background:linear-gradient(170deg,rgba(230,195,124,.08),var(--ge-bg) 40%);box-shadow:0 18px 40px -22px rgba(0,0,0,.7)}
+.ge-progress{margin:0 0 22px}
+.ge-count{margin:0 0 8px;font-size:.86rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ge-accent)}
+.ge-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.ge-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ge-accent),var(--ge-gold));transition:width .35s ease}
+.ge-dots{display:flex;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.ge-dots li{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.12)}
+.ge-dots li.is-done{background:var(--ge-accent)}.ge-dots li.is-now{background:var(--ge-gold)}
+.ge-title{margin:0;font-size:clamp(1.5rem,3.2vw,2rem);font-weight:600;letter-spacing:-.015em;line-height:1.15;outline:none}
+.ge-lead{margin:10px 0 18px;color:var(--ge-soft);line-height:1.5}
+.ge-note{margin:0 0 16px;color:var(--ge-soft)}
+.ge-primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin:18px 0 0;padding:14px 20px;border:0;border-radius:12px;background:var(--ge-gold);color:var(--ge-gold-ink);font:inherit;font-size:1.08rem;font-weight:750;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 6px 0 #8d6a2c;transition:transform .12s ease,box-shadow .12s ease,opacity .2s}
+.ge-primary:hover:not(:disabled){transform:translateY(-1px)}
+.ge-primary:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 #8d6a2c}
+.ge-primary:disabled{cursor:not-allowed;opacity:.45;box-shadow:none}
+.ge-primary:focus-visible,.ge-back:focus-visible,.ge-link:focus-visible,.ge-mastery:focus-visible,.ge-consent input:focus-visible{outline:3px solid var(--ge-accent);outline-offset:3px}
+.ge-form{display:grid;gap:12px}
+.ge-form label{display:grid;gap:6px;font-weight:600}
+.ge-form input{min-height:50px;padding:12px 14px;border:1px solid var(--ge-line);border-radius:10px;background:#071a1c;color:var(--ge-ink);font:inherit}
+.ge-link{display:inline-block;margin:14px 0 0;padding:0;border:0;background:none;color:var(--ge-accent);font:inherit;font-size:.95rem;text-decoration:underline;cursor:pointer}
+.ge-offer{padding:18px 20px;border:2px solid var(--ge-gold);border-radius:14px;background:rgba(230,195,124,.08)}
+.ge-price{display:flex;align-items:baseline;gap:8px;margin:0}
+.ge-price b{font-size:3rem;line-height:1;color:var(--ge-gold)}.ge-price span{font-weight:700}
+.ge-offer-line{margin:10px 0 12px;font-weight:600;line-height:1.45}
+.ge-offer ul,.ge-summary{margin:0;padding:0 0 0 20px;display:grid;gap:8px;line-height:1.45}
+.ge-offer li::marker,.ge-summary li::marker{color:var(--ge-gold)}
+.ge-how{margin:0 0 16px;padding:14px 16px;border-left:3px solid var(--ge-accent);background:rgba(143,227,212,.07);border-radius:0 10px 10px 0;line-height:1.5}
+.ge-consent{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;padding:14px 16px;border:1px solid var(--ge-gold);border-radius:12px;background:rgba(230,195,124,.06);line-height:1.45;cursor:pointer}
+.ge-consent input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ge-gold)}
+.ge-fine{margin:10px 0 0;font-size:.88rem;line-height:1.45;color:#d5e6e3}
+.ge-offer .ge-fine{margin-top:12px}
+.ge-need{margin:10px 0 0;font-size:.9rem;color:var(--ge-soft)}
+.ge-preview{margin:12px 0 0;font-size:.86rem;color:var(--ge-soft)}
+.ge-masteries{display:grid;gap:12px}
+.ge-mastery{display:grid;gap:4px;width:100%;min-height:88px;padding:18px 20px;border:2px solid var(--ge-line);border-radius:14px;background:#071a1c;color:var(--ge-ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.ge-mastery b{font-size:1.25rem}.ge-mastery span{color:var(--ge-soft)}
+.ge-mastery:hover,.ge-mastery[aria-pressed=true]{border-color:var(--ge-gold);transform:translateY(-2px)}
+.ge-celebrate{font-size:2.6rem;line-height:1;margin:0 0 8px}
+.ge-summary{margin:0 0 4px}
+.ge-status{min-height:1.4em;margin:12px 0 0;color:var(--ge-accent);font-size:.94rem}
+.ge-foot{display:flex;justify-content:flex-start}
+.ge-back{margin:8px 0 0;padding:8px 2px;border:0;background:none;color:var(--ge-soft);font:inherit;font-size:.92rem;cursor:pointer;text-decoration:underline}
+.ge[hidden]{display:none}
+/* In the app's Billing screen. */
+.mm-plans-enroll,.mm-plans-billing{margin:18px 0}
+@media(prefers-reduced-motion:reduce){.ge-bar i,.ge-primary,.ge-mastery{transition:none}}
+
+/* Mobile: keep the floating Agent bubble from covering the consent text or controls (bubble clearance). */
+@media(max-width:560px){.ge-card{padding-bottom:72px}.ubp{padding-bottom:64px}}

@@ -138,8 +138,10 @@ test('the live invite driver still reads MM_DISCORD_INVITE, MM_TELEGRAM_INVITE a
 test('prices and terms match, in both places that show them', () => {
   const plans = (html) => Object.fromEntries([...html.matchAll(/data-plan="(\w+)"[\s\S]*?<b class="notranslate">(\$\d+)<\/b>/g)].map((m) => [m[1], m[2]]));
   for (const html of [page('pricing'), read('index.html')]) {
-    assert.deepEqual(plans(html), { allaccess: '$17', free: '$0', pro: '$50', elite: '$100' });
-    assert.match(html, /class="pc-limited">Limited time only</);
+    assert.deepEqual(plans(html), { allaccess: '$17', free: '$0' });
+    assert.doesNotMatch(html, /pc-limited|Limited time only|data-plan="(pro|elite)"/);
+    assert.match(html, /\$17\/month \+ usage — full access to everything\. Cancel anytime\./);
+    assert.match(html, /<b class="notranslate">\$17<\/b><span>\/month<\/span> <em>\+ usage<\/em>/);
     assert.match(html, />Always free</);
     assert.match(html, /\+ usage/);
     assert.match(html, /higher of \$17 or 30% of that month’s copy-trading profit/);
@@ -152,16 +154,19 @@ test('prices and terms match, in both places that show them', () => {
   assert.match(landing, /href="\/pricing"/);
 });
 
-test('the $17 offer and its live timer are on every page that sells it', () => {
+test('the $17/month + usage offer is on every page that sells it, with no timer', () => {
   const offer = require('../assets/revamp/offer-timer.js');
+  assert.equal(offer.ALL_ACCESS_PRICE_USD, 17);
+  assert.equal(offer.BILLING_MODEL, 'subscription');
+  assert.equal(offer.INTERVAL, 'month');
   const home = read('index.html').match(/<!-- revamp:home-top -->[\s\S]*?<!-- \/revamp:home-bottom -->/)[0];
   for (const [name, html] of [['home', home], ['pricing', page('pricing')], ['rei', page('rei')], ['commerce', page('commerce')]]) {
-    assert.equal(html.match(/data-offer-timer/g)?.length, 1, name);
-    for (const unit of offer.UNITS) assert.ok(html.includes(`data-offer-value="${unit}">--</b>`), `${name}: ${unit} is filled in by the browser`);
+    assert.doesNotMatch(html, /data-offer-timer|data-offer-value|role="timer"/, name);
     assert.ok(html.includes(`>$${offer.ALL_ACCESS_PRICE_USD}</b>`), name);
-    assert.match(html, /Unlocks all three niches and their tools: Real Estate, Ecommerce and Trading/, name);
-    assert.match(html, /After February 28, 2027, new memberships return to \$50\/month and \$100\/month\. Existing \$17\/month members keep their \$17\/month rate\./, name);
-    assert.match(html, /usage in every niche is billed separately and live/, name);
+    assert.match(html, /\$17\/month \+ usage — full access to everything\. Cancel anytime\./, name);
+    assert.match(html, /Real Estate Mastery, Ecommerce Mastery and Trading Mastery, plus every AI agent and tool/, name);
+    assert.match(html, /Tool and AI usage is billed monthly at actual use and charged to your saved card with each membership renewal\. A \$30 monthly usage minimum applies/, name);
+    assert.match(html, /<a class="pc-btn"[^>]*>Start for \$17\/month<\/a>\s*<p class="pc-fine">Usage is billed monthly at actual use, with a \$30 monthly usage minimum\. Cancel anytime\.<\/p>/, name);
     assert.match(html, /Trading Bot: billed for usage only during the first 30 days\. Starting 30 days after activation, an additional monthly custom charge applies/, name);
   }
   for (const html of [read('index.html'), page('pricing'), page('rei'), page('commerce')]) {
@@ -169,15 +174,63 @@ test('the $17 offer and its live timer are on every page that sells it', () => {
   }
 });
 
-test('$17 is always the monthly membership, never a one-time fee or a prepaid pack', () => {
-  const files = ['index.html', ...walk('pages'), ...walk('site'), ...walk('assets').filter((n) => /\.js$/.test(n)), ...walk('trading-master/src')];
-  for (const name of files) assert.doesNotMatch(read(name), /\$17,? (once|one-time)|one-time \$17|separate \$17|prepaid pack|paquete prepago|pacote pré-pago/i, name);
+test('$17 is monthly plus usage: no one-time claims, no deadline, no countdown, no other tiers', () => {
+  const files = ['index.html', 'compensation.html', ...walk('pages'), ...walk('site'), ...walk('assets').filter((n) => /\.js$/.test(n)), ...walk('trading-master/src').filter((n) => !/\.test\.tsx?$/.test(n))];
+  const banned = /\$17 ?one[- ]time|one[- ]time \$17|\$17 un solo pago|un solo pago de \$17|pago único de \$17|\$17 pagamento único|pagamento único de \$17|\$17 (is|are) (paid|charged) once|se pagan una sola vez|são pagos uma única vez|nothing to cancel|nada que cancelar|nada para cancelar|no monthly membership fee|no hay cuota mensual de membresía|não há mensalidade|nothing to renew|nada que renovar|February 28, 2027|28 de febrero de 2027|2027-02-28|Limited time only|Solo por tiempo limitado|Só por tempo limitado|data-offer-timer|prepaid pack|paquete prepago|pacote pré-pago|\$(50|97|100) ?\/ ?(mo|month|mes|mês)\b.{0,40}(All-Access|new members?)/i;
+  for (const name of files) assert.doesNotMatch(read(name), banned, name);
+  // Monthly pricing is required where All-Access is sold, in all three languages.
+  for (const name of ['pricing', 'rei', 'commerce']) assert.match(page(name), /\$17\/month \+ usage/, name);
+  const rows = read('assets/revamp/i18n.js');
+  assert.ok(rows.includes('"$17/month + usage — full access to everything. Cancel anytime.","$17 al mes + uso — acceso completo a todo. Cancela cuando quieras.","$17/mês + uso — acesso completo a tudo. Cancele quando quiser."'));
+  assert.match(page('pricing'), /<h2>Cancel anytime<\/h2>/);
+  assert.match(page('legal'), /billed monthly to your saved card[\s\S]*cancel anytime in Billing &amp; Usage|billed monthly to your saved card[\s\S]*cancel anytime in Billing & Usage/);
+  assert.match(read('compensation.html'), /\$17\/month \+ usage/);
+});
+
+test('usage is post-paid with a $30 monthly minimum: readable fine print, legal terms, no prepaid or auto-reload claims', () => {
+  const EN = 'Usage is billed monthly at actual use, with a $30 monthly usage minimum. Cancel anytime.';
+  const ES = 'El uso se cobra cada mes según el uso real, con un mínimo de uso de $30 al mes. Cancela cuando quieras.';
+  const PT = 'O uso é cobrado mensalmente pelo uso real, com um mínimo de uso de $30 por mês. Cancele quando quiser.';
+  // Fine print sits under the $17/month buy button, in body-text color, never faint.
+  for (const name of ['pricing', 'rei', 'commerce']) assert.ok(page(name).includes(`<p class="pc-fine">${EN}</p>`), name);
+  assert.match(page('pricing'), /<h1>\$17\/month \+ usage\. Full access to everything\.<\/h1>/);
+  const css = read('assets/revamp/site.css').match(/\.pc-fine\{[^}]*\}/)[0];
+  assert.match(css, /color:inherit/);
+  assert.doesNotMatch(css, /opacity|color:#(6|7|8|9)/);
+  const rows = read('assets/revamp/i18n.js');
+  assert.ok(rows.includes(JSON.stringify([EN, ES, PT])));
+  assert.ok(rows.includes(JSON.stringify(['Start for $17/month', 'Empezar por $17 al mes', 'Comece por $17 por mês'])));
+  assert.ok(rows.includes(JSON.stringify(['Usage minimum adjustment', 'Ajuste por mínimo de uso', 'Ajuste pelo mínimo de uso'])));
+  assert.ok(rows.includes(JSON.stringify(['Your $17/month All-Access membership is active. Usage is billed monthly at actual use, with a $30 monthly usage minimum.', 'Tu membresía All-Access de $17 al mes está activa. El uso se cobra cada mes según el uso real, con un mínimo de uso de $30 al mes.', 'Sua assinatura All-Access de $17/mês está ativa. O uso é cobrado mensalmente pelo uso real, com um mínimo de uso de $30 por mês.'])));
+  // The in-app plans screen and the membership gate carry the same fine print.
+  const index = read('index.html');
+  assert.ok(index.split(`class="mm-usage-fine"`).length - 1 >= 3);
+  assert.ok(index.includes(`>${EN}</p>`));
+  assert.match(read('compensation.html'), /billed monthly at actual use, with a \$30 monthly usage minimum/);
+  // Legal: the minimum, how usage is collected, final usage, failed payments.
+  const legal = page('legal');
+  assert.match(legal, /Tool and AI usage is billed monthly at actual use, with a \$30 monthly usage minimum\./);
+  assert.match(legal, /charged to it each month at each membership renewal/);
+  assert.match(legal, /Usage minimum adjustment/);
+  assert.match(legal, /Any usage not yet billed is charged when the membership ends\./);
+  assert.match(legal, /If a usage payment fails, paid AI agents pause until it is paid\./);
+  assert.match(legal, /con un mínimo de uso de \$30 al mes/);
+  assert.match(legal, /Ajuste por mínimo de uso/);
+  assert.match(legal, /com um mínimo de uso de \$30 por mês/);
+  assert.match(legal, /Ajuste pelo mínimo de uso/);
+  assert.match(read('assets/i18n/legal.js'), /los agentes de IA de pago se pausan hasta que se pague/);
+  assert.doesNotMatch(legal, /exempt|owner account|cuenta exenta/i);
+  // No prepaid credit / auto-reload claims anywhere in new-member copy.
+  const ownedElsewhere = /assets\/revamp\/(guided-enrollment|usage-billing-panel)\.js$|assets\/all-access\.js$/;
+  const files = ['index.html', 'compensation.html', 'server/grok-voice/service.js', ...walk('pages'), ...walk('site'), ...walk('assets').filter((n) => /\.js$/.test(n) && !ownedElsewhere.test(n)), ...walk('trading-master/src').filter((n) => !/\.test\.tsx?$/.test(n))];
+  const prepaid = /auto-?reload|prepaid|recarga autom[áa]tica|cr[ée]dito (de uso )?prepagado|pr[ée]-pago|reloads? \$20|drops below \$5|baja de \$5|grace buffer|margen de gracia|usage credit|cr[ée]dito de uso/i;
+  for (const name of files) assert.doesNotMatch(read(name), prepaid, name);
 });
 
 test('members never see the usage multiplier', () => {
   const visible = (html) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
   for (const name of Object.keys(PAGES)) assert.doesNotMatch(visible(page(name)), /mark-?up|multiplier|\b[25]\s?[x×]\b/i, name);
-  assert.match(page('pricing'), /AI usage is billed separately based on what you use/);
+  assert.match(page('pricing'), /Tool and AI usage is billed monthly at actual use/);
   for (const name of ['revamp/offer-timer.js', 'trading-bot-admin.js', 'trading-bot-admin.css', 'all-access.js', 'membership-options.js', 'member-access.js', 'creative/studio.js', 'surplus-finder/workspace.js']) assert.ok(!/mark-?up\b|multiplier|× ?\d|\b\d+x (the )?(cost|provider)/i.test(read('assets/' + name)), name + ' mentions the multiplier');
   assert.match(read('trading-master/src/App.tsx'), /import\.meta\.env\.DEV \|\| import\.meta\.env\.VITE_TM_ADMIN === "1"/);
   assert.doesNotMatch(read('trading-master/src/Shell.tsx'), /"\/admin/);
@@ -229,7 +282,7 @@ test('each agent page has its three-stage funnel, right after the hero', () => {
     assert.match(funnel, /<aside class="fn-guide"/, name + ' has the AI Setup Guide');
     assert.match(last, /class="fn-ready"/, name + ' ends on a readiness checklist');
     assert.match(last, /href="https:\/\/www\.skool\.com\/moneymasteries" target="_blank" rel="noopener noreferrer">Open the Academy</);
-    assert.match(last, /href="\/pricing">See All-Access, \$17\/mo \+ usage</);
+    assert.match(last, /href="\/pricing">See All-Access, \$17\/month \+ usage</);
     assert.match(last, /href="\/\?join=1"/);
     assert.ok(html.indexOf('/assets/revamp/agent-funnels.js') < html.indexOf('/assets/revamp/site.js'), 'it listens before the first rv:lang');
   }
