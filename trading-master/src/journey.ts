@@ -320,9 +320,9 @@ export function spokenFor(kind: string, journey: Journey, lang: Lang = "en"): st
     );
   if (kind === "offer")
     return `${t(
-      "You pay seventeen dollars to enroll. After that you only pay thirty percent when the copy trading profits, with a seventeen dollar minimum, until our share reaches one million.",
-      "Pagas diecisiete dólares para inscribirte. Después solo pagas el treinta por ciento cuando la copia de operaciones da ganancias, con un mínimo de diecisiete dólares, hasta que nuestra parte llegue a un millón.",
-      "Você paga dezessete dólares para se inscrever. Depois disso, só paga trinta por cento quando a cópia de operações dá lucro, com mínimo de dezessete dólares, até a nossa parte chegar a um milhão.",
+      "You pay seventeen dollars a month plus usage for All-Access, and that opens all three masteries and every AI tool. Usage is billed monthly at actual use, with a thirty dollar monthly usage minimum. You can cancel anytime. Copy trading has its own monthly program payment: thirty percent when the copy trading profits, with a seventeen dollar minimum, until our share reaches one million.",
+      "Pagas diecisiete dólares al mes más uso por All-Access, y eso abre las tres maestrías y todas las herramientas de IA. El uso se cobra cada mes según el uso real, con un mínimo de uso de treinta dólares al mes. Puedes cancelar cuando quieras. La copia de operaciones tiene su propio pago mensual del programa: el treinta por ciento cuando la copia de operaciones da ganancias, con un mínimo de diecisiete dólares, hasta que nuestra parte llegue a un millón.",
+      "Você paga dezessete dólares por mês mais uso pelo All-Access, e isso abre os três masteries e todas as ferramentas de IA. O uso é cobrado mensalmente pelo uso real, com um mínimo de uso de trinta dólares por mês. Você pode cancelar quando quiser. A cópia de operações tem o seu próprio pagamento mensal do programa: trinta por cento quando a cópia de operações dá lucro, com mínimo de dezessete dólares, até a nossa parte chegar a um milhão.",
     )} ${studentAiLine(lang)} ${goalDisclaimer(lang)}`;
   return t(
     "You're in. The ten million is a goal, starting at zero. The desk is the next step.",

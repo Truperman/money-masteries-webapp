@@ -195,3 +195,11 @@ test('the trading app loads the same config file live and bundles it through one
   const others = fs.readdirSync(path.join(root, 'trading-master/src'), { recursive: true }).filter((name) => /\.tsx?$/.test(name) && !/\.test\.ts$/.test(name) && name !== 'affiliateLinks.ts');
   for (const name of others) assert.doesNotMatch(read('trading-master/src/' + name), /(import|require)\b[^;\n]*affiliate-links\.js/, `${name} goes through affiliateLinks.ts`);
 });
+
+test('the agent funnel pages sell $17/month first, with the $30 usage minimum as fine print and no prepaid or auto-reload claims', () => {
+  for (const name of ['commerce', 'rei']) {
+    const html = read(`pages/${name}.html`);
+    assert.match(html, /<a class="pc-btn" href="\/pricing\?enrollStep=1">Start for \$17\/month<\/a>\s*<p class="pc-fine">Usage is billed monthly at actual use, with a \$30 monthly usage minimum\. Cancel anytime\.<\/p>/, name);
+    assert.doesNotMatch(html, /auto-?reload|prepaid|recarga autom|crédito (de uso )?prepagado|pré-pago|reloads \$20/i, name);
+  }
+});

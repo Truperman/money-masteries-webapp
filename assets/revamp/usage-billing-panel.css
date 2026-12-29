@@ -1,0 +1,59 @@
+/* Billing & Usage: usage this month, the monthly usage minimum, the estimate, the saved card and history. */
+.ubp{--ubp-bg:#121820;--ubp-ink:#eef2f1;--ubp-soft:#aebdbb;--ubp-line:#2a3a40;--ubp-gold:#e6c37c;--ubp-gold-ink:#1a1408;--ubp-ok:#5fd3a6;--ubp-warn:#f2b35b;--ubp-bad:#ff8a7a;display:block;color:var(--ubp-ink);font-family:"Outfit",system-ui,sans-serif}
+.ubp *{box-sizing:border-box}
+.ubp-card,.ubp-owner{max-width:760px;margin:0 auto 18px;padding:clamp(18px,3.5vw,28px);border:1px solid var(--ubp-line);border-radius:16px;background:var(--ubp-bg)}
+.ubp-title{margin:0;font-size:1.5rem;font-weight:600}
+.ubp h3{margin:22px 0 10px;font-size:1.1rem}
+.ubp-preview,.ubp-small{margin:6px 0 0;font-size:.86rem;color:var(--ubp-soft)}
+.ubp-alert{margin:16px 0 4px;padding:16px;border:1px solid var(--ubp-bad);border-radius:12px;background:rgba(255,138,122,.1)}
+.ubp-alert p{margin:6px 0 12px;line-height:1.5}
+.ubp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0 8px}
+.ubp-stats>div{padding:14px 16px;border:1px solid var(--ubp-line);border-radius:12px}
+.ubp-stats span{display:block;font-size:.88rem;color:var(--ubp-soft)}
+.ubp-badge{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;font-size:.92rem;font-weight:700}
+.ubp-badge-active{background:rgba(95,211,166,.16);color:var(--ubp-ok)}
+.ubp-badge-action_needed{background:rgba(255,138,122,.18);color:var(--ubp-bad)}
+.ubp-badge-setup_needed{background:rgba(174,189,187,.16);color:var(--ubp-soft)}
+.ubp-cardline{margin:6px 0 14px;color:var(--ubp-soft)}
+.ubp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ubp-grid label{display:grid;gap:6px;font-size:.92rem;font-weight:600}
+.ubp-actions{display:flex;flex-wrap:wrap;gap:10px}
+.ubp-btn{min-height:46px;padding:10px 18px;border:0;border-radius:10px;background:var(--ubp-gold);color:var(--ubp-gold-ink);font:inherit;font-weight:750;cursor:pointer}
+.ubp-btn:disabled{opacity:.5;cursor:progress}
+.ubp-ghost{background:transparent;color:var(--ubp-ink);border:1px solid var(--ubp-line)}
+.ubp-btn:focus-visible{outline:3px solid var(--ubp-gold);outline-offset:2px}
+.ubp-note{min-height:1.3em;margin:0;color:var(--ubp-ok);font-size:.92rem}
+.ubp-scroll{overflow-x:auto}
+.ubp-table{width:100%;min-width:440px;border-collapse:collapse}
+.ubp-table th,.ubp-table td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--ubp-line);font-weight:400}
+.ubp-table th{font-weight:650;color:var(--ubp-soft);font-size:.88rem}
+.ubp-pos{color:var(--ubp-ok)}.ubp-neg{color:var(--ubp-ink)}
+.ubp-owner{border-color:var(--ubp-gold)}
+.ubp-owner h3{margin-top:0}
+@media(max-width:560px){.ubp-table{min-width:0;font-size:.82rem}.ubp-table th,.ubp-table td{padding:8px 4px}.ubp-table td:first-child,.ubp-table th:first-child{white-space:nowrap}}
+.ubp-membership{margin:18px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--ubp-line);border-radius:12px}
+.ubp-membership span{display:block;color:var(--ubp-soft);font-size:.88rem}
+.ubp-membership b{display:block;font-size:1.15rem}
+.ubp-membership p{margin:4px 0 0}
+.ubp-membership .ubp-note{flex-basis:100%}
+.ubp-membership[data-cancel-at-period-end="1"]{border-color:var(--ubp-gold)}
+
+.ubp-amount{display:block;margin-top:4px;font-size:1.7rem;font-variant-numeric:tabular-nums}
+.ubp-estimate{border-color:var(--ubp-gold)!important}
+.ubp-estimate .ubp-amount{color:var(--ubp-gold)}
+/* Fine print stays readable: light ink on the dark card, not faint grey. */
+.ubp-fine{margin:4px 0 8px;font-size:.9rem;line-height:1.5;color:#d9e3e1}
+.ubp-statusnote{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--ubp-gold);background:rgba(230,195,124,.08);border-radius:0 8px 8px 0}
+.ubp-statusrow{display:flex;align-items:center;gap:12px;margin:10px 0}
+.ubp-statusrow span{color:var(--ubp-soft);font-size:.9rem}
+.ubp-statusrow .ubp-badge{margin-top:0}
+.ubp-badge-ended{background:rgba(174,189,187,.16);color:var(--ubp-soft)}
+.ubp-badge-exempt{background:rgba(230,195,124,.16);color:var(--ubp-gold)}
+.ubp-cardrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}
+.ubp-cardrow .ubp-cardline{margin:0}
+.ubp-cardrow .ubp-small{margin:2px 0 0}
+.ubp-st-payment_failed{color:var(--ubp-bad);font-weight:650}
+.ubp-st-paid{color:var(--ubp-ok)}
+.ubp-field{display:grid;gap:6px;max-width:260px;margin:0 0 12px;font-size:.92rem;font-weight:600}
+.ubp-field input{min-height:46px;padding:10px 12px;border:1px solid var(--ubp-line);border-radius:10px;background:#0b1015;color:var(--ubp-ink);font:inherit}
+.ubp-field input:focus-visible{outline:3px solid var(--ubp-gold);outline-offset:2px}

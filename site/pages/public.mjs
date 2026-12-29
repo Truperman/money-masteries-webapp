@@ -1,5 +1,5 @@
 import { LEGAL_I18N, LEGAL_NOTE } from '../legal-i18n.mjs';
-import { t, chip, page, pricingCards, offerTerms, copyTradingTerms, CONTACT, OFFER_SCRIPT } from '../lib.mjs';
+import { t, chip, page, pricingCards, offerTerms, offerLine, usageFinePrint, copyTradingTerms, CONTACT, OFFER_SCRIPT, ENROLL_SCRIPT, BILLING_PANEL_SCRIPT } from '../lib.mjs';
 
 const join = () => t('Join Free', 'Únete gratis', 'Entrar grátis');
 
@@ -91,30 +91,26 @@ const community = (linksScript) => page({
 });
 
 /* ── Pricing: deep teal with the gold card ──────────────────────────────── */
+/* The 5-step guided enrollment mounts in #mmGuidedEnrollment (?enrollStep=1..5 opens any step).
+   ?view=billing shows the Billing & Usage panel in preview instead. */
 const pricing = () => page({
-  id: 'pricing', path: '/pricing', css: 'pricing-page', scripts: [OFFER_SCRIPT], theme: '#071a1c',
+  id: 'pricing', path: '/pricing', css: 'pricing-page', theme: '#071a1c',
+  styles: ['/assets/revamp/guided-enrollment.css', '/assets/revamp/usage-billing-panel.css'],
+  scripts: [OFFER_SCRIPT, ENROLL_SCRIPT, BILLING_PANEL_SCRIPT],
   title: ['Pricing | Money Masteries', 'Precios | Money Masteries', 'Preços | Money Masteries'],
-  desc: ['Every course is free. All-Access opens all three niches for $17 a month plus usage. After February 28, 2027, new memberships are $50 and $100 a month.', 'Todos los cursos son gratis. All-Access abre los tres nichos por $17 al mes más uso. Después del 28 de febrero de 2027, las membresías nuevas cuestan $50 y $100 al mes.', 'Todos os cursos são grátis. O All-Access abre os três nichos por $17 por mês mais uso. Depois de 28 de fevereiro de 2027, as novas assinaturas custam $50 e $100 por mês.'],
-  body: `<section class="pr-hero"><h1>${t('Every course is free. Memberships unlock the AI agents.', 'Todos los cursos son gratis. Las membresías desbloquean los agentes de IA.', 'Todos os cursos são grátis. As assinaturas liberam os agentes de IA.')}</h1>
-<p>${t('You never pay for education, community or coaching here. You pay when you want an agent or a tool to help with the work.', 'Aquí nunca pagas por educación, comunidad ni asesoría. Pagas cuando quieres que un agente o una herramienta te ayude con el trabajo.', 'Aqui você nunca paga por educação, comunidade ou orientação. Você paga quando quer que um agente ou uma ferramenta ajude no trabalho.')}</p></section>
+  desc: ['Every course is free. All-Access is $17/month + usage — full access to everything. Cancel anytime.', 'Todos los cursos son gratis. All-Access cuesta $17 al mes + uso — acceso completo a todo. Cancela cuando quieras.', 'Todos os cursos são grátis. O All-Access custa $17/mês + uso — acesso completo a tudo. Cancele quando quiser.'],
+  body: `<section class="pr-hero"><h1>${t('$17/month + usage. Full access to everything.', '$17 al mes + uso. Acceso completo a todo.', '$17/mês + uso. Acesso completo a tudo.')}</h1>
+<p class="pr-line">${offerLine()}</p>
+<p>${t('Every course, the community and coaching stay free. The $17/month membership opens Real Estate Mastery, Ecommerce Mastery, Trading Mastery and every AI agent. On top of that, you only pay for the AI usage you actually use. Cancel anytime.', 'Todos los cursos, la comunidad y la asesoría siguen siendo gratis. La membresía de $17 al mes abre Real Estate Mastery, Ecommerce Mastery, Trading Mastery y todos los agentes de IA. Además, solo pagas por el uso de IA que realmente usas. Cancela cuando quieras.', 'Todos os cursos, a comunidade e a orientação continuam grátis. A assinatura de $17/mês abre Real Estate Mastery, Ecommerce Mastery, Trading Mastery e todos os agentes de IA. Além disso, você só paga pelo uso de IA que realmente usar. Cancele quando quiser.')}</p>
+<p class="pc-fine">${usageFinePrint()}</p></section>
+<section class="pr-enroll" id="enroll" aria-label="${t('Guided enrollment', 'Inscripción guiada', 'Inscrição guiada')}"><div id="mmGuidedEnrollment" data-guided-enrollment></div></section>
+<section class="pr-billing" id="billing" aria-label="${t('Billing & Usage', 'Facturación y Uso', 'Cobrança e Uso')}" hidden><div id="mmUsageBillingPanel" data-usage-billing-panel></div></section>
 <section class="pr-plans">${pricingCards()}</section>
-<section class="pr-table"><h2>${t('What each plan opens', 'Qué abre cada plan', 'O que cada plano abre')}</h2>
-<div class="pr-scroll" tabindex="0" role="region" aria-label="${t('Plan comparison', 'Comparación de planes', 'Comparação de planos')}"><table>
-<thead><tr><td></td><th scope="col">${t('Free', 'Gratis', 'Grátis')}</th><th scope="col">${t('All-Access', 'All-Access', 'All-Access')}</th><th scope="col">${t('Pro', 'Pro', 'Pro')}</th><th scope="col">${t('Elite', 'Elite', 'Elite')}</th></tr></thead>
-<tbody>
-${[
-    [t('Lessons, community and coaching', 'Lecciones, comunidad y asesoría', 'Aulas, comunidade e orientação'), 1, 1, 1, 1],
-    [t('AI agent workspaces', 'Espacios de los agentes de IA', 'Espaços dos agentes de IA'), 0, 3, 'one', 3],
-    [t('Business Automation', "Automatización de negocios", "Automação de negócios"), 0, 1, 0, 1],
-    [t('Creative Studio', "Estudio creativo", "Estúdio criativo"), 0, 1, 1, 1],
-  ].map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map((c) => `<td>${c === 1 ? t('Yes', 'Sí', 'Sim') : c === 3 ? t('All three', 'Los tres', 'Os três') : c === 'one' ? t('One niche', 'Un nicho', 'Um nicho') : `<span class="pr-no">${t('No', 'No', 'Não')}</span>`}</td>`).join('')}</tr>`).join('\n')}
-</tbody></table></div></section>
 <section class="pr-notes">
-<div><h2>${t('When the $17 offer ends', 'Cuando termine la oferta de $17', 'Quando a oferta de $17 terminar')}</h2><p>${t('You can join at $17 a month until 11:59 PM Mountain Time on February 28, 2027.', 'Puedes unirte por $17 al mes hasta las 11:59 PM, hora de la Montaña (EE. UU.), del 28 de febrero de 2027.', 'Você pode entrar por $17 por mês até 23h59, horário das Montanhas (EUA), de 28 de fevereiro de 2027.')} <span>${offerTerms.after()}</span></p></div>
-<div><h2>${t('Trading Bot billing', "Cobro del bot de comercio bursátil", "Cobrança do robô de comércio no mercado")}</h2><p>${t('For the first 30 days after you activate the Trading Bot, you pay for usage only. Starting 30 days after activation, an additional monthly custom charge applies. The amount follows the terms agreed with you, and it is charged at most once a month.', "Durante los primeros 30 días después de activar el bot de comercio bursátil, solo pagas el uso. A partir de los 30 días de la activación, se suma un cargo mensual personalizado. El monto sigue los términos acordados contigo y se cobra como máximo una vez al mes.", "Nos primeiros 30 dias após ativar o robô de comércio no mercado, você paga só o uso. A partir de 30 dias após a ativação, soma-se uma cobrança mensal personalizada. O valor segue os termos combinados com você e é cobrado no máximo uma vez por mês.")}</p></div>
-<div><h2>${t('How usage works', 'Cómo funciona el uso', 'Como funciona o uso')}</h2><p>${t('AI usage is billed separately based on what you use. Lessons, calculators and course playback are never metered.', 'El uso de IA se cobra aparte según lo que uses. Las lecciones, calculadoras y videos de los cursos nunca se miden.', 'O uso de IA é cobrado à parte conforme o que você usar. Aulas, calculadoras e vídeos dos cursos nunca são medidos.')}</p></div>
-<div><h2>${t('Copy trading', "Copia de operaciones", "Cópia de operações")}</h2>${copyTradingTerms()}</div>
-<div><h2>${t('Cancelling', 'Cancelar', 'Cancelamento')}</h2><p>${t('Cancel any time to stop future billing. You keep paid access until the end of the month you paid for, and free access after that.', 'Cancela cuando quieras para detener cobros futuros. Conservas el acceso de pago hasta el final del mes pagado, y después el acceso gratis.', 'Cancele quando quiser para parar cobranças futuras. Você mantém o acesso pago até o fim do mês pago e o acesso grátis depois disso.')}</p></div>
+<div><h2>${t('How usage billing works', 'Cómo se cobra el uso', 'Como o uso é cobrado')}</h2><p><span>${offerTerms.usage()}</span> <span>${t('Lessons, calculators and course playback are never metered.', 'Las lecciones, calculadoras y videos de los cursos nunca se miden.', 'Aulas, calculadoras e vídeos dos cursos nunca são medidos.')}</span></p></div>
+<div><h2>${t('Trading Bot billing', 'Cobro del bot de comercio bursátil', 'Cobrança do robô de comércio no mercado')}</h2><p>${t('For the first 30 days after you activate the Trading Bot, you pay for usage only. Starting 30 days after activation, an additional monthly custom charge applies. The amount follows the terms agreed with you, and it is charged at most once a month.', 'Durante los primeros 30 días después de activar el bot de comercio bursátil, solo pagas el uso. A partir de los 30 días de la activación, se suma un cargo mensual personalizado. El monto sigue los términos acordados contigo y se cobra como máximo una vez al mes.', 'Nos primeiros 30 dias após ativar o robô de comércio no mercado, você paga só o uso. A partir de 30 dias após a ativação, soma-se uma cobrança mensal personalizada. O valor segue os termos combinados com você e é cobrado no máximo uma vez por mês.')}</p></div>
+<div><h2>${t('Copy trading', 'Copia de operaciones', 'Cópia de operações')}</h2>${copyTradingTerms()}</div>
+<div><h2>${t('Cancel anytime', 'Cancela cuando quieras', 'Cancele quando quiser')}</h2><p>${t('Cancel your $17/month membership anytime in Billing & Usage. It stops renewing, and you keep access until the end of the month you already paid for. Any usage not yet billed is charged when the membership ends.', 'Cancela tu membresía de $17 al mes cuando quieras en Facturación y Uso. Deja de renovarse y conservas el acceso hasta el final del mes que ya pagaste. El uso que aún no se haya cobrado se cobra cuando termina la membresía.', 'Cancele sua assinatura de $17/mês quando quiser em Cobrança e Uso. Ela deixa de renovar e você mantém o acesso até o fim do mês que já pagou. O uso ainda não cobrado é cobrado quando a assinatura termina.')}</p></div>
 </section>`,
 });
 

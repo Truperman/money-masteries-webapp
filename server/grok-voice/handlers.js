@@ -1,8 +1,14 @@
 'use strict';
 const { createRealtimeSession } = require('./service');
 
-/* Only these three choices come from the visitor. The token lifetime is set on the server. */
-const choices = (body) => ({ voice: body?.voice, gender: body?.gender, lang: body?.lang });
+/* Only these choices come from the visitor. The token lifetime is set on the server.
+ * Step context may come as `step: {...}` or as top-level stepNumber/totalSteps/stepTitle/nextAction/language. */
+const STEP_KEYS = ['stepNumber', 'totalSteps', 'stepTitle', 'nextAction', 'language'];
+const stepFrom = (body) => {
+  if (body?.step && typeof body.step === 'object') return body.step;
+  return STEP_KEYS.some((k) => body?.[k] != null) ? Object.fromEntries(STEP_KEYS.map((k) => [k, body[k]])) : undefined;
+};
+const choices = (body) => ({ voice: body?.voice, gender: body?.gender, lang: body?.lang, step: stepFrom(body) });
 /* Errors made by the service carry a status and a safe message. Anything else is hidden. */
 const describe = (error) => (Number.isInteger(error?.status)
   ? { status: error.status, message: error.message }

@@ -68,7 +68,7 @@ ${academyLink('hm-more', t('Open the Academy', 'Abrir la Academia', 'Abrir a Aca
 ${list([
     t('Trading Mastery, Ecommerce Mastery and REAL ESTATE MASTERY', 'Trading Mastery, Ecommerce Mastery y REAL ESTATE MASTERY', 'Trading Mastery, Ecommerce Mastery e REAL ESTATE MASTERY'),
     t('Creative Studio and the other tools', "Estudio creativo y las demás herramientas", "Estúdio criativo e as outras ferramentas"),
-    t('$17 a month plus usage with All-Access', '$17 al mes más uso con All-Access', '$17 por mês mais uso com All-Access'),
+    t('$17/month plus usage with All-Access', '$17 al mes más uso con All-Access', '$17/mês mais uso com All-Access'),
     t('AI usage is billed separately based on what you use', 'El uso de IA se cobra aparte según lo que uses', 'O uso de IA é cobrado à parte conforme o que você usar')])}
 <a class="hm-more" href="/pricing">${t('See pricing', 'Ver precios', 'Ver preços')}</a></div>
 </div>

@@ -7,7 +7,7 @@ import { FloorEnergy } from "../floor";
 import { equityCurve, hashString, money, programPaid } from "../format";
 import { GenioSection, OutLink } from "../Genio";
 import { GENIO, PRODUCT_NAME } from "../genioConfig";
-import { useLang, useT } from "../lang";
+import { ALL_ACCESS_OFFER, USAGE_BILLING, useLang, useT } from "../lang";
 import { PARTNER_NAMES, PROP_COPY_RULE, SETUP_PATHS, pick } from "../setupCoach";
 import { LiveCandles } from "../liveCandles";
 import { useStageNames } from "../Stages";
@@ -217,14 +217,16 @@ export function Landing() {
           </div>
           <div className="price-grid">
             <article className="price-card glass lift">
-              <p className="eyebrow">{t("Membership", "Membresía", "Assinatura")}</p>
+              <p className="eyebrow">{t("All-Access", "All-Access", "All-Access")}</p>
               <p className="price-figure">$17</p>
-              <p className="price-unit">{t("a month, plus usage", "al mes, más uso", "por mês, mais uso")}</p>
+              <p className="price-unit">{t("/month + usage", "al mes + uso", "/mês + uso")}</p>
               <ul>
+                <li>{t(ALL_ACCESS_OFFER.en, ALL_ACCESS_OFFER.es, ALL_ACCESS_OFFER.pt)}</li>
                 <li>{t("Opens the intake and your desk", "Abre la configuración y tu mesa", "Abre a configuração e a sua mesa")}</li>
-                <li>{t("The same All-Access membership that opens Real Estate, Ecommerce and Trading", "La misma membresía All-Access que abre Bienes Raíces, Comercio electrónico y Comercio bursátil", "A mesma assinatura All-Access que abre Imóveis, E-commerce e Comércio no mercado")}</li>
+                <li>{t("Full access to all three masteries (Real Estate, Ecommerce and Trading) and every AI tool", "Acceso completo a las tres maestrías (Bienes Raíces, Comercio electrónico y Comercio bursátil) y a todas las herramientas de IA", "Acesso completo aos três masteries (Imóveis, E-commerce e Comércio no mercado) e a todas as ferramentas de IA")}</li>
                 <li>{t("In this preview, the button records you and charges $0", "En esta vista previa, el botón te registra y cobra $0", "Nesta prévia, o botão registra você e cobra $0")}</li>
               </ul>
+              <p className="fine fine-usage">{t(USAGE_BILLING.en, USAGE_BILLING.es, USAGE_BILLING.pt)}</p>
             </article>
             <article className="price-card feature glass lift">
               <p className="eyebrow">{t("Goal", "Meta", "Meta")}</p>
@@ -232,7 +234,7 @@ export function Landing() {
               <p className="price-unit">{t("a goal", "una meta", "uma meta")}</p>
               <ul>
                 <li>{t("Our goal is to help you reach $10,000,000 with copy trading and bots", "Nuestra meta es ayudarte a llegar a $10,000,000 con copia de operaciones y bots", "Nossa meta é ajudar você a chegar a $10,000,000 com cópia de operações e robôs")}</li>
-                <li>{t("Each month: the higher of $17 or 30% of that month's copy-trading profit", "Cada mes: lo que sea mayor, $17 o el 30% de la ganancia de copia de operaciones de ese mes", "Cada mês: o que for maior, $17 ou 30% do lucro de cópia de operações daquele mês")}</li>
+                <li>{t("Copy-trading program payment, each month: the higher of $17 or 30% of that month's copy-trading profit. It is separate from the $17/month All-Access membership", "Pago del programa de copia de operaciones, cada mes: lo que sea mayor, $17 o el 30% de la ganancia de copia de operaciones de ese mes. Es aparte de la membresía All-Access de $17 al mes", "Pagamento do programa de cópia de operações, cada mês: o que for maior, $17 ou 30% do lucro de cópia de operações daquele mês. É separado da assinatura All-Access de $17/mês")}</li>
                 <li>{t("A month with no profit still bills $17, until the cap", "Un mes sin ganancia igual cobra $17, hasta el tope", "Um mês sem lucro ainda cobra $17, até o teto")}</li>
                 <li>{t("Our total share is capped at $1,000,000. After that you keep 100%", "Nuestra parte total tiene un tope de $1,000,000. Después te quedas con el 100%", "Nossa parte total tem teto de $1,000,000. Depois você fica com 100%")}</li>
                 <li>{t("Prepay is allowed", "Puedes pagar por adelantado", "Você pode pagar adiantado")}</li>
@@ -244,14 +246,15 @@ export function Landing() {
               <p className="price-unit">{t("Separate", "Aparte", "À parte")}</p>
               <ul>
                 <li>{t("AI usage is billed separately based on what you use.", "El uso de IA se cobra aparte según lo que uses.", "O uso de IA é cobrado à parte conforme o que você usar.")}</li>
+                <li>{t("Billed monthly at actual use, with a $30 monthly usage minimum", "Se cobra cada mes según el uso real, con un mínimo de uso de $30 al mes", "Cobrado mensalmente pelo uso real, com um mínimo de uso de $30 por mês")}</li>
                 <li>{t("It does not count toward the $1,000,000 cap", "No cuenta para el tope de $1,000,000", "Não conta para o teto de $1,000,000")}</li>
               </ul>
             </article>
           </div>
           <aside className="cross-link">
             <div>
-              <h3>All-Access · $17{t("/mo + usage", "/mes + uso", "/mês + uso")}</h3>
-              <p>{t("Opens every Money Masteries agent and tool, including the Trading Mastery workspace. Copy trading keeps the terms above.", "Abre todos los agentes y herramientas de Money Masteries, incluido el espacio de Trading Mastery. La copia de operaciones mantiene los términos de arriba.", "Abre todos os agentes e ferramentas da Money Masteries, incluindo o espaço do Trading Mastery. A cópia de operações mantém os termos acima.")}</p>
+              <h3>All-Access · $17{t("/month + usage", " al mes + uso", "/mês + uso")}</h3>
+              <p>{t("Your membership opens all three masteries and every Money Masteries agent and tool, including the Trading Mastery workspace. Cancel anytime. Copy trading keeps its own program payment above.", "Tu membresía abre las tres maestrías y todos los agentes y herramientas de Money Masteries, incluido el espacio de Trading Mastery. Cancela cuando quieras. La copia de operaciones mantiene su propio pago del programa, descrito arriba.", "Sua assinatura abre os três masteries e todos os agentes e ferramentas da Money Masteries, incluindo o espaço do Trading Mastery. Cancele quando quiser. A cópia de operações mantém o seu próprio pagamento do programa, descrito acima.")}</p>
             </div>
             <a className="btn btn-ghost" href="/pricing">{t("See All-Access", "Ver All-Access", "Ver All-Access")}</a>
           </aside>

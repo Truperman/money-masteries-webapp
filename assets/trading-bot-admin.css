@@ -32,7 +32,7 @@
 .tbb-form button:disabled{color:#c2cddd;background:#2b394d;cursor:not-allowed;opacity:1}
 .tbb-note{grid-column:1/-1;margin:0;font-size:.86rem;color:var(--soft)}.tbb-note:empty{display:none}.tbb-note.is-error{color:#ffb9bd;font-weight:600}
 .tbb-message{padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
-.tbb-alone #screen-admin>:not(#admpanel-trading-bot-billing){display:none!important}
+.tbb-alone #screen-admin>:not(#admpanel-trading-bot-billing):not(#admpanel-usage-minimum){display:none!important}
 
 @media(max-width:1180px){
   /* Every cell shows its own label here. */

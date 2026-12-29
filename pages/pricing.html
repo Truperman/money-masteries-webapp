@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pricing | Money Masteries</title>
-<meta name="description" content="Every course is free. All-Access opens all three niches for $17 a month plus usage. After February 28, 2027, new memberships are $50 and $100 a month.">
+<meta name="description" content="Every course is free. All-Access is $17/month + usage — full access to everything. Cancel anytime.">
 <link rel="canonical" href="https://www.moneymasteries.com/pricing">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Money Masteries">
 <meta property="og:title" content="Pricing | Money Masteries">
-<meta property="og:description" content="Every course is free. All-Access opens all three niches for $17 a month plus usage. After February 28, 2027, new memberships are $50 and $100 a month.">
+<meta property="og:description" content="Every course is free. All-Access is $17/month + usage — full access to everything. Cancel anytime.">
 <meta property="og:url" content="https://www.moneymasteries.com/pricing">
 <meta name="theme-color" content="#071a1c">
 <meta name="color-scheme" content="dark">
@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="/assets/revamp/fonts.css">
 <link rel="stylesheet" href="/assets/revamp/site.css">
 <link rel="stylesheet" href="/assets/revamp/pricing-page.css">
+<link rel="stylesheet" href="/assets/revamp/guided-enrollment.css">
+<link rel="stylesheet" href="/assets/revamp/usage-billing-panel.css">
 <link rel="stylesheet" href="/assets/revamp/grok-voice-bubble.css">
 </head>
 <body class="rv-page pg-pricing">
@@ -40,25 +42,25 @@
 <button type="button" class="rv-burger" aria-expanded="false" aria-controls="rvNav" aria-label="Open menu"><i aria-hidden="true"></i></button>
 </header>
 <main id="main">
-<section class="pr-hero"><h1>Every course is free. Memberships unlock the AI agents.</h1>
-<p>You never pay for education, community or coaching here. You pay when you want an agent or a tool to help with the work.</p></section>
-<section class="pr-plans"><div class="pc-grid" id="rvPricing">
+<section class="pr-hero"><h1>$17/month + usage. Full access to everything.</h1>
+<p class="pr-line">$17/month + usage — full access to everything. Cancel anytime.</p>
+<p>Every course, the community and coaching stay free. The $17/month membership opens Real Estate Mastery, Ecommerce Mastery, Trading Mastery and every AI agent. On top of that, you only pay for the AI usage you actually use. Cancel anytime.</p>
+<p class="pc-fine">Usage is billed monthly at actual use, with a $30 monthly usage minimum. Cancel anytime.</p></section>
+<section class="pr-enroll" id="enroll" aria-label="Guided enrollment"><div id="mmGuidedEnrollment" data-guided-enrollment></div></section>
+<section class="pr-billing" id="billing" aria-label="Billing &amp; Usage" hidden><div id="mmUsageBillingPanel" data-usage-billing-panel></div></section>
+<section class="pr-plans"><div class="pc-grid pc-grid-2" id="rvPricing">
 <article class="pc pc-aa" data-plan="allaccess">
-<div class="pc-limited">Limited time only</div>
 <h3>All-Access <span class="pc-rec">Recommended</span></h3>
-<p class="pc-price"><b class="notranslate">$17</b><span>/mo</span> <em>+ usage</em></p>
-<div class="of-timer" data-offer-timer role="timer" aria-label="Time left to join at $17 a month">
-<p class="of-lead notranslate" data-offer-lead>Ends February 28, 2027</p>
-<div class="of-parts"><span><b class="notranslate" data-offer-value="days">--</b><small class="notranslate" data-offer-unit="days">Days</small></span><span><b class="notranslate" data-offer-value="hours">--</b><small class="notranslate" data-offer-unit="hours">Hours</small></span><span><b class="notranslate" data-offer-value="minutes">--</b><small class="notranslate" data-offer-unit="minutes">Minutes</small></span><span><b class="notranslate" data-offer-value="seconds">--</b><small class="notranslate" data-offer-unit="seconds">Seconds</small></span></div>
-</div>
+<p class="pc-price"><b class="notranslate">$17</b><span>/month</span> <em>+ usage</em></p>
+<p class="of-line">$17/month + usage — full access to everything. Cancel anytime.</p>
 <ul>
-<li>Unlocks all three niches and their tools: Real Estate, Ecommerce and Trading</li>
-<li>Tool and AI usage in every niche is billed separately and live</li>
+<li>Full access to all three masteries: Real Estate Mastery, Ecommerce Mastery and Trading Mastery, plus every AI agent and tool</li>
+<li>The membership is $17/month, billed to your saved card. Cancel anytime in Billing &amp; Usage; access stays on until the end of the month you paid for.</li>
+<li>Tool and AI usage is billed monthly at actual use and charged to your saved card with each membership renewal. A $30 monthly usage minimum applies: if your usage is lower, the difference appears as a &quot;Usage minimum adjustment&quot; line.</li>
 <li>Trading Bot: billed for usage only during the first 30 days. Starting 30 days after activation, an additional monthly custom charge applies, based on the terms you agreed to</li>
 </ul>
-<p class="of-after">After February 28, 2027, new memberships return to $50/month and $100/month. Existing $17/month members keep their $17/month rate.</p>
-<a class="pc-btn of-live" href="/?checkout=allaccess" data-rv-checkout>Start All-Access</a>
-<p class="pc-later of-ended">The $17 offer has ended. Existing $17/month members keep their rate.</p>
+<a class="pc-btn" href="/pricing?enrollStep=1" data-rv-checkout>Start for $17/month</a>
+<p class="pc-fine">Usage is billed monthly at actual use, with a $30 monthly usage minimum. Cancel anytime.</p>
 </article>
 <article class="pc pc-free" data-plan="free">
 <h3>Free</h3>
@@ -71,44 +73,12 @@
 </ul>
 <a class="pc-btn" href="/?join=1" data-rv-auth="signup">Join Free</a>
 </article>
-<article class="pc pc-pro" data-plan="pro">
-<h3>Pro</h3>
-<p class="pc-price"><b class="notranslate">$50</b><span>/mo</span></p>
-<p class="pc-later of-live">New memberships after February 28, 2027</p>
-<ul>
-<li>Tools for one niche you choose: Real Estate, Trading or Ecommerce</li>
-<li>30% direct membership commissions</li>
-<li>Usage billed separately</li>
-</ul>
-<a class="pc-btn of-ended" href="/?join=1" data-rv-auth="signup">Create account to enroll</a>
-</article>
-<article class="pc pc-elite" data-plan="elite">
-<h3>Elite</h3>
-<p class="pc-price"><b class="notranslate">$100</b><span>/mo</span></p>
-<p class="pc-later of-live">New memberships after February 28, 2027</p>
-<ul>
-<li>Tools for all 3 niches, plus Business Automation</li>
-<li>50% direct membership commissions</li>
-<li>Usage billed separately</li>
-</ul>
-<a class="pc-btn of-ended" href="/?join=1" data-rv-auth="signup">Create account to enroll</a>
-</article>
 </div></section>
-<section class="pr-table"><h2>What each plan opens</h2>
-<div class="pr-scroll" tabindex="0" role="region" aria-label="Plan comparison"><table>
-<thead><tr><td></td><th scope="col">Free</th><th scope="col">All-Access</th><th scope="col">Pro</th><th scope="col">Elite</th></tr></thead>
-<tbody>
-<tr><th scope="row">Lessons, community and coaching</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-<tr><th scope="row">AI agent workspaces</th><td><span class="pr-no">No</span></td><td>All three</td><td>One niche</td><td>All three</td></tr>
-<tr><th scope="row">Business Automation</th><td><span class="pr-no">No</span></td><td>Yes</td><td><span class="pr-no">No</span></td><td>Yes</td></tr>
-<tr><th scope="row">Creative Studio</th><td><span class="pr-no">No</span></td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-</tbody></table></div></section>
 <section class="pr-notes">
-<div><h2>When the $17 offer ends</h2><p>You can join at $17 a month until 11:59 PM Mountain Time on February 28, 2027. <span>After February 28, 2027, new memberships return to $50/month and $100/month. Existing $17/month members keep their $17/month rate.</span></p></div>
+<div><h2>How usage billing works</h2><p><span>Tool and AI usage is billed monthly at actual use and charged to your saved card with each membership renewal. A $30 monthly usage minimum applies: if your usage is lower, the difference appears as a &quot;Usage minimum adjustment&quot; line.</span> <span>Lessons, calculators and course playback are never metered.</span></p></div>
 <div><h2>Trading Bot billing</h2><p>For the first 30 days after you activate the Trading Bot, you pay for usage only. Starting 30 days after activation, an additional monthly custom charge applies. The amount follows the terms agreed with you, and it is charged at most once a month.</p></div>
-<div><h2>How usage works</h2><p>AI usage is billed separately based on what you use. Lessons, calculators and course playback are never metered.</p></div>
 <div><h2>Copy trading</h2><p>Copy trading with Trading Mastery costs the higher of $17 or 30% of that month’s copy-trading profit. Money Masteries’ share stops at $1,000,000 per student. The $10,000,000 figure is your own goal, not a promise. Trading can lose money, and results are not guaranteed.</p></div>
-<div><h2>Cancelling</h2><p>Cancel any time to stop future billing. You keep paid access until the end of the month you paid for, and free access after that.</p></div>
+<div><h2>Cancel anytime</h2><p>Cancel your $17/month membership anytime in Billing &amp; Usage. It stops renewing, and you keep access until the end of the month you already paid for. Any usage not yet billed is charged when the membership ends.</p></div>
 </section>
 </main>
 <footer class="rv-foot">
@@ -119,6 +89,8 @@
 <script src="/assets/revamp/translate.js"></script>
 <script src="/assets/revamp/i18n.js"></script>
 <script src="/assets/revamp/offer-timer.js"></script>
+<script src="/assets/revamp/guided-enrollment.js"></script>
+<script src="/assets/revamp/usage-billing-panel.js"></script>
 <script src="/assets/revamp/grok-voice-bubble.js"></script>
 <script src="/assets/revamp/site.js"></script>
 </body>
