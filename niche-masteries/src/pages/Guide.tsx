@@ -26,6 +26,7 @@ export function Guide() {
   });
   const [muted, setMuted] = useState(loadMuted);
   const [speaking, setSpeaking] = useState(false);
+  const [level, setLevel] = useState(0);
   const interacted = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -42,10 +43,24 @@ export function Guide() {
       : `${stage === 0 ? pick(NICHE.guide.intro, lang) + " " : ""}${pick(question.ask, lang)}`
     : `${pick(NICHE.guide.finish, lang)} ${t("Recommended path:", "Ruta recomendada:", "Caminho recomendado:")} ${pick(recommended.name, lang)}.`;
 
-  /* Genio reads each new line, only after the member has tapped something (browsers block speech before that). */
+  /*
+   * Genio reads each new line in the lifelike Money Masteries voice (browser voice only if that fails),
+   * only after the member has tapped something (browsers block audio before that).
+   */
   useEffect(() => {
     if (muted || !interacted.current) return;
-    setSpeaking(speak(say, lang, () => setSpeaking(false)));
+    let live = true;
+    setSpeaking(true);
+    void speak(say, lang, (next) => {
+      if (live) setLevel(next);
+    }).finally(() => {
+      if (!live) return;
+      setSpeaking(false);
+      setLevel(0);
+    });
+    return () => {
+      live = false;
+    };
   }, [say, lang, muted]);
 
   useEffect(() => () => stopSpeaking(), []);
@@ -69,6 +84,7 @@ export function Guide() {
     if (next) {
       stopSpeaking();
       setSpeaking(false);
+      setLevel(0);
     }
   }
 
@@ -95,7 +111,7 @@ export function Guide() {
 
       <div className="guide-body">
         <aside className="guide-genio panel">
-          <Orb size="lg" mode={speaking ? "speak" : "idle"} />
+          <Orb size="lg" mode={speaking ? "speak" : "idle"} level={level} />
           <p className="guide-say" aria-live="polite" data-genio-say="">
             {say}
           </p>
