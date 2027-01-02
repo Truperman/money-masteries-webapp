@@ -14,7 +14,7 @@ const NAMES = ['Trading Mastery', 'Ecommerce Mastery', 'REAL ESTATE MASTERY'];
 const OLD_NAMES = /REI Master\b|Trading Master\b|Commerce Agent|Ecommerce Master\b|Agente de Comerci|Agente de Comérci/;
 /* Every way a member normally arrives. None of them asks for My Building. */
 const ENTRIES = ['/', '/dashboard', '/?login=1', '/dashboard?login=1'];
-const PUBLIC = ['/', '/academy', '/pricing', '/community', '/legal', '/agents/commerce', '/agents/rei', '/trading-master/'];
+const PUBLIC = ['/', '/academy', '/pricing', '/community', '/legal', '/agents/commerce', '/agents/rei', '/agents/commerce/setup', '/agents/rei/setup', '/agents/commerce/guide', '/agents/rei/guide', '/trading-master/'];
 const FREE_ACADEMY = /Free Academy|Academia gratis|Academia grátis/i;
 const chrome = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((file) => fs.existsSync(file));
 const shots = process.argv[2] || '/workspace/mm-revamp-claude-shots';
@@ -103,6 +103,11 @@ function sampleMember({ plan, pendingGain }) {
       const now = await page.evaluate(() => document.querySelector('#appLayout .screen.active')?.id + location.pathname + location.search);
       same = now === last ? same + 1 : 0; last = now;
     }
+  };
+
+  const goHomeForDoors = async (page) => {
+    await page.evaluate(() => window.hideMasterPreviewOverlay?.());
+    if (!(await page.locator('#mmNiches').isVisible())) { await page.locator('#mainNav .nav-brand').click(); await page.locator('#mmNiches').waitFor({ state: 'visible' }); }
   };
 
   async function member({ size, plan, pendingGain, save }) {
@@ -227,20 +232,10 @@ function sampleMember({ plan, pendingGain }) {
     ok(await home.isVisible() && !(await tower.isVisible()), at + ': the logo returns to the niches');
     ok(!(await page.locator('#nav-dashboard').evaluate((el) => el.classList.contains('active'))), at + ': My Building is not selected after the logo');
 
-    /* The Commerce and REI doors open their member screens, with the same access rules
-       as the menu items (All-Access opens the tool; a free member gets Billing). */
-    const where = () => page.evaluate(() => [document.querySelector('#appLayout .screen.active')?.id, location.pathname + location.search]);
-    const goHome = async () => { await page.evaluate(() => window.hideMasterPreviewOverlay?.()); await page.locator('#mainNav .nav-brand').click(); await home.waitFor({ state: 'visible' }); };
-    for (const [door, screen] of [['commerce', 'mystoremaster'], ['rei', 'reimaster']]) {
-      await page.evaluate((s) => window.showScreen(s), screen);
-      await settle(page);
-      const menu = await where();
-      await goHome();
-      await page.locator(`#mmNiches .hm-door-${door}`).click();
-      await settle(page);
-      same(await where(), menu, `${at}: ${door} door goes where the menu item goes`);
-      if (plan === 'allaccess') same(menu, ['screen-' + screen, '/dashboard?view=' + screen], `${at}: ${door} door opens ${screen}`);
-      await goHome();
+    /* The Commerce and REI doors open their full mastery apps, just like Trading. */
+    for (const [door, address] of [['commerce', '/agents/commerce'], ['rei', '/agents/rei']]) {
+      const link = page.locator(`#mmNiches .hm-door-${door}`);
+      same([await link.getAttribute('href'), await link.getAttribute('data-mm-action'), await link.getAttribute('data-route')], [address, null, null], `${at}: ${door} door links to ${address}`);
     }
     ok(!(await page.locator('.gvb-panel').isVisible()), at + ': the chat is still closed');
 
@@ -250,6 +245,12 @@ function sampleMember({ plan, pendingGain }) {
       same(tab.url().replace(/\/$/, ''), SKOOL, at + ': the menu Academy opens Skool');
       await tab.close();
     }
+    /* Clicking a niche door leaves the dashboard for that mastery app. */
+    await goHomeForDoors(page);
+    await page.locator('#mmNiches .hm-door-rei').click();
+    await page.waitForURL((url) => url.pathname === '/agents/rei', { timeout: 10000 });
+    await page.locator('.desk-bar-title').waitFor({ state: 'visible' });
+    same((await page.locator('.desk-bar-title').innerText()).trim(), 'REAL ESTATE MASTERY v.1.0 (Genio)', at + ': the REI door opens REAL ESTATE MASTERY');
     same(errors, [], at + ': page errors');
     await context.close();
   }
@@ -317,7 +318,7 @@ function sampleMember({ plan, pendingGain }) {
     const page = await context.newPage();
     for (const address of PUBLIC) {
       await page.goto(base + address);
-      await page.waitForTimeout(address === '/trading-master/' ? 1200 : 500);
+      await page.waitForTimeout(address === '/trading-master/' || address.startsWith('/agents/') ? 1200 : 500);
       const at = `${size} ${address}`;
       await noFreeAcademy(page, at);
       const [text, title] = await page.evaluate(() => [document.body.innerText, document.title]);

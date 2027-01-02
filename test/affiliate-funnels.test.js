@@ -141,6 +141,13 @@ test('no generic signup or stand-in URL leaks into the built pages or the tradin
   for (const name of fs.readdirSync(path.join(root, 'trading-master/src'), { recursive: true })) {
     if (/\.tsx?$/.test(name) && !/\.test\.ts$/.test(name)) files.push('trading-master/src/' + name);
   }
+  files.push('niche-masteries/rei/index.html', 'niche-masteries/commerce/index.html');
+  for (const name of fs.readdirSync(path.join(root, 'niche-masteries/src'), { recursive: true })) {
+    if (/\.tsx?$/.test(name) && !/\.test\.ts$/.test(name)) files.push('niche-masteries/src/' + name);
+  }
+  for (const dir of ['niche-masteries/dist-rei/assets', 'niche-masteries/dist-commerce/assets']) {
+    if (fs.existsSync(path.join(root, dir))) for (const name of fs.readdirSync(path.join(root, dir))) if (name.endsWith('.js')) files.push(`${dir}/${name}`);
+  }
   const hits = files.filter((name) => GENERIC_URL.test(read(name))).map((name) => `${name}: ${read(name).match(GENERIC_URL)[0]}`);
   assert.deepEqual(hits, []);
   for (const name of ['commerce', 'rei']) {
@@ -202,4 +209,30 @@ test('the agent funnel pages sell $17/month first, with the $30 usage minimum as
     assert.match(html, /<a class="pc-btn" href="\/pricing\?enrollStep=1">Start for \$17\/month<\/a>\s*<p class="pc-fine">Usage is billed monthly at actual use, with a \$30 monthly usage minimum\. Cancel anytime\.<\/p>/, name);
     assert.doesNotMatch(html, /auto-?reload|prepaid|recarga autom|crédito (de uso )?prepagado|pré-pago|reloads \$20/i, name);
   }
+});
+
+test('REAL ESTATE MASTERY and Ecommerce Mastery read the same config through one bridge', () => {
+  for (const name of ['rei', 'commerce']) assert.match(read(`niche-masteries/${name}/index.html`), /<script src="\/assets\/revamp\/affiliate-links\.js"><\/script>/, name);
+  assert.match(read('niche-masteries/src/affiliateLinks.ts'), /^import "\.\.\/\.\.\/assets\/revamp\/affiliate-links\.js";$/m);
+  const others = fs.readdirSync(path.join(root, 'niche-masteries/src'), { recursive: true }).filter((name) => /\.tsx?$/.test(name) && !/\.test\.ts$/.test(name) && name !== 'affiliateLinks.ts');
+  for (const name of others) assert.doesNotMatch(read('niche-masteries/src/' + name), /(import|require)\b[^;\n]*affiliate-links\.js/, `${name} goes through affiliateLinks.ts`);
+  const docker = read('Dockerfile');
+  const stage = docker.slice(docker.indexOf('AS niche-masteries'), docker.indexOf('FROM nginx'));
+  assert.match(stage, /^COPY assets\/revamp\/affiliate-links\.js \/assets\/revamp\/affiliate-links\.js$/m, 'the niche build can see the shared file');
+});
+
+test('the niche Setup Coach shows partner buttons only through PartnerLink, pending until configured', () => {
+  const partner = read('niche-masteries/src/PartnerLink.tsx');
+  assert.match(partner, /rel=\{AFFILIATE_REL\}/);
+  assert.match(partner, /data-partner-state="pending"/);
+  assert.match(partner, /pendingPartnerLabel\(lang\)/);
+  assert.match(read('niche-masteries/src/affiliateLinks.ts'), /export const AFFILIATE_REL = "noopener noreferrer sponsored";/);
+  const setup = read('niche-masteries/src/pages/Setup.tsx');
+  assert.match(setup, /<PartnerLink linkKey=\{card\.key\}>/);
+  assert.match(setup, /<Disclosure \/>/);
+  const commerce = read('niche-masteries/src/content/commerce.ts');
+  assert.match(commerce, /cards: \[\{ key: "shopify"/);
+  for (const channel of ['TikTok Shop', 'Amazon', 'Walmart Marketplace']) assert.ok(commerce.includes(`{ name: "${channel}", note:`), channel);
+  assert.match(read('niche-masteries/src/content/rei.ts'), /\{ key: "skiptrace"[\s\S]*\{ key: "records"[\s\S]*\{ key: "crm"/);
+  assert.match(read('niche-masteries/src/content/rei.ts'), /No legal or financial advice\./);
 });

@@ -23,6 +23,8 @@ export function currentLang(): Lang {
 export function setLang(lang: Lang): void {
   document.cookie = `mmlang=${lang};path=/;max-age=31536000`;
   listeners.forEach((listener) => listener());
+  /* The shared voice/chat Agent bubble follows the same language event as the rest of the site. */
+  document.dispatchEvent(new CustomEvent("mm:langchange", { detail: { lang } }));
 }
 
 export function useLang(): Lang {
