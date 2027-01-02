@@ -19,3 +19,16 @@ trading-master/node_modules/
 trading-master/node_modules/**
 trading-master/dist/
 trading-master/dist/**
+!niche-masteries/
+!niche-masteries/**
+niche-masteries/node_modules/
+niche-masteries/node_modules/**
+niche-masteries/dist-rei/
+niche-masteries/dist-rei/**
+niche-masteries/dist-commerce/
+niche-masteries/dist-commerce/**
+!server/grok-voice/
+!server/grok-voice/**
+server/grok-voice/test/
+server/grok-voice/test/**
+!docker-entrypoint.sh

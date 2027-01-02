@@ -122,9 +122,9 @@ ${authBox}
 </div>
 ${footer()}`;
 
-/* Signed-in home: the same three doors, inside the member app. Commerce and REI open
-   their member screens; the address still works when opened in a new tab. */
-const memberDoors = { trading: { href: '/trading-master/' }, commerce: { href: '/dashboard?view=mystoremaster', screen: 'mystoremaster' }, rei: { href: '/dashboard?view=reimaster', screen: 'reimaster' } };
+/* Signed-in home: the same three doors, inside the member app. Each door opens its full
+   mastery app, just like Trading Mastery. */
+const memberDoors = { trading: { href: '/trading-master/' }, commerce: { href: '/agents/commerce' }, rei: { href: '/agents/rei' } };
 export const member = () => `<section class="hm mm-niches" id="mmNiches" aria-labelledby="mmNichesTitle">
 <div class="hm-hero mm-niches-hero">
 <h1 id="mmNichesTitle"><span>${t('Choose your niche.', 'Elige tu nicho.', 'Escolha seu nicho.')}</span> <em>${t('Let AI agents do the work.', 'Deja que los agentes de IA hagan el trabajo.', 'Deixe os agentes de IA fazerem o trabalho.')}</em></h1>

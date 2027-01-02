@@ -93,7 +93,8 @@ test('sign-in lands on the three niches; the building waits behind My Building',
   const css = fs.readFileSync(path.join(root, 'assets/revamp/tower.css'), 'utf8');
   const niches = html.match(/<!-- revamp:member-home -->([\s\S]*?)<!-- \/revamp:member-home -->/)[1];
   assert.deepEqual([...niches.matchAll(/class="hm-door hm-door-(\w+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]),
-    [['trading', '/trading-master/'], ['commerce', '/dashboard?view=mystoremaster'], ['rei', '/dashboard?view=reimaster']]);
+    [['trading', '/trading-master/'], ['commerce', '/agents/commerce'], ['rei', '/agents/rei']]);
+  assert.doesNotMatch(niches, /data-mm-action="navigate"/, 'every door opens its mastery app directly, like Trading');
   assert.match(html, /id="nav-dashboard" onclick="showScreen\('mybuilding'\)">/, 'My Building opens the building');
   assert.doesNotMatch(html.match(/<button[^>]*id="nav-dashboard"[^>]*>/)[0], /\bactive\b/, 'My Building is not selected before it is clicked');
   assert.match(masters, /data-route="mybuilding"><span>⌂<\/span>My Building<\/button>/, 'the quick bar opens My Building');

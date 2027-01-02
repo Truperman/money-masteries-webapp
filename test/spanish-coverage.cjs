@@ -11,6 +11,9 @@ const { englishWords, isOnlyBrand } = require('./spanish-detect.cjs');
 const chrome = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((file) => fs.existsSync(file));
 const SIZES = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
 const PUBLIC = ['/', '/pricing', '/academy', '/community', '/legal', '/agents/commerce', '/agents/rei', '/trading-master/', '/trading-master/setup'];
+/* REAL ESTATE MASTERY and Ecommerce Mastery (React apps from niche-masteries/): every route. */
+const NICHE_ROUTES = ['/', '/guide', '/setup', '/checkout', '/dashboard?sample=1', '/checklist?sample=1', '/terms'];
+for (const app of ['/agents/rei', '/agents/commerce']) for (const route of NICHE_ROUTES.slice(1)) PUBLIC.push(app + route);
 const SCREENS = ['account', 'plans', 'reimaster', 'businessmaster', 'financing', 'aicoach'];
 
 /* Same sample sign-in as test/login-nav.cjs (kept in sync by hand; runs inside the page only). */
@@ -70,6 +73,8 @@ async function goto(page, url) {
   for (const size of Object.keys(SIZES)) {
     for (const url of PUBLIC) jobs.push({ size, url, key: url });
     jobs.push({ size, url: '/', key: '/ #bubble', bubble: true });
+    jobs.push({ size, url: '/agents/rei', key: '/agents/rei #bubble', bubble: true });
+    jobs.push({ size, url: '/agents/commerce/setup', key: '/agents/commerce/setup #bubble', bubble: true });
     jobs.push({ size, url: '/dashboard', key: '/dashboard home', screen: 'home' });
     jobs.push({ size, url: '/dashboard', key: '/dashboard home #bubble', screen: 'home', bubble: true });
     for (const s of SCREENS) jobs.push({ size, url: '/dashboard', key: '/dashboard ' + s, screen: s });
