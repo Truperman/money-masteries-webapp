@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import { affiliateDisclosure } from "./affiliateLinks";
 import { ALL_ACCESS_OFFER, MONTHLY_TAG, USAGE_BILLING, useLang, useT } from "./lang";
 
-/** Genio's animated orb. `mode` changes the rhythm: idle breathes, speak pulses. */
-export function Orb({ mode = "idle", size = "md" }: { mode?: "idle" | "speak" | "listen"; size?: "sm" | "md" | "lg" }) {
+/** Genio's animated orb. `mode` changes the rhythm: idle breathes, speak pulses; `level` (0..1) follows the voice. */
+export function Orb({ mode = "idle", size = "md", level = 0 }: { mode?: "idle" | "speak" | "listen"; size?: "sm" | "md" | "lg"; level?: number }) {
   return (
-    <span className={`orb orb-${size}`} data-mode={mode} aria-hidden="true">
+    <span className={`orb orb-${size}`} data-mode={mode} style={{ ["--level" as string]: level }} aria-hidden="true">
       <span className="orb-core" />
       <span className="orb-ring" />
       <span className="orb-ring orb-ring-2" />

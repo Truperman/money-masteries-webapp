@@ -617,6 +617,16 @@ main {
   animation-duration: 1.2s;
 }
 
+/* The voice level (0..1) from voice.ts makes the orb swell and glow with Genio's speech. */
+.orb[data-mode="speak"] {
+  transform: scale(calc(1 + var(--level, 0) * 0.16));
+  transition: transform 0.08s linear;
+}
+
+.orb[data-mode="speak"] .orb-core {
+  box-shadow: 0 0 calc(24px + var(--level, 0) * 48px) color-mix(in srgb, var(--primary) 60%, transparent);
+}
+
 @keyframes orb-breathe {
   0%,
   100% {
@@ -1944,5 +1954,9 @@ th {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .orb[data-mode="speak"] {
+    transform: none;
   }
 }

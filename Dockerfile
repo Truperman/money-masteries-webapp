@@ -16,6 +16,8 @@ RUN npm ci
 COPY niche-masteries/ ./
 # Same shared partner-link config as trading-master (src/affiliateLinks.ts imports ../../assets/revamp/affiliate-links.js).
 COPY assets/revamp/affiliate-links.js /assets/revamp/affiliate-links.js
+# Same lifelike funnel-speak voice as trading-master (vite.config.ts defaults to this value too). No token is baked in.
+ENV VITE_MM_SPEAK_URL=https://money-masteries-webapp-genie-production.up.railway.app/funnel-speak
 RUN npm run build
 
 FROM nginx:1.28-alpine
